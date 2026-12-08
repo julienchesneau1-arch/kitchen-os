@@ -134,7 +134,7 @@ describe('dépôt de projets (contrat API candidat)', () => {
     expect(c).toMatchObject({ status: 422, error: 'idempotency_key_reuse' });
   });
 
-  it('[L1-API-04] révisions immuables (gel profond) et empreinte par révision', async () => {
+  it('[L1-API-04][PRD-TR-02] révisions immuables (gel profond) et empreinte par révision', async () => {
     const s = makeStore();
     await s.create({ tenantId: 't1', origin: 'unknown', content: sample(), idempotencyKey: 'x' });
     const revs = s.listRevisions('t1', 'p1')!;

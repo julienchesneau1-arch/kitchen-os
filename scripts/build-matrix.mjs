@@ -12,7 +12,7 @@ const VITEST = 'evidence/runs/vitest.json';
 const PW = 'evidence/runs/playwright.json';
 for (const f of [VITEST, PW]) if (!existsSync(f)) { console.error(`Rapport manquant : ${f} (lancer npm run verify)`); process.exit(2); }
 
-const ID_RE = /\[((?:T\d+[a-z]?)|(?:A\d+)|(?:M0\d-\d+)|(?:L1-[A-Z]+-\d+[a-z]?))\]/g;
+const ID_RE = /\[((?:T\d+[a-z]?)|(?:A\d+)|(?:M0\d-\d+)|(?:L\d+-[A-Z0-9]+-\d+[a-z]?)|(?:PRD-[A-Z0-9]+(?:-[A-Z0-9]+)*))\]/g;
 /** @type {Map<string, {title:string, file:string, status:string, runner:string}[]>} */
 const byId = new Map();
 const push = (title, file, status, runner) => {
@@ -47,9 +47,10 @@ const rows = readFileSync('docs/requirements.csv', 'utf8').trim().split('\n').sl
   return { id, source, lot, exigence, statut, proprietaire, disposition, motif };
 });
 const known = new Set(rows.map((r) => r.id));
-// Exigences techniques dérivées (L1-*) : ajoutées depuis les tests eux-mêmes.
+// Exigences techniques dérivées (L<n>-*) : ajoutées depuis les tests eux-mêmes, lot lu dans l'identifiant.
 for (const id of [...byId.keys()].filter((k) => !known.has(k) && !/^T\d+[a-z]$/.test(k)).sort()) {
-  rows.push({ id, source: 'CTO (dérivée L1)', lot: 'L1', exigence: byId.get(id)[0].title.replace(ID_RE, '').trim(), statut: 'HYPOTHESIS', proprietaire: 'CTO', disposition: '', motif: '' });
+  const lot = id.match(/^(L\d+)-/)?.[1] ?? 'L1';
+  rows.push({ id, source: `CTO (dérivée ${lot})`, lot, exigence: byId.get(id)[0].title.replace(ID_RE, '').trim(), statut: 'HYPOTHESIS', proprietaire: 'CTO', disposition: '', motif: '' });
 }
 // Sous-identifiants (T31b, T31c…) rattachés à leur parent.
 for (const [k, v] of byId) {
@@ -67,7 +68,7 @@ const out = rows.map((r) => {
 });
 
 const count = (s) => out.filter((r) => r.result === s).length;
-const totals = { PASS: count('PASS'), FAIL: count('FAIL'), NOT_RUN: count('NOT_RUN'), BLOCKED: count('BLOCKED') };
+const totals = { PASS: count('PASS'), FAIL: count('FAIL'), NOT_RUN: count('NOT_RUN'), BLOCKED: count('BLOCKED'), NOT_APPLICABLE: count('NOT_APPLICABLE') };
 const ran = {
   vitest: { total: vitest.numTotalTests, passed: vitest.numPassedTests, failed: vitest.numFailedTests, start: new Date(vitest.startTime).toISOString() },
   playwright: { expected: pw.stats.expected, unexpected: pw.stats.unexpected, skipped: pw.stats.skipped, start: pw.stats.startTime },
@@ -75,15 +76,17 @@ const ran = {
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|');
 const md = [
-  '# Matrice de tests — KitchenOS L1',
+  '# Matrice de tests — KitchenOS',
   '',
   '> Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.',
-  '> Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. Aucun pourcentage d’avancement.',
+  '> Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.',
   '',
   `Exécution vitest : ${ran.vitest.passed}/${ran.vitest.total} passés, ${ran.vitest.failed} échec(s) — ${ran.vitest.start}.`,
   `Exécution Playwright : ${ran.playwright.expected} passés, ${ran.playwright.unexpected} échec(s), ${ran.playwright.skipped} ignoré(s) — ${ran.playwright.start}.`,
   '',
-  `Exigences : ${out.length} — PASS ${totals.PASS} · FAIL ${totals.FAIL} · NOT_RUN ${totals.NOT_RUN} · BLOCKED ${totals.BLOCKED}.`,
+  `Exigences : ${out.length} — PASS ${totals.PASS} · FAIL ${totals.FAIL} · NOT_RUN ${totals.NOT_RUN} · BLOCKED ${totals.BLOCKED} · NOT_APPLICABLE ${totals.NOT_APPLICABLE}.`,
+  '',
+  `Par lot : ${[...new Set(out.map((r) => r.lot))].sort().map((l) => { const g = out.filter((r) => r.lot === l); return `${l} ${g.filter((r) => r.result === 'PASS').length}/${g.length} PASS`; }).join(' · ')}.`,
   '',
   '| ID | Source | Lot | Exigence | Statut exigence | Propriétaire | Résultat | Tests | Preuve | Note |',
   '|---|---|---|---|---|---|---|---|---|---|',

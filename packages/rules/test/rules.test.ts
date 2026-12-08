@@ -127,7 +127,7 @@ describe('règles Room', () => {
     }
   });
 
-  it('[L1-RUL-05] règles versionnées avec source et statut de source ; évaluation déterministe', () => {
+  it('[L1-RUL-05][PRD-RU-01] règles versionnées avec source et statut de source ; évaluation déterministe', () => {
     const ids = RULESET.rules.map((r) => r.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const r of RULESET.rules) {

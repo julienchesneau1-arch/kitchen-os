@@ -16,7 +16,7 @@ const imports = (src: string) => [...src.matchAll(/^\s*import\s[^'"]*['"]([^'"]+
 const pkgSrc = (name: string) => files(join(ROOT, 'packages', name, 'src'));
 
 describe('Architecture', () => {
-  it('[L1-ARCH-01] le noyau géométrique n’importe aucun module (zéro dépendance)', () => {
+  it('[L1-ARCH-01][PRD-ARC-01] le noyau géométrique n’importe aucun module (zéro dépendance)', () => {
     for (const f of pkgSrc('geometry')) {
       const ext = imports(readFileSync(f, 'utf8')).filter((s) => !s.startsWith('.'));
       expect({ f, ext }).toEqual({ f, ext: [] });
@@ -48,5 +48,20 @@ describe('Architecture', () => {
     const src = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
       ...['geometry', 'domain', 'rules', 'passport', 'fixtures'].flatMap(pkgSrc)];
     expect(src.filter((f) => /winner/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+  });
+
+  it('[PRD-ARC-06] dépendances épinglées à une version exacte, verrou présent, scans licences et vulnérabilités branchés', () => {
+    const manifests = ['package.json', ...readdirSync(join(ROOT, 'packages')).map((d) => `packages/${d}/package.json`),
+      ...readdirSync(join(ROOT, 'apps')).map((d) => `apps/${d}/package.json`)];
+    for (const m of manifests) {
+      const pkg = JSON.parse(readFileSync(join(ROOT, m), 'utf8')) as Record<string, Record<string, string> | undefined>;
+      for (const deps of [pkg['dependencies'], pkg['devDependencies']]) {
+        for (const [name, v] of Object.entries(deps ?? {})) expect(/^\d+\.\d+\.\d+$/.test(v), `${m} ${name}@${v}`).toBe(true);
+      }
+    }
+    expect(statSync(join(ROOT, 'package-lock.json')).isFile()).toBe(true);
+    const verify = readFileSync(join(ROOT, 'scripts/verify.mjs'), 'utf8');
+    expect(verify).toMatch(/npm-audit/);
+    expect(verify).toMatch(/license-scan/);
   });
 });

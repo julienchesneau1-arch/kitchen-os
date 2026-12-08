@@ -75,7 +75,7 @@ describe('traceSurvey / roomArea', () => {
     expect(roomArea(t)).toEqual({ ok: false, reason: 'not_closed' });
   });
 
-  it('[L1-GEO-02] sens horaire refusé (convention CCW documentée)', () => {
+  it('[L1-GEO-02][PRD-DATA-02] sens horaire refusé (convention CCW documentée)', () => {
     const t = traceSurvey([4000, 3000, 4000, 3000].map((L) => ({ lengthMm: L, interiorAngleDeg: 270 })), TOL);
     expect(t.status).toBe('closed');
     expect(roomArea(t)).toEqual({ ok: false, reason: 'clockwise' });

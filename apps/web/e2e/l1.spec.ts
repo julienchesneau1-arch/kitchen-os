@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { pdfText } from '../../../packages/passport/test/pdf-text';
 import { fillRectangle, freshRoom, loadFixture, SHOTS, STORAGE_KEY } from './helpers';
 
-test('[T01][T29] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier', async ({ page }) => {
+test('[T01][T29][PRD-S04] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier', async ({ page }) => {
   await freshRoom(page);
   // Atteindre le premier champ de mur par Tab uniquement (borne : 40 tabulations).
   let reached = false;
@@ -91,7 +91,7 @@ test('[T04] écart de fermeture 150 mm affiché, mur 6 non corrigé', async ({ p
   await page.screenshot({ path: `${SHOTS}/T04-ecart-fermeture.png`, fullPage: true });
 });
 
-test('[T05] ouverture hors mur signalée et non dessinée', async ({ page }) => {
+test('[T05][PRD-S07] ouverture hors mur signalée et non dessinée', async ({ page }) => {
   await freshRoom(page);
   await loadFixture(page, 'F06_OPENINGS');
   await expect(page.getByTestId('rule-R-OPEN-001-out1')).toHaveAttribute('data-status', 'FAIL');
