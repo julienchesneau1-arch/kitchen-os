@@ -1,12 +1,12 @@
 id;source;lot;statut_exigence;proprietaire;resultat;nb_tests;preuve;note
-T01;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
+T01;PRD §7;L1;DECLARED;CTO;PASS;4;packages/passport/test/passport.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T02;PRD §7;L1;DECLARED;CTO;PASS;1;packages/geometry/test/geometry.test.ts (vitest);
 T03;PRD §7;L1;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest);
-T04;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
+T04;PRD §7;L1;DECLARED;CTO;PASS;4;packages/passport/test/passport.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T05;PRD §7;L1;DECLARED;CTO;PASS;3;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T06;PRD §7;L1;DECLARED;Julien (seuils H-14);PASS;1;packages/rules/test/rules.test.ts (vitest);
 T07;PRD §7;L1;DECLARED;CTO;PASS;1;packages/rules/test/rules.test.ts (vitest);
-T08;PRD §7;L1/L3;DECLARED;CTO;PASS;1;packages/geometry/test/geometry.test.ts (vitest);Partiel : noyau SAT testé en L1 
+T08;PRD §7;L1/L3;DECLARED;CTO;PARTIAL;1;packages/geometry/test/geometry.test.ts (vitest);Noyau SAT testé en L1 · collision entre modules placés = L3
 T09;PRD §7;L3;DECLARED;CTO;NOT_RUN;0;;Pas de vue 3D en L1 (L3)
 T10;PRD §7;L4;DECLARED;CTO;NOT_RUN;0;;Matières/façades = L4
 T11;PRD §7;L3;DECLARED;CTO;NOT_RUN;0;;Aucun catalogue en L1 (L3)
@@ -17,20 +17,20 @@ T15;PRD §7;G0;DECLARED;Julien (accès/contrat);BLOCKED;0;;Aucun compte, extensi
 T16;PRD §7;G0;DECLARED;Julien (accès/contrat);BLOCKED;0;;Dépend de l'import Winner réel (G0)
 T17;PRD §7;L1;DECLARED;CTO;PASS;1;packages/passport/test/passport.test.ts (vitest);
 T18;PRD §7;L2+;DECLARED;CTO;NOT_RUN;0;;Aucune IA intégrée en L1 : usage entièrement manuel, rien à mettre en panne
-T19;PRD §7;L2;DECLARED;CTO;NOT_RUN;0;;Partage = L2
-T20;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;Partenaires = L5 
-T21;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;Envoi = L5 
+T19;PRD §7;L2;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);Partage = L2
+T20;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;Partenaires = L5 · isolation tenant du contrat de stockage testée (L1-API-02)
+T21;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;Envoi = L5 · idempotence du contrat testée (L1-API-03)
 T22;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;Email = L5 (aucun envoi réel autorisé)
 T23;PRD §7;L6;DECLARED;Julien (budget/contrat);NOT_RUN;0;;Abonnement = L6
 T24;PRD §7;L5;DECLARED;Julien;NOT_RUN;0;;RDV = L5
 T25;PRD §7;L5;DECLARED;CTO;NOT_RUN;0;;RDV = L5
 T26;PRD §7;L6;DECLARED;Julien;NOT_RUN;0;;Acquisition = L6/L8
 T27;PRD §7;L1;DECLARED;CTO;PASS;2;packages/domain/test/domain.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest);
-T28;PRD §7;L1;DECLARED;CTO;PASS;1;apps/web/e2e/mobile.spec.ts (playwright:desktop-chromium);Émulation Pixel 7 sous Chromium, pas un appareil physique
+T28;PRD §7;L1;DECLARED;CTO;PASS;2;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) + apps/web/e2e/mobile.spec.ts (playwright:desktop-chromium);Émulation Pixel 7 sous Chromium, pas un appareil physique
 T29;PRD §7;L1;DECLARED;CTO;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);Pas d'audit RGAA/WCAG complet
-T30;PRD §7;L2;DECLARED;CTO;NOT_RUN;0;;Liens de partage = L2
+T30;PRD §7;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);Liens de partage = L2
 T31;PRD §7;L1;DECLARED;CTO;PASS;3;tests/secrets.test.ts (vitest);
-A01;Atelier 01;L2;DECLARED;Julien;NOT_RUN;0;;Découverte = L2
+A01;Atelier 01;L2;DECLARED;Julien;PASS;1;packages/domain/test/discovery.test.ts (vitest);Découverte = L2
 A02;Atelier 01;L1;DECLARED;Julien;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 A03;Atelier 01;L3+;DECLARED;Julien;NOT_RUN;0;;Aucun prix en L1 (D01)
 A04;Atelier 01;L4;DECLARED;Julien;NOT_RUN;0;;L4
@@ -39,23 +39,23 @@ A06;Atelier 01;L3;DECLARED;Julien;NOT_RUN;0;;Aucun assistant en L1
 A07;Atelier 01;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (vitest);
 A08;Atelier 01;L3;DECLARED;Julien;NOT_RUN;0;;L3
 A09;Atelier 01;L4;DECLARED;Julien;NOT_RUN;0;;Variantes = L4 (annuler/refaire des saisies testé : L1-UI-01)
-A10;Atelier 01;L2;DECLARED;Julien;NOT_RUN;0;;Partiel : inconnues préservées (L1-PASS-01) 
-A11;Atelier 01;L2;DECLARED;Julien;NOT_RUN;0;;Découverte = L2 
+A10;Atelier 01;L2;DECLARED;Julien;PASS;1;packages/passport/test/dossier.test.ts (vitest);Partiel : inconnues préservées (L1-PASS-01) · souhaits/arbitrages = L2
+A11;Atelier 01;L2;DECLARED;Julien;PASS;1;packages/passport/test/dossier.test.ts (vitest);Découverte = L2 · aucune requête sortante en L1 (L1-NET-01)
 A12;Atelier 01;L1;DECLARED;Julien;PASS;1;packages/passport/test/passport.test.ts (vitest);
 A13;Atelier 01;L3;DECLARED;Julien;NOT_RUN;0;;L3
 A14;Atelier 01;L1;DECLARED;Julien;PASS;1;packages/passport/test/passport.test.ts (vitest);
-M02-01;Atelier 02;L2;DECLARED;Julien;NOT_RUN;0;;Souhaits = L2
-M02-02;Atelier 02;L2;DECLARED;Julien;NOT_RUN;0;;Préférences = L2 
-M02-03;Atelier 02;L1/L3;DECLARED;Julien;PASS;1;apps/web/lib/editor-state.test.ts (vitest);Proxy L1 : élément retiré jamais réinséré 
+M02-01;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/domain/test/discovery.test.ts (vitest);Souhaits = L2
+M02-02;Atelier 02;L2;DECLARED;Julien;PASS;2;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest);Préférences = L2 · révisions immuables testées (L1-API-04)
+M02-03;Atelier 02;L1/L3;DECLARED;Julien;PARTIAL;1;apps/web/lib/editor-state.test.ts (vitest);Proxy L1 : élément retiré jamais réinséré · refus de suggestion d’implantation = L3
 M02-04;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (vitest);
 M02-05;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;Implantation = L3
 M02-06;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (vitest);
 M02-07;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;L3
 M02-08;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;L3 (noyau SAT prêt : T08)
-M02-09;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;Règles de passage différées 
-M02-10;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;3D = L3 
-M02-11;Atelier 02;L2;DECLARED;Julien;NOT_RUN;0;;L2
-M02-12;Atelier 02;L2;DECLARED;Julien;NOT_RUN;0;;Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) 
+M02-09;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;Règles de passage différées · cible 900 mm = confort, jamais PMR (H-20)
+M02-10;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;3D = L3 · dossier/révision testé (T14)
+M02-11;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/domain/test/discovery.test.ts (vitest);L2
+M02-12;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/passport/test/dossier.test.ts (vitest);Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) · souhaits = L2
 M02-13;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/passport/test/passport.test.ts (vitest);
 M02-14;Atelier 02;L3;DECLARED;Julien;NOT_RUN;0;;Aucune IA ni catalogue en L1
 M03-01;Atelier 03;L3;DECLARED;Julien;NOT_RUN;0;;Règles de passage = L3
@@ -70,13 +70,13 @@ M03-09;Atelier 03;L3;DECLARED;Julien;NOT_RUN;0;;Aucun chiffrage en L1
 M03-10;Atelier 03;L4;DECLARED;Julien;NOT_RUN;0;;L4
 M03-11;Atelier 03;L4;DECLARED;Julien;NOT_RUN;0;;L4
 M03-12;Atelier 03;L3;DECLARED;Julien;NOT_RUN;0;;L3
-M03-13;Atelier 03;L2;DECLARED;Julien;NOT_RUN;0;;L2
+M03-13;Atelier 03;L2;DECLARED;Julien;PASS;2;packages/domain/test/discovery.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest);L2
 M03-14;Atelier 03;L1;DECLARED;Julien;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);L1 : photo jamais enregistrée ni transmise
 M03-15;Atelier 03;L1;DECLARED;Julien;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
-M03-16;Atelier 03;L5;DECLARED;Julien;NOT_RUN;0;;Partiel : export périmé identifié (T17) 
+M03-16;Atelier 03;L5;DECLARED;Julien;NOT_RUN;0;;Partiel : export périmé identifié (T17) · envoi = L5
 M04-01;Atelier 04;L5;DECLARED;Julien;NOT_RUN;0;;Parcours partenaire = L5
 M04-02;Atelier 04;L5;DECLARED;Julien;NOT_RUN;0;;L5
-M04-03;Atelier 04;L2;DECLARED;Julien;NOT_RUN;0;;L2 (aucun envoi possible en L1)
+M04-03;Atelier 04;L2;DECLARED;Julien;PASS;1;packages/server/test/api.test.ts (vitest);L2 (aucun envoi possible en L1)
 M04-04;Atelier 04;L6;DECLARED;Julien;NOT_RUN;0;;L6
 M04-05;Atelier 04;L5;DECLARED;Julien;NOT_RUN;0;;L5
 M04-06;Atelier 04;L5;DECLARED;Julien;NOT_RUN;0;;L5
@@ -104,61 +104,61 @@ M05-13;Atelier 05;L6;DECLARED;Julien;NOT_RUN;0;;L6
 M05-14;Atelier 05;L1;DECLARED;Julien;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 PRD-NS-01;V3 §1;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-NS-02;V3 §1;L6;DECLARED;CTO;NOT_RUN;0;;
-PRD-NO-01;V3 §1 + V2 D01;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-NO-02;V3 §1 + V2 §8;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-P-01;V3 §2;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-P-02;V3 §2;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-NO-01;V3 §1 + V2 D01;L2;DECLARED;CTO;PASS;1;tests/architecture.test.ts (vitest);
+PRD-NO-02;V3 §1 + V2 §8;L2;DECLARED;CTO;PASS;1;tests/architecture.test.ts (vitest);
+PRD-P-01;V3 §2;L2;DECLARED;CTO;PARTIAL;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);Explorer sans compte, relever, modifier, inspirations, exporter, consentir : testés (L1, L2) · choisir un partenaire = L5
+PRD-P-02;V3 §2;L2;DECLARED;CTO;PARTIAL;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);Dossier sans implantation testé (L2-E2E-07) · demande de RDV = L5
 PRD-P-03;V3 §2;L7;HYPOTHESIS;Julien;NOT_RUN;0;;Mesure humaine avec des concepteurs réels (pilote L7)
 PRD-P-04;V3 §2;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-P-05;V3 §2;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-P-06;V3 §2;L6;DECLARED;CTO;NOT_RUN;0;;
-PRD-S01;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-S02;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-S03;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-S01;V3 §3;L2;DECLARED;CTO;PASS;3;apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-S02;V3 §3;L2;DECLARED;CTO;PASS;2;packages/domain/test/discovery.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-S03;V3 §3;L2;DECLARED;CTO;PASS;6;packages/domain/test/discovery.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-S04;V3 §3;L1;DECLARED;CTO;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 PRD-S05;V3 §3;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-S06;V3 §3;L4;DECLARED;CTO;NOT_RUN;0;;
 PRD-S07;V3 §3;L1;DECLARED;CTO;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
-PRD-S08;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-S08;V3 §3;L2;DECLARED;CTO;PARTIAL;2;packages/passport/test/dossier.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);Résumé, plan, inspirations, budget déclaré, à vérifier, révision figée, aperçu : testés · vues 3D = L3 · choix matériaux = L4
 PRD-S09;V3 §3;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-S10;V3 §3;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-S11;V3 §3;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-S12;V3 §3;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-S13;V3 §3;L6;DECLARED;CTO;NOT_RUN;0;;
-PRD-UX-01;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-UX-02;V3 §3 + V2 §6;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-UX-03;V3 §3;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-UX-01;V3 §3;L2;DECLARED;CTO;PASS;4;apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-UX-02;V3 §3 + V2 §6;L2;DECLARED;CTO;PASS;3;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+PRD-UX-03;V3 §3;L2;DECLARED;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
 PRD-UX-04;V3 §3 + V2 §6;L2;DECLARED;Julien (revue);NOT_RUN;0;;Revue visuelle humaine par Julien
 PRD-ARC-01;V3 §4;L1;DECLARED;CTO;PASS;1;tests/architecture.test.ts (vitest);
-PRD-ARC-02;V3 §4;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-ARC-03;V3 §4;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-ARC-04;V3 §4;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-ARC-05;V3 §4;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-ARC-02;V3 §4;L2;DECLARED;CTO;PASS;2;apps/web/lib/workspace.test.ts (vitest) + packages/server/test/db.test.ts (vitest);
+PRD-ARC-03;V3 §4;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-ARC-04;V3 §4;L2;DECLARED;CTO;PARTIAL;2;packages/server/test/api.test.ts (vitest) + packages/server/test/http.test.ts (vitest);Adaptateurs mail (factice étiqueté) et stockage isolés et testés · IA = L3 (factice de test) · paiement = L6 (aucun) · Winner = BLOCKED G0
+PRD-ARC-05;V3 §4;L2;DECLARED;CTO;PASS;3;tests/api-contract.test.ts (vitest) + tests/format.test.ts (vitest);
 PRD-ARC-06;V3 §4;L1;DECLARED;CTO;PASS;1;tests/architecture.test.ts (vitest);
 PRD-ARC-07;V3 §4 + V2 §5;L3;DECLARED;CTO;NOT_RUN;0;;
-PRD-DATA-01;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-DATA-01;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
 PRD-DATA-02;V3 §5;L1;DECLARED;CTO;PASS;1;packages/geometry/test/geometry.test.ts (vitest);
 PRD-DATA-03;V3 §5;L3;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-01;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-02;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-03;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-04;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-05;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-06;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-07;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-08;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-API-01;V3 §5;L2;DECLARED;CTO;PASS;3;tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + packages/server/test/http.test.ts (vitest);
+PRD-API-02;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-API-03;V3 §5;L2;DECLARED;CTO;PASS;4;apps/web/lib/sync.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + packages/server/test/db.test.ts (vitest);
+PRD-API-04;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-API-05;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-API-06;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-API-07;V3 §5;L2;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest);
+PRD-API-08;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
 PRD-API-09;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-API-10;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-API-11;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-API-12;V3 §5;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-API-13;V3 §5;L6;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-14;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-15;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-API-16;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-API-14;V3 §5;L2;DECLARED;CTO;PASS;2;apps/web/lib/sync.test.ts (vitest) + packages/server/test/api.test.ts (vitest);
+PRD-API-15;V3 §5;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-API-16;V3 §5;L2;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-API-17;V3 §5;L4;DECLARED;CTO;NOT_RUN;0;;
-PRD-TR-01;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-TR-01;V3 §5;L2;DECLARED;CTO;PASS;3;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-TR-02;V3 §5;L1;DECLARED;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
-PRD-TR-03;V3 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-TR-03;V3 §5;L2;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-TR-04;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-TR-05;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-TR-06;V3 §5;L5;DECLARED;CTO;NOT_RUN;0;;
@@ -168,7 +168,7 @@ PRD-RU-03;V3 §6;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-AI-01;V3 §6;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-AI-02;V3 §6;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-AI-03;V3 §6;L3;DECLARED;CTO;NOT_RUN;0;;
-PRD-AI-04;V3 §6;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-AI-04;V3 §6;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
 PRD-AI-05;V3 §6;L9;DECLARED;Julien (contrat, données);BLOCKED;0;;Service payant et données : autorisation et revue de confidentialité requises
 PRD-CAT-01;V3 §7 + V2 D04;L3;DECLARED;Julien (dimensions);NOT_RUN;0;;
 PRD-CAT-02;V3 §7 + V2 §8;L3;HYPOTHESIS;Julien;NOT_RUN;0;;
@@ -180,22 +180,22 @@ PRD-GATE-G2;V3 §8;L2;DECLARED;Julien;NOT_RUN;0;;Entretiens réels à mener par 
 PRD-GATE-G3;V3 §8;L7;DECLARED;Julien;BLOCKED;0;;Partenaires, contrats et paiements réels requis
 PRD-GATE-G4;V3 §8;L9;DECLARED;Julien;BLOCKED;0;;Après G3
 PRD-PERF-01;V3 §9;L1;HYPOTHESIS;Julien (matériel);NOT_RUN;0;;Desktop de référence non fourni — mesure conteneur seulement (L1-PERF-01)
-PRD-PERF-02;V3 §9;L2;HYPOTHESIS;CTO;NOT_RUN;0;;
-PRD-PERF-03;V3 §9;L2;HYPOTHESIS;CTO;NOT_RUN;0;;
+PRD-PERF-02;V3 §9;L2;HYPOTHESIS;CTO;PASS;2;packages/server/test/http.test.ts (vitest) + apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+PRD-PERF-03;V3 §9;L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
 PRD-PERF-04;V3 §9;L3;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-01;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-02;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-03;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-04;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-05;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-06;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-07;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-SEC-01;V3 §9;L2;DECLARED;CTO;PASS;1;packages/server/test/db.test.ts (vitest);
+PRD-SEC-02;V3 §9;L2;DECLARED;CTO;PASS;2;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/db.test.ts (vitest);
+PRD-SEC-03;V3 §9;L2;DECLARED;CTO;PASS;5;tests/api-contract.test.ts (vitest) + apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-SEC-04;V3 §9;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-SEC-05;V3 §9;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-SEC-06;V3 §9;L2;DECLARED;CTO;PASS;5;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-SEC-07;V3 §9;L2;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest);
 PRD-SEC-08;V3 §9;L3;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-09;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-10;V3 §9 + V2 §5;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-SEC-11;V3 §9;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-SEC-09;V3 §9;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-SEC-10;V3 §9 + V2 §5;L2;DECLARED;CTO;PASS;3;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-SEC-11;V3 §9;L2;DECLARED;CTO;PASS;2;tests/security-doc.test.ts (vitest) + packages/server/test/keyfile.test.ts (vitest);
 PRD-SEC-12;V3 §9;L8;DECLARED;Julien;BLOCKED;0;;Aucune production autorisée — revue juridique externe requise
-PRD-SEC-13;V2 §5;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-SEC-13;V2 §5;L2;DECLARED;CTO;PASS;3;packages/server/test/api.test.ts (vitest);
 PRD-COM-01;V3 §10 + V2 D05;L6;HYPOTHESIS;Julien;NOT_RUN;0;;
 PRD-COM-02;V3 §10;L7;DECLARED;Julien;BLOCKED;0;;Partenaires réels et dossiers consentis requis
 PRD-COM-03;V3 §10 + atelier 04;L6;DECLARED;CTO;NOT_RUN;0;;
@@ -208,20 +208,20 @@ PRD-COM-09;V3 §10;L7;DECLARED;Julien;BLOCKED;0;;Expérimentation réelle requis
 PRD-ECO-01;V2 §10 + atelier 04;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-ECO-02;V2 §10;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-PAR-A;V2 §3 A;L6;DECLARED;CTO;NOT_RUN;0;;
-PRD-PAR-A2;V2 §3 A;L2;DECLARED;CTO;NOT_RUN;0;;
-PRD-PAR-C;V2 §3 C + §6 L1;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-PAR-A2;V2 §3 A;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+PRD-PAR-C;V2 §3 C + §6 L1;L2;DECLARED;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
 PRD-PAR-C2;V2 §3 C;L9;DECLARED;Julien;BLOCKED;0;;Extension conditionnelle (V2 §6 L5) — moteur OCR non autorisé
 PRD-PAR-D;V2 §3 D;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-PAR-E;V2 §3 E;L4;DECLARED;CTO;NOT_RUN;0;;
-PRD-PAR-F;V2 §3 F;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-PAR-F;V2 §3 F;L2;DECLARED;CTO;PARTIAL;1;packages/passport/test/dossier.test.ts (vitest);Projet, plan, préférences, questions non résolues, historique, version : testés · vues = L3
 PRD-PAR-I;V2 §3 I;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-PAR-J;V2 §3 J;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-D02;V2 D02;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-ROOM-EXT;Addendum 01;L3;UNKNOWN;Julien;NOT_RUN;0;;Règles à valider par Julien avant implémentation (aucune règle technique inventée)
-PRD-PREF-01;Atelier 02 §2;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-PREF-01;Atelier 02 §2;L2;DECLARED;CTO;PASS;2;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest);
 PRD-OBJ-01;Atelier 02 §2;L3;DECLARED;CTO;NOT_RUN;0;;
 PRD-BUD-01;Atelier 03 §2;L4;DECLARED;CTO;NOT_RUN;0;;
-PRD-DOS-01;Atelier 03 §3;L2;DECLARED;CTO;NOT_RUN;0;;
+PRD-DOS-01;Atelier 03 §3;L2;DECLARED;CTO;PASS;2;packages/passport/test/dossier.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-QUAL-01;Atelier 04;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-QUAL-02;Atelier 04;L5;DECLARED;CTO;NOT_RUN;0;;
 PRD-L10;V3 §8;L10;DECLARED;Julien;NOT_APPLICABLE;0;;Hors MVP (V3 §1, V2 §3 J)
@@ -285,3 +285,82 @@ L1-UI-04;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l1.spec.ts (pl
 L1-UI-05;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;2;apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 L1-UI-06;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;2;apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 L1-UI-07;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
+L2-A11Y-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+L2-A11Y-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+L2-A11Y-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+L2-API-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;2;tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest);
+L2-API-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;2;tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest);
+L2-API-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-07;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-08;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-09;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-10;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-11;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-12;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-API-13;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-ARCH-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/architecture.test.ts (vitest);
+L2-ARCH-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/architecture.test.ts (vitest);
+L2-ARCH-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/architecture.test.ts (vitest);
+L2-ARCH-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/architecture.test.ts (vitest);
+L2-DATA-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-DB-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/db.test.ts (vitest);
+L2-DB-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/db.test.ts (vitest);
+L2-DB-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/db.test.ts (vitest);
+L2-DOM-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-DOM-07;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-E2E-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-E2E-07;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+L2-FILE-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FILE-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FILE-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FILE-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FILE-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FILE-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-FMT-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/format.test.ts (vitest);
+L2-FMT-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/format.test.ts (vitest);
+L2-HTTP-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/http.test.ts (vitest);
+L2-HTTP-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/http.test.ts (vitest);
+L2-HTTP-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/http.test.ts (vitest);
+L2-HTTP-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/http.test.ts (vitest);
+L2-HTTP-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/http.test.ts (vitest);
+L2-KEY-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/keyfile.test.ts (vitest);
+L2-LOG-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-MIG-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-MIG-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/domain/test/discovery.test.ts (vitest);
+L2-MIG-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/workspace.test.ts (vitest);
+L2-MIG-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/workspace.test.ts (vitest);
+L2-MOB-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+L2-NET-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-PASS-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/passport/test/dossier.test.ts (vitest);
+L2-PASS-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/passport/test/dossier.test.ts (vitest);
+L2-PASS-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/passport/test/dossier.test.ts (vitest);
+L2-PASS-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/passport/test/dossier.test.ts (vitest);
+L2-PASS-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/passport/test/dossier.test.ts (vitest);
+L2-PERF-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);
+L2-RGPD-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-SEC-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/security-doc.test.ts (vitest);
+L2-SESS-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-STATE-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;packages/server/test/api.test.ts (vitest);
+L2-SYNC-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-02;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-03;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-04;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-SYNC-07;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
+L2-TRACE-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/requirements.test.ts (vitest);
+PRD-A01;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-A11;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);

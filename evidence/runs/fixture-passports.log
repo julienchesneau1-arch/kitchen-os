@@ -1,5 +1,5 @@
 $ npx vitest run --config scripts/vitest.scripts.config.ts
-# exit=0 durée=1137 ms
+# exit=0 durée=1094 ms
 
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/kitchen-os[39m
@@ -7,7 +7,7 @@ $ npx vitest run --config scripts/vitest.scripts.config.ts
 
 [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
 [2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
-[2m   Start at [22m 16:35:59
-[2m   Duration [22m 516ms[2m (tests 58%, import 28%, transform 12%, worker 1%)[22m
+[2m   Start at [22m 21:15:15
+[2m   Duration [22m 564ms[2m (tests 61%, import 22%, transform 16%, worker 1%)[22m
 
 

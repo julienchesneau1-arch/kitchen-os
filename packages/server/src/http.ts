@@ -8,6 +8,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { brotliCompressSync, constants as zc, gzipSync } from 'node:zlib';
 import type { Logger } from './log';
 
 const TYPES: Record<string, string> = {
@@ -22,6 +23,32 @@ const TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
   '.map': 'application/json; charset=utf-8',
 };
+
+/** Types textuels compressés (br > gzip). Jamais l'API : réponses porteuses de jetons, hors compression (BREACH). */
+const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.txt', '.svg', '.map']);
+const MIN_COMPRESS_BYTES = 1024;
+
+export type Encoding = 'br' | 'gzip' | 'identity';
+
+/** Choix d'encodage depuis Accept-Encoding (q=0 respecté) ; br prioritaire. */
+export function negotiateEncoding(accept: string | undefined): Encoding {
+  if (!accept) return 'identity';
+  const ok = new Set<string>();
+  for (const part of accept.split(',')) {
+    const [name, ...params] = part.trim().toLowerCase().split(';');
+    const q = params.map((x) => x.trim()).find((x) => x.startsWith('q='));
+    if (name && !(q && Number(q.slice(2)) === 0)) ok.add(name);
+  }
+  if (ok.has('br')) return 'br';
+  if (ok.has('gzip')) return 'gzip';
+  return 'identity';
+}
+
+export function compress(body: Buffer, enc: Exclude<Encoding, 'identity'>): Buffer {
+  return enc === 'br'
+    ? brotliCompressSync(body, { params: { [zc.BROTLI_PARAM_QUALITY]: 9, [zc.BROTLI_PARAM_SIZE_HINT]: body.length } })
+    : gzipSync(body, { level: 9 });
+}
 
 export const SECURITY_HEADERS: Readonly<Record<string, string>> = Object.freeze({
   'x-content-type-options': 'nosniff',
@@ -89,8 +116,9 @@ export async function startServer(opts: ServerOptions): Promise<{ url: string; c
   if (!LOCAL_HOSTS.has(opts.host)) throw new Error('sandbox_local_only: hôte autorisé 127.0.0.1 uniquement');
   const root = opts.staticDir ? path.resolve(opts.staticDir) : null;
   const htmlCache = new Map<string, { mtimeMs: number; body: Buffer; csp: string }>();
+  const zCache = new Map<string, { mtimeMs: number; body: Buffer }>();
 
-  const serveStatic = async (urlPath: string, res: ServerResponse): Promise<void> => {
+  const serveStatic = async (urlPath: string, req: IncomingMessage, res: ServerResponse): Promise<void> => {
     if (!root) return void sendResponse(res, new Response('Not found', { status: 404 }));
     let rel: string;
     try {
@@ -133,8 +161,21 @@ export async function startServer(opts: ServerOptions): Promise<{ url: string; c
       body = await readFile(file);
       headers['cache-control'] = urlPath.startsWith('/_next/static/') ? 'public, max-age=31536000, immutable' : 'no-cache';
     }
+    if (COMPRESSIBLE.has(ext) && body.length >= MIN_COMPRESS_BYTES) {
+      headers['vary'] = 'accept-encoding';
+      const enc = negotiateEncoding(req.headers['accept-encoding'] as string | undefined);
+      if (enc !== 'identity') {
+        // Une entrée par fichier et encodage (remplacée si le fichier change) : taille bornée par l'export.
+        const k = `${file}|${enc}`;
+        let z = zCache.get(k);
+        if (!z || z.mtimeMs !== st.mtimeMs) { z = { mtimeMs: st.mtimeMs, body: compress(body, enc) }; zCache.set(k, z); }
+        body = z.body;
+        headers['content-encoding'] = enc;
+      }
+    }
+    headers['content-length'] = String(body.length);
     res.writeHead(status, headers);
-    res.end(body);
+    res.end(req.method === 'HEAD' ? undefined : body);
   };
 
   const server = createServer((req, res) => {
@@ -156,7 +197,7 @@ export async function startServer(opts: ServerOptions): Promise<{ url: string; c
           const request = new Request(`http://${opts.host}:${opts.port}${req.url}`, { method, headers, ...(body ? { body: Buffer.from(body) } : {}) });
           await sendResponse(res, await opts.api(request));
         } else if (req.method === 'GET' || req.method === 'HEAD') {
-          await serveStatic(urlPath, res);
+          await serveStatic(urlPath, req, res);
         } else {
           await sendResponse(res, new Response('Method not allowed', { status: 405 }));
         }

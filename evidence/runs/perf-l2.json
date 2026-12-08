@@ -1,0 +1,104 @@
+{
+  "note": "Conteneur cloud headless — PAS le matériel de référence. Réseau émulé (CDP), serveur local 127.0.0.1, cache vide à chaque chargement.",
+  "network": {
+    "profile": "Slow 4G (Lighthouse)",
+    "rttMs": 150,
+    "downKbps": 1638,
+    "upKbps": 750,
+    "cpuSlowdown": 4
+  },
+  "thresholdMs": 2500,
+  "metric": "LCP (premier écran affiché) ; FCP indiqué pour information",
+  "summary": {
+    "/": {
+      "fcpP75Ms": 476,
+      "lcpP75Ms": 476,
+      "samples": {
+        "fcp": [
+          460,
+          476,
+          476,
+          472,
+          476,
+          484,
+          496,
+          432,
+          448,
+          468
+        ],
+        "lcp": [
+          460,
+          476,
+          476,
+          472,
+          476,
+          484,
+          496,
+          432,
+          448,
+          468
+        ]
+      }
+    },
+    "/decouverte/": {
+      "fcpP75Ms": 484,
+      "lcpP75Ms": 484,
+      "samples": {
+        "fcp": [
+          484,
+          444,
+          496,
+          436,
+          488,
+          464,
+          472,
+          456,
+          464,
+          456
+        ],
+        "lcp": [
+          484,
+          444,
+          496,
+          436,
+          488,
+          464,
+          472,
+          456,
+          464,
+          456
+        ]
+      }
+    },
+    "/room/": {
+      "fcpP75Ms": 464,
+      "lcpP75Ms": 1648,
+      "samples": {
+        "fcp": [
+          452,
+          432,
+          468,
+          436,
+          436,
+          440,
+          448,
+          444,
+          472,
+          464
+        ],
+        "lcp": [
+          1648,
+          1608,
+          1632,
+          436,
+          1572,
+          1680,
+          1584,
+          444,
+          1600,
+          1672
+        ]
+      }
+    }
+  }
+}

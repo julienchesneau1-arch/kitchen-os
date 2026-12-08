@@ -46,7 +46,7 @@ Règle : une hypothèse ne devient VERIFIED qu'avec une preuve (source datée ou
 | H-22 | Gain de temps de rendez-vous ≥ 30 % net médian (210 → 105 min, ambitieux) (D06) | HYPOTHESIS | Julien | Chronométrage pilote L7 |
 | H-23 | Interaction p95 < 100 ms sur un desktop de référence déclaré | HYPOTHESIS (PRD §9, non SLA) | CTO ; matériel de référence fourni par Julien | Mesuré en conteneur headless (L1-PERF-01) ; desktop de référence **UNKNOWN** |
 | H-24 | Budget déclaré en centimes entiers, base TTC ou HT, purement déclaratif | HYPOTHESIS | Julien | M05-01, T27 |
-| H-25 | Stockage local au navigateur acceptable pour le laboratoire L1 (aucun compte, aucun serveur) | HYPOTHESIS | Julien (données) | ADR-001 ; ADR-002 en L2 |
+| H-25 | Stockage local au navigateur acceptable pour le laboratoire L1 (aucun compte, aucun serveur) | HYPOTHESIS → **remplacée en L2** par ADR-002 (brouillon local + serveur bac à sable) | Julien (données) | ADR-001 ; ADR-002 |
 
 ## Technique / organisation
 
@@ -56,3 +56,13 @@ Règle : une hypothèse ne devient VERIFIED qu'avec une preuve (source datée ou
 | H-27 | KitchenOS vit dans un dépôt privé dédié, et non dans CAO-LEGO | **DECLARED** (décision Julien le 2026-12-08) | Julien | Dépôt privé `julienchesneau1-arch/kitchen-os` ; historique conservé (`git subtree split`) |
 | H-28 | L'éditeur de Winner ouvre à un tiers comme KitchenOS l'import JSON de relevé de pièce (extension Room Survey), comme il l'a fait pour SimpliPlan | **UNKNOWN** (demande à envoyer par Julien, décision du 2026-12-08) | Julien (contrat) | Réponse écrite de l'éditeur à la demande `docs/G0_WINNER_REPORT.md` §5.1 |
 | H-29 | Sans intégration, une fiche de ressaisie ordonnée (dans l'ordre de saisie d'un logiciel de conception) réduit le temps de ressaisie chez le pro | HYPOTHESIS (fiche livrée, gain **non mesuré**) | Julien (test métier) | Chronométrage pro : ressaisie depuis croquis vs depuis la fiche ; aucun chiffre avant mesure |
+
+## Découverte, partage, bac à sable (L2)
+
+| ID | Énoncé | Statut | Propriétaire | Validation prévue |
+|---|---|---|---|---|
+| H-30 | Les listes d'options de la découverte suffisent pour un premier entretien. Horizon : < 3 mois, 3–6, 6–12, > 12 mois. Usages : 7 choix. Rangement : plus / autant / moins qu'aujourd'hui. Arrière-cuisine : 3 choix. Priorités : indispensable / souhaité / optionnel / non tranché. Appareil : conservé / remplacé / ajouté. « Je ne sais pas » toujours possible | HYPOTHESIS (aucun entretien réel) | Julien | Entretiens G2 ; libellés dans `packages/passport/src/labels.ts`, modifiables sans migration |
+| H-31 | Partage : expiration 14 jours par défaut, 30 jours au plus. Consentement versionné `consent-share/0.1`, texte affiché tel qu'enregistré | HYPOTHESIS | Julien (règle métier, RGPD) | `SHARE_POLICY` (`packages/domain/src/policy.ts`), `[L2-API-10]`, `[L2-API-12]` |
+| H-32 | Quotas : 10 Mio par fichier, 30 fichiers et 100 Mio par projet, corps JSON 1 Mio. Types : JPEG, PNG, WebP, PDF (pas de SVG ni de HEIC en L2) | HYPOTHESIS | Julien (coûts de stockage) | `SERVER_QUOTAS`, `[L2-FILE-03]`, `[L2-FILE-04]` ; HEIC à décider (photos iPhone) |
+| H-33 | Réseau de test PERF-02 = profil « Slow 4G » de Lighthouse (RTT 150 ms, 1,6 Mbit/s descendant, 750 kbit/s montant, CPU ×4), 10 chargements à froid par écran, Chromium headless en conteneur | HYPOTHESIS (le PRD dit « réseau de test documenté » sans le fixer) | CTO ; validation Julien | `[L2-PERF-01]`, `evidence/runs/perf-l2.json` ; mesure en conteneur, pas sur un appareil réel |
+

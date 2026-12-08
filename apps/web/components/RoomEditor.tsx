@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ProjectContent } from '@kitchenos/domain';
 import { canonicalJson, migrateContent, parseProjectContent } from '@kitchenos/domain';
-import { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf, verifyJsonExport, EXPORT_FORMAT } from '@kitchenos/passport';
 import type { PassportExport } from '@kitchenos/passport';
 import { content as fixtureContent, ROOM_FIXTURES } from '@kitchenos/fixtures';
 import { initialState, reducer } from '../lib/editor-state';
@@ -18,6 +17,8 @@ import { BudgetEditor, ObstaclesEditor, OpeningsEditor, WallsEditor } from './Ed
 
 type Phase = { kind: 'loading' } | { kind: 'corrupt'; message: string } | { kind: 'ready' };
 const now = () => new Date().toISOString();
+/** Générateur PDF (pdf-lib) chargé à la demande : le premier écran n'attend pas ce code (PRD PERF-02). */
+const loadPassport = () => import('@kitchenos/passport');
 const randomId = () => `proj-${Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 
 export function RoomEditor() {
@@ -121,6 +122,7 @@ export function RoomEditor() {
       if (dirty) w = await commit();
       const h = w ? headRevision(w) : null;
       if (!w || !h) return;
+      const { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf } = await loadPassport();
       const snapshot = await buildSnapshot({ projectId: w.projectId, revision: h.revision, content: h.content, generatedAt: now() });
       if (kind === 'pdf') {
         downloadBytes(await renderPassportPdf(snapshot, h.content), `kitchenos-passport-r${h.revision}.pdf`, 'application/pdf');
@@ -149,6 +151,7 @@ export function RoomEditor() {
       return setStatus('Import refusé : JSON illisible.');
     }
     let candidate: unknown = data;
+    const { EXPORT_FORMAT, verifyJsonExport } = await loadPassport();
     if ((data as { format?: unknown })?.format === EXPORT_FORMAT) {
       const v = await verifyJsonExport(data as PassportExport);
       if (!v.ok) return setStatus(`Import refusé : export altéré (${v.reason}).`);
@@ -170,7 +173,17 @@ export function RoomEditor() {
     setStatus(`Exemple fictif ${key} chargé (données synthétiques).`);
   };
 
-  if (phase.kind === 'loading') return <main id="main" className="p-6 text-sm" aria-busy="true">Chargement du projet local…</main>;
+  if (phase.kind === 'loading') {
+    // Cadre pré-rendu (navigation + titre) : premier écran affiché avant l'exécution du JavaScript.
+    return (
+      <main id="main" className="mx-auto max-w-[1500px] space-y-4 p-3 sm:p-5">
+        <ProjectNav current="/room/" />
+        <h1 className="text-lg font-semibold">Relevé de la pièce</h1>
+        <p className="text-sm text-stone-700">Murs, portes et fenêtres en millimètres ; une cote inconnue reste inconnue.</p>
+        <p className="text-sm" aria-busy="true">Chargement du projet local…</p>
+      </main>
+    );
+  }
   if (phase.kind === 'corrupt') {
     return (
       <main id="main" className="mx-auto max-w-xl space-y-3 p-6">

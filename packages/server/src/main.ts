@@ -5,11 +5,11 @@
  *   restore --in <fichier.tgz> --data <dir vide>
  * Aucun déploiement : écoute 127.0.0.1 seulement.
  */
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createApp } from './app';
 import { SERVER_QUOTAS } from './config';
-import { newServerKey } from './crypto';
+import { loadKey, removeKey } from './keyfile';
 import { backup, migrate, openDb, restore } from './db';
 import { startServer } from './http';
 import { createLogger } from './log';
@@ -21,16 +21,6 @@ function arg(name: string, fallback?: string): string {
   return v;
 }
 
-/** Clé serveur hors base (fichier 0600) : une sauvegarde de la base ne contient aucun secret. */
-function loadKey(dataDir: string): Uint8Array {
-  const keyFile = path.join(path.dirname(path.resolve(dataDir)), `${path.basename(dataDir)}.server.key`);
-  if (!existsSync(keyFile)) {
-    writeFileSync(keyFile, Buffer.from(newServerKey()).toString('base64'), { mode: 0o600 });
-    chmodSync(keyFile, 0o600);
-  }
-  return new Uint8Array(Buffer.from(readFileSync(keyFile, 'utf8'), 'base64'));
-}
-
 async function main(): Promise<void> {
   const cmd = process.argv[2];
   const logger = createLogger((l) => process.stdout.write(l + '\n'));
@@ -38,7 +28,7 @@ async function main(): Promise<void> {
     const dataDir = arg('data');
     if (process.argv.includes('--fresh')) {
       rmSync(dataDir, { recursive: true, force: true });
-      rmSync(`${dataDir}.server.key`, { force: true });
+      removeKey(dataDir);
     }
     mkdirSync(path.dirname(path.resolve(dataDir)), { recursive: true });
     const port = Number(arg('port', '3100'));

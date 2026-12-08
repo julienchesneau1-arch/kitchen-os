@@ -5,6 +5,8 @@
  * Sorties : docs/TEST_MATRIX.md, evidence/runs/matrix.csv.
  * Règles : PASS si tous les tests portant l'ID sont passés ; FAIL si au moins un échoue ;
  * sinon la disposition déclarée (NOT_RUN / BLOCKED) avec son motif. Aucun résultat n'est saisi à la main.
+ * PARTIAL : disposition déclarée quand les tests passés ne couvrent qu'une partie de l'exigence (le motif dit
+ * quoi et dans quel lot) — un PASS n'est jamais affiché pour une couverture partielle.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
@@ -61,14 +63,14 @@ for (const [k, v] of byId) {
 const out = rows.map((r) => {
   const tests = byId.get(r.id) ?? [];
   let result;
-  if (tests.length) result = tests.some((t) => t.status === 'FAIL') ? 'FAIL' : tests.every((t) => t.status === 'PASS') ? 'PASS' : 'NOT_RUN';
+  if (tests.length) result = tests.some((t) => t.status === 'FAIL') ? 'FAIL' : tests.every((t) => t.status === 'PASS') ? (r.disposition === 'PARTIAL' ? 'PARTIAL' : 'PASS') : 'NOT_RUN';
   else result = r.disposition || 'NOT_RUN';
   const preuve = tests.length ? [...new Set(tests.map((t) => `${t.file} (${t.runner})`))].join(' + ') : '';
   return { ...r, result, preuve, nTests: tests.length };
 });
 
 const count = (s) => out.filter((r) => r.result === s).length;
-const totals = { PASS: count('PASS'), FAIL: count('FAIL'), NOT_RUN: count('NOT_RUN'), BLOCKED: count('BLOCKED'), NOT_APPLICABLE: count('NOT_APPLICABLE') };
+const totals = { PASS: count('PASS'), PARTIAL: count('PARTIAL'), FAIL: count('FAIL'), NOT_RUN: count('NOT_RUN'), BLOCKED: count('BLOCKED'), NOT_APPLICABLE: count('NOT_APPLICABLE') };
 const ran = {
   vitest: { total: vitest.numTotalTests, passed: vitest.numPassedTests, failed: vitest.numFailedTests, start: new Date(vitest.startTime).toISOString() },
   playwright: { expected: pw.stats.expected, unexpected: pw.stats.unexpected, skipped: pw.stats.skipped, start: pw.stats.startTime },
@@ -79,12 +81,12 @@ const md = [
   '# Matrice de tests — KitchenOS',
   '',
   '> Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.',
-  '> Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.',
+  '> Un test non exécuté = NOT_RUN. PARTIAL = tests passés mais couverture partielle déclarée (motif). BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.',
   '',
   `Exécution vitest : ${ran.vitest.passed}/${ran.vitest.total} passés, ${ran.vitest.failed} échec(s) — ${ran.vitest.start}.`,
   `Exécution Playwright : ${ran.playwright.expected} passés, ${ran.playwright.unexpected} échec(s), ${ran.playwright.skipped} ignoré(s) — ${ran.playwright.start}.`,
   '',
-  `Exigences : ${out.length} — PASS ${totals.PASS} · FAIL ${totals.FAIL} · NOT_RUN ${totals.NOT_RUN} · BLOCKED ${totals.BLOCKED} · NOT_APPLICABLE ${totals.NOT_APPLICABLE}.`,
+  `Exigences : ${out.length} — PASS ${totals.PASS} · PARTIAL ${totals.PARTIAL} · FAIL ${totals.FAIL} · NOT_RUN ${totals.NOT_RUN} · BLOCKED ${totals.BLOCKED} · NOT_APPLICABLE ${totals.NOT_APPLICABLE}.`,
   '',
   `Par lot : ${[...new Set(out.map((r) => r.lot))].sort().map((l) => { const g = out.filter((r) => r.lot === l); return `${l} ${g.filter((r) => r.result === 'PASS').length}/${g.length} PASS`; }).join(' · ')}.`,
   '',

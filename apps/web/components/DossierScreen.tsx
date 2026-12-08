@@ -10,7 +10,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import type { ProjectContent } from '@kitchenos/domain';
 import { SHARE_POLICY } from '@kitchenos/domain';
-import { FILE_KIND_FR, publishableContent } from '@kitchenos/passport';
+import { FILE_KIND_FR } from '@kitchenos/passport/labels';
+import { publishableContent } from '@kitchenos/passport/publish';
 import type { GrantView, PassportView, ProjectView } from '../lib/api-client';
 import { api, errorText } from '../lib/api-client';
 import { downloadBytes } from '../lib/download';
@@ -29,13 +30,13 @@ const ACTION_FR: Record<string, string> = { view: 'consultation', download_pdf: 
 export function DossierScreen() {
   const project = useProject();
   return (
-    <PhaseGuard phase={project.phase}>
-      <Page title="Dossier et partage" current="/dossier/"
+    <Page title="Dossier et partage" current="/dossier/"
         intro={<>Figez une révision dans un Passport (PDF, JSON, fiche CSV), vérifiez ce que le destinataire verra, puis partagez avec votre accord explicite.</>}>
+      <PhaseGuard phase={project.phase}>
         <SyncBar sync={project.sync} />
         {project.ws && <Dossier project={project} />}
-      </Page>
-    </PhaseGuard>
+      </PhaseGuard>
+    </Page>
   );
 }
 

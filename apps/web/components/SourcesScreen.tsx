@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { FileSourceKind, InspirationLink } from '@kitchenos/domain';
 import { ALLOWED_MIMES, checkInspirationUrl, provenance, SERVER_QUOTAS } from '@kitchenos/domain';
-import { FILE_KIND_FR } from '@kitchenos/passport';
+import { FILE_KIND_FR } from '@kitchenos/passport/labels';
 import type { FileView } from '../lib/api-client';
 import { api, errorText } from '../lib/api-client';
 import { downloadBytes } from '../lib/download';
@@ -22,13 +22,13 @@ const fmtSize = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(
 export function SourcesScreen() {
   const project = useProject();
   return (
-    <PhaseGuard phase={project.phase}>
-      <Page title="Sources et inspirations" current="/sources/"
+    <Page title="Sources et inspirations" current="/sources/"
         intro={<>Ajoutez des photos, plans ou croquis et des liens d’inspiration. Rien n’est lu automatiquement ; vous choisissez ce que le destinataire verra.</>}>
+      <PhaseGuard phase={project.phase}>
         <SyncBar sync={project.sync} />
         {project.ws && <Sources project={project} />}
-      </Page>
-    </PhaseGuard>
+      </PhaseGuard>
+    </Page>
   );
 }
 

@@ -2,7 +2,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { inlineScriptHashes, startServer } from '../src/index';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
+import { request as httpRequest } from 'node:http';
+import { inlineScriptHashes, negotiateEncoding, startServer } from '../src/index';
 import { harness, key, sampleContent } from './helpers';
 import type { Harness } from './helpers';
 
@@ -15,6 +17,7 @@ beforeAll(async () => {
   writeFileSync(path.join(dir, 'index.html'), '<!doctype html><html><head><script>self.x=1</script><script src="/a.js"></script></head><body>Accueil</body></html>');
   writeFileSync(path.join(dir, 'room', 'index.html'), '<!doctype html><p>Relevé</p>');
   writeFileSync(path.join(dir, '404.html'), '<!doctype html><p>Introuvable</p>');
+  writeFileSync(path.join(dir, 'gros.js'), `self.v=${JSON.stringify('é'.repeat(4000))};`);
   writeFileSync(path.join(tmpdir(), 'kos-secret.txt'), 'NE PAS SERVIR');
   h = await harness();
   srv = await startServer({ host: '127.0.0.1', port: 0, staticDir: dir, maxBodyBytes: 2048, api: h.app.handle, logger: h.app.deps.logger });
@@ -70,5 +73,34 @@ describe('serveur HTTP local', () => {
     expect(ok.headers.get('cache-control')).toBe('no-store');
     expect((await fetch(`${srv.url}/api/projects`, { method: 'PUT' })).status).toBe(405);
     expect((await fetch(`${srv.url}/api/inconnu`)).status).toBe(404);
+  });
+
+  it('[L2-HTTP-05][PRD-PERF-02] statiques compressés (br, sinon gzip) avec Vary ; contenu identique ; q=0 respecté ; API jamais compressée', async () => {
+    expect(negotiateEncoding('gzip, deflate, br')).toBe('br');
+    expect(negotiateEncoding('gzip')).toBe('gzip');
+    expect(negotiateEncoding('br;q=0, gzip')).toBe('gzip');
+    expect(negotiateEncoding(undefined)).toBe('identity');
+    // fetch() décompresse de façon transparente : lecture brute via node:http pour vérifier l'encodage réel.
+    const raw = (p: string, ae: string) => new Promise<{ headers: Record<string, string | string[] | undefined>; body: Buffer }>((ok, ko) => {
+      const r = httpRequest(`${srv.url}${p}`, { headers: { 'accept-encoding': ae } }, (res) => {
+        const parts: Buffer[] = [];
+        res.on('data', (c: Buffer) => parts.push(c));
+        res.on('end', () => ok({ headers: res.headers, body: Buffer.concat(parts) }));
+      });
+      r.on('error', ko);
+      r.end();
+    });
+    const plain = await raw('/gros.js', 'identity');
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    const br = await raw('/gros.js', 'br, gzip');
+    expect(br.headers['content-encoding']).toBe('br');
+    expect(br.headers['vary']).toBe('accept-encoding');
+    expect(brotliDecompressSync(br.body).equals(plain.body)).toBe(true);
+    expect(br.body.length).toBeLessThan(plain.body.length);
+    const gz = await raw('/gros.js', 'gzip');
+    expect(gz.headers['content-encoding']).toBe('gzip');
+    expect(gunzipSync(gz.body).equals(plain.body)).toBe(true);
+    const api = await raw('/api/health', 'br, gzip');
+    expect(api.headers['content-encoding']).toBeUndefined();
   });
 });

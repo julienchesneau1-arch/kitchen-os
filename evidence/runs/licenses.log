@@ -1,10 +1,10 @@
 $ node scripts/license-scan.mjs
-# exit=0 durée=42 ms
+# exit=0 durée=35 ms
 
 {
   "summary": {
-    "MIT": 148,
-    "Apache-2.0": 23,
+    "MIT": 175,
+    "Apache-2.0": 24,
     "MPL-2.0": 12,
     "LGPL-3.0-or-later": 10,
     "ISC": 8,

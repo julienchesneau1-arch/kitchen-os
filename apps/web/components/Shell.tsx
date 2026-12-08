@@ -16,14 +16,14 @@ const STEPS = [
 export function ProjectNav({ current }: { current: string }) {
   return (
     <nav aria-label="Étapes du projet" className="flex flex-wrap items-center gap-1 text-sm">
-      <Link href="/" className="mr-2 text-oak-700 underline">Accueil</Link>
+      <Link href="/" className="mr-2 inline-flex min-h-[24px] items-center text-oak-700 underline">Accueil</Link>
       {STEPS.map((s) => (
         <Link key={s.href} href={s.href} aria-current={current === s.href ? 'page' : undefined}
           className={`rounded px-2 py-1 ${current === s.href ? 'bg-oak-600 text-white' : 'text-stone-700 hover:bg-stone-100'}`}>
           {s.label}
         </Link>
       ))}
-      <Link href="/donnees/" aria-current={current === '/donnees/' ? 'page' : undefined} className="ml-auto text-stone-700 underline">Mes données</Link>
+      <Link href="/donnees/" aria-current={current === '/donnees/' ? 'page' : undefined} className="ml-auto inline-flex min-h-[24px] items-center text-stone-700 underline">Mes données</Link>
     </nav>
   );
 }
@@ -69,15 +69,16 @@ export function SyncBar({ sync }: { sync: SyncApi }) {
   );
 }
 
+/** États de chargement / illisible À L'INTÉRIEUR du cadre de page (le cadre est pré-rendu : premier écran sans JS). */
 export function PhaseGuard({ phase, children }: { phase: Phase; children: ReactNode }) {
-  if (phase.kind === 'loading') return <main id="main" className="p-6 text-sm" aria-busy="true">Chargement du projet…</main>;
+  if (phase.kind === 'loading') return <p className="text-sm" aria-busy="true" data-testid="phase-loading">Chargement du projet…</p>;
   if (phase.kind === 'corrupt') {
     return (
-      <main id="main" className="mx-auto max-w-xl space-y-3 p-6">
-        <h1 className="text-lg font-semibold">Projet local illisible</h1>
+      <section className="panel space-y-2" aria-labelledby="corrupt-h">
+        <h2 id="corrupt-h" className="text-lg font-semibold">Projet local illisible</h2>
         <p role="alert" className="text-sm">{phase.message}</p>
         <p className="text-sm">Rien n’a été modifié. Ouvrez le <Link href="/room/" className="underline">relevé</Link> pour exporter les données brutes ou réinitialiser.</p>
-      </main>
+      </section>
     );
   }
   return <>{children}</>;

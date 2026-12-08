@@ -6,6 +6,7 @@ export * from './db';
 export * from './files';
 export * from './http';
 export * from './jobs';
+export * from './keyfile';
 export * from './log';
 export * from './mail';
 export * from './migrations';

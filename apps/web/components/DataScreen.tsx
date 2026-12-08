@@ -21,8 +21,8 @@ export function DataScreen() {
   const refreshSession = () => project.sync.setSession(loadSession(window.localStorage));
 
   return (
-    <PhaseGuard phase={project.phase}>
-      <Page title="Mes données" current="/donnees/" intro={<>Sans compte : votre projet est rattaché à ce navigateur et à votre lien de reprise. Vous pouvez tout exporter ou tout supprimer.</>}>
+    <Page title="Mes données" current="/donnees/" intro={<>Sans compte : votre projet est rattaché à ce navigateur et à votre lien de reprise. Vous pouvez tout exporter ou tout supprimer.</>}>
+      <PhaseGuard phase={project.phase}>
         <p role="status" aria-live="polite" className="min-h-[1rem] text-sm" data-testid="data-message">{msg}</p>
         <section className="panel space-y-2 text-sm" aria-labelledby="srv-h">
           <h2 id="srv-h" className="text-sm font-semibold">Projet sur le serveur bac à sable</h2>
@@ -71,7 +71,7 @@ export function DataScreen() {
             }}>Effacer les données de ce navigateur</button>
           </div>
         </section>
-      </Page>
-    </PhaseGuard>
+      </PhaseGuard>
+    </Page>
   );
 }

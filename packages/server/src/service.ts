@@ -484,7 +484,8 @@ export interface ExportFile {
 }
 
 function exportFile(row: NonNullable<Awaited<ReturnType<typeof passportRow>>>, format: ExportFormat): ExportFile | Fail {
-  if (row.status !== 'ready') return fail(409, row.status === 'failed' ? 'passport_failed' : 'passport_not_ready');
+  if (row.status === 'failed') return fail(409, 'passport_failed');
+  if (row.status !== 'ready') return fail(409, 'passport_not_ready');
   const base = `kitchenos-passport-r${row.revision}`;
   if (format === 'pdf') return { mime: 'application/pdf', filename: `${base}.pdf`, bytes: row.pdf! };
   if (format === 'json') return { mime: 'application/json', filename: `${base}.json`, bytes: new TextEncoder().encode(JSON.stringify(row.export_json, null, 2) + '\n') };
@@ -648,7 +649,8 @@ async function resolveShare(deps: Deps, token: string | null, action: SharedActi
     });
   }
   await deps.db.query('insert into share_access_log (grant_id, at, action, outcome) values ($1,$2,$3,$4)', [g.id, now.toISOString(), action, outcome]);
-  if (outcome !== 'ok') return fail(410, outcome);
+  if (outcome === 'revoked') return fail(410, 'revoked');
+  if (outcome === 'expired') return fail(410, 'expired');
   return g;
 }
 

@@ -6,7 +6,8 @@
  */
 import { useEffect, useState } from 'react';
 import type { PassportSnapshot } from '@kitchenos/passport';
-import { dossierOverview, FILE_KIND_FR } from '@kitchenos/passport';
+import { dossierOverview } from '@kitchenos/passport/dossier';
+import { FILE_KIND_FR } from '@kitchenos/passport/labels';
 import type { ApiErr, SharedView } from '../lib/api-client';
 import { api, errorText } from '../lib/api-client';
 import { downloadBytes } from '../lib/download';

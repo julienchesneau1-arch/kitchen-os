@@ -4,12 +4,16 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./labels": "./src/labels.ts",
+    "./publish": "./src/publish.ts",
+    "./dossier": "./src/dossier.ts"
   },
   "dependencies": {
     "@kitchenos/domain": "0.1.0",
     "@kitchenos/geometry": "0.1.0",
     "@kitchenos/rules": "0.1.0",
     "pdf-lib": "1.17.1"
-  }
+  },
+  "sideEffects": false
 }

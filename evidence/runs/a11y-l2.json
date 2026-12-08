@@ -1,0 +1,14 @@
+{
+  "note": "Contrôles automatisés ciblés — pas un audit RGAA/WCAG complet.",
+  "report": {
+    "/": [],
+    "/decouverte/": [],
+    "/room/": [],
+    "/sources/": [],
+    "/dossier/": [],
+    "/donnees/": [],
+    "/partage/": [],
+    "/reprendre/": [],
+    "/sandbox/outbox/": []
+  }
+}

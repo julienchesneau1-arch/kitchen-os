@@ -350,6 +350,24 @@ describe('fichiers et sources', () => {
     expect(v.passport.snapshot.withheld).toEqual({ files: 1, inspirations: 0 });
     expect(JSON.stringify(v)).not.toContain('croquis-prive');
   });
+
+  it('[L2-FILE-06][PRD-SEC-10] effacement prioritaire : retiré de la révision courante, le fichier se supprime ; le Passport partagé plus ancien répond 404 file_deleted', async () => {
+    const { id, token } = await h.createProject();
+    const a = ((await (await h.call('POST', `/api/projects/${id}/files?kind=photo`, { token, raw: jpegWithExif(), type: 'image/jpeg' })).json()) as any).file;
+    const base = sampleContent();
+    const P = base.discovery.motivation.provenance;
+    const withFile = { ...base, sources: { files: [{ id: 'photo', fileId: a.fileId, kind: a.kind, label: 'photo', mime: a.mime, sizeBytes: a.sizeBytes, sha256: a.sha256, shareWithRecipient: true, provenance: P }], inspirations: [] } };
+    expect((await h.call('PATCH', `/api/projects/${id}/revisions`, { token, body: { expectedRevision: 1, content: withFile } })).status).toBe(200);
+    const pid = await readyPassport(id, token);
+    const g = (await (await share(id, token, pid)).json()) as any;
+    expect((await h.call('GET', `/api/shared/files/${a.fileId}`, { token: g.shareToken })).status).toBe(200);
+    // Révision 3 sans le fichier : la suppression devient possible malgré l'ancien Passport partagé.
+    expect((await h.call('PATCH', `/api/projects/${id}/revisions`, { token, body: { expectedRevision: 2, content: { ...base, sources: emptySources() } } })).status).toBe(200);
+    expect((await h.call('DELETE', `/api/projects/${id}/files/${a.fileId}`, { token })).status).toBe(200);
+    const gone = await h.call('GET', `/api/shared/files/${a.fileId}`, { token: g.shareToken });
+    expect(gone.status).toBe(404);
+    expect(((await gone.json()) as any).error).toBe('file_deleted');
+  });
 });
 
 describe('données personnelles, journaux, réseau', () => {

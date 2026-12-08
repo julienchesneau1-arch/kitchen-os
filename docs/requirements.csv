@@ -6,7 +6,7 @@ T04;PRD §7;L1;mur 3200 vs somme 3350 écart 150, aucune correction;DECLARED;CTO
 T05;PRD §7;L1;ouverture hors mur rejetée;DECLARED;CTO;;
 T06;PRD §7;L1;mm/cm inversés signalés;DECLARED;Julien (seuils H-14);;
 T07;PRD §7;L1;sens d'ouverture inconnu reste inconnu;DECLARED;CTO;;
-T08;PRD §7;L1/L3;collision modules signalée;DECLARED;CTO;;Partiel : noyau SAT testé en L1 ; aucun module avant L3
+T08;PRD §7;L1/L3;collision modules signalée;DECLARED;CTO;PARTIAL;Noyau SAT testé en L1 · collision entre modules placés = L3
 T09;PRD §7;L3;modèle 2D/3D partage coordonnées;DECLARED;CTO;NOT_RUN;Pas de vue 3D en L1 (L3)
 T10;PRD §7;L4;changement façade ne change pas dimensions sauf règle explicite;DECLARED;CTO;NOT_RUN;Matières/façades = L4
 T11;PRD §7;L3;référence absente jamais inventée;DECLARED;CTO;NOT_RUN;Aucun catalogue en L1 (L3)
@@ -18,8 +18,8 @@ T16;PRD §7;G0;perte ouverture signalée;DECLARED;Julien (accès/contrat);BLOCKE
 T17;PRD §7;L1;modification invalide ancien export;DECLARED;CTO;;
 T18;PRD §7;L2+;panne IA utilisation manuelle;DECLARED;CTO;NOT_RUN;Aucune IA intégrée en L1 : usage entièrement manuel, rien à mettre en panne
 T19;PRD §7;L2;partage sans accord refusé;DECLARED;CTO;NOT_RUN;Partage = L2
-T20;PRD §7;L5;accès croisé partenaires refusé;DECLARED;CTO;NOT_RUN;Partenaires = L5 ; isolation tenant du contrat de stockage testée (L1-API-02)
-T21;PRD §7;L5;double clic envoi idempotent;DECLARED;CTO;NOT_RUN;Envoi = L5 ; idempotence du contrat testée (L1-API-03)
+T20;PRD §7;L5;accès croisé partenaires refusé;DECLARED;CTO;NOT_RUN;Partenaires = L5 · isolation tenant du contrat de stockage testée (L1-API-02)
+T21;PRD §7;L5;double clic envoi idempotent;DECLARED;CTO;NOT_RUN;Envoi = L5 · idempotence du contrat testée (L1-API-03)
 T22;PRD §7;L5;adresse invalide et échec email visibles;DECLARED;CTO;NOT_RUN;Email = L5 (aucun envoi réel autorisé)
 T23;PRD §7;L6;double facturation abonnement évitée;DECLARED;Julien (budget/contrat);NOT_RUN;Abonnement = L6
 T24;PRD §7;L5;rendez-vous reporté sans frais spécifiques;DECLARED;Julien;NOT_RUN;RDV = L5
@@ -39,23 +39,23 @@ A06;Atelier 01;L3;obstacle fixe non supprimé par assistant sans accord;DECLARED
 A07;Atelier 01;L1;marche non supportée signalée et non exportée silencieusement;DECLARED;Julien;;
 A08;Atelier 01;L3;édition 2D mise à jour 3D;DECLARED;Julien;NOT_RUN;L3
 A09;Atelier 01;L4;variantes annulables;DECLARED;Julien;NOT_RUN;Variantes = L4 (annuler/refaire des saisies testé : L1-UI-01)
-A10;Atelier 01;L2;dossier professionnel préserve souhaits/arbitrages/inconnues;DECLARED;Julien;NOT_RUN;Partiel : inconnues préservées (L1-PASS-01) ; souhaits/arbitrages = L2
-A11;Atelier 01;L2;aucun profilage psychologique caché;DECLARED;Julien;NOT_RUN;Découverte = L2 ; aucune requête sortante en L1 (L1-NET-01)
+A10;Atelier 01;L2;dossier professionnel préserve souhaits/arbitrages/inconnues;DECLARED;Julien;NOT_RUN;Partiel : inconnues préservées (L1-PASS-01) · souhaits/arbitrages = L2
+A11;Atelier 01;L2;aucun profilage psychologique caché;DECLARED;Julien;NOT_RUN;Découverte = L2 · aucune requête sortante en L1 (L1-NET-01)
 A12;Atelier 01;L1;simulation ne se présente pas comme commande;DECLARED;Julien;;
 A13;Atelier 01;L3;possibilité parcours assisté et libre;DECLARED;Julien;NOT_RUN;L3
 A14;Atelier 01;L1;devis final reste professionnel;DECLARED;Julien;;
 M02-01;Atelier 02;L2;Client parle d'îlot avant budget;DECLARED;Julien;NOT_RUN;Souhaits = L2
-M02-02;Atelier 02;L2;Préférence modifiée → révision historisée;DECLARED;Julien;NOT_RUN;Préférences = L2 ; révisions immuables testées (L1-API-04)
-M02-03;Atelier 02;L1/L3;Client refuse suggestion → aucune réinsertion automatique;DECLARED;Julien;;Proxy L1 : élément retiré jamais réinséré ; aucune suggestion avant L3
+M02-02;Atelier 02;L2;Préférence modifiée → révision historisée;DECLARED;Julien;NOT_RUN;Préférences = L2 · révisions immuables testées (L1-API-04)
+M02-03;Atelier 02;L1/L3;Client refuse suggestion → aucune réinsertion automatique;DECLARED;Julien;PARTIAL;Proxy L1 : élément retiré jamais réinséré · refus de suggestion d’implantation = L3
 M02-04;Atelier 02;L1;Évier existant sans réseaux → arrivée et évacuation inconnues;DECLARED;Julien;;
 M02-05;Atelier 02;L3;Évier souhaité déplacé;DECLARED;Julien;NOT_RUN;Implantation = L3
 M02-06;Atelier 02;L1;Aucune prise renseignée → esquisse possible, validation non acquise;DECLARED;Julien;;
 M02-07;Atelier 02;L3;Fenêtre présente, évier ailleurs → aucun ancrage imposé;DECLARED;Julien;NOT_RUN;L3
 M02-08;Atelier 02;L3;Îlot chevauche mur connu → collision signalée;DECLARED;Julien;NOT_RUN;L3 (noyau SAT prêt : T08)
-M02-09;Atelier 02;L3;Passage insuffisant selon règle sourcée;DECLARED;Julien;NOT_RUN;Règles de passage différées ; cible 900 mm = confort, jamais PMR (H-20)
-M02-10;Atelier 02;L3;Plan modifié en 2D → 3D et dossier même révision;DECLARED;Julien;NOT_RUN;3D = L3 ; dossier/révision testé (T14)
+M02-09;Atelier 02;L3;Passage insuffisant selon règle sourcée;DECLARED;Julien;NOT_RUN;Règles de passage différées · cible 900 mm = confort, jamais PMR (H-20)
+M02-10;Atelier 02;L3;Plan modifié en 2D → 3D et dossier même révision;DECLARED;Julien;NOT_RUN;3D = L3 · dossier/révision testé (T14)
 M02-11;Atelier 02;L2;Arrière-cuisine non renseignée → inconnu;DECLARED;Julien;NOT_RUN;L2
-M02-12;Atelier 02;L2;Dossier : mesures déclarées / inconnues / souhaits / préliminaire;DECLARED;Julien;NOT_RUN;Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) ; souhaits = L2
+M02-12;Atelier 02;L2;Dossier : mesures déclarées / inconnues / souhaits / préliminaire;DECLARED;Julien;NOT_RUN;Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) · souhaits = L2
 M02-13;Atelier 02;L1;Pas de métré professionnel → aucun statut prêt pour exécution;DECLARED;Julien;;
 M02-14;Atelier 02;L3;IA propose meuble inexistant → aucun SKU/tarif inventé;DECLARED;Julien;NOT_RUN;Aucune IA ni catalogue en L1
 M03-01;Atelier 03;L3;Passage 890 mm → alerte confort cible 900, pas PMR;DECLARED;Julien;NOT_RUN;Règles de passage = L3
@@ -73,7 +73,7 @@ M03-12;Atelier 03;L3;Budget dépassé sur postes vérifiés;DECLARED;Julien;NOT_
 M03-13;Atelier 03;L2;Lien Pinterest conservé sans appropriation;DECLARED;Julien;NOT_RUN;L2
 M03-14;Atelier 03;L1;Photo avec données privées → transmission seulement sur choix explicite;DECLARED;Julien;;L1 : photo jamais enregistrée ni transmise
 M03-15;Atelier 03;L1;Export Winner indisponible → PDF utilisable, statut honnête;DECLARED;Julien;;
-M03-16;Atelier 03;L5;Révision modifiée après envoi → ancienne identifiable, nouvel envoi explicite;DECLARED;Julien;NOT_RUN;Partiel : export périmé identifié (T17) ; envoi = L5
+M03-16;Atelier 03;L5;Révision modifiée après envoi → ancienne identifiable, nouvel envoi explicite;DECLARED;Julien;NOT_RUN;Partiel : export périmé identifié (T17) · envoi = L5
 M04-01;Atelier 04;L5;Plan complet, financement incertain;DECLARED;Julien;NOT_RUN;Parcours partenaire = L5
 M04-02;Atelier 04;L5;Pas de plan, échéance proche;DECLARED;Julien;NOT_RUN;L5
 M04-03;Atelier 04;L2;Client refuse partage → aucun envoi;DECLARED;Julien;NOT_RUN;L2 (aucun envoi possible en L1)
@@ -106,8 +106,8 @@ PRD-NS-01;V3 §1;L6;North Star calculée : RDV honorés dont le dossier est util
 PRD-NS-02;V3 §1;L6;Garde-fous suivis (temps net vendeur, satisfaction, conversion J30/60/90, erreurs critiques, contribution, consentements) — clic, rendus et complétude jamais comptés comme ventes;DECLARED;CTO;;
 PRD-NO-01;V3 §1 + V2 D01;L2;Aucun devis/prix cuisine, transaction, commande, fabrication, métré certifié, comparateur, multi-revente ni commission dans le code;DECLARED;CTO;;
 PRD-NO-02;V3 §1 + V2 §8;L2;Aucune reproduction propriétaire (Winner/HomeByMe), aucun scraping de catalogue privé, aucune extraction Beckermann;DECLARED;CTO;;
-PRD-P-01;V3 §2;L2;Particulier : explorer sans compte, relever, modifier, importer inspirations autorisées, exporter, choisir partenaire, consentir;DECLARED;CTO;;
-PRD-P-02;V3 §2;L2;Client débutant : peut ignorer l'implantation et demander un RDV;DECLARED;CTO;;
+PRD-P-01;V3 §2;L2;Particulier : explorer sans compte, relever, modifier, importer inspirations autorisées, exporter, choisir partenaire, consentir;DECLARED;CTO;PARTIAL;Explorer sans compte, relever, modifier, inspirations, exporter, consentir : testés (L1, L2) · choisir un partenaire = L5
+PRD-P-02;V3 §2;L2;Client débutant : peut ignorer l'implantation et demander un RDV;DECLARED;CTO;PARTIAL;Dossier sans implantation testé (L2-E2E-07) · demande de RDV = L5
 PRD-P-03;V3 §2;L7;Concepteur : lit la synthèse en quelques minutes (objectif à mesurer);HYPOTHESIS;Julien;NOT_RUN;Mesure humaine avec des concepteurs réels (pilote L7)
 PRD-P-04;V3 §2;L5;Concepteur : récupère plan et variantes, confirme les inconnues, continue dans son outil;DECLARED;CTO;;
 PRD-P-05;V3 §2;L6;Patron : paramètre profil et capacité, reçoit les demandes, suit les résultats, maîtrise l'abonnement;DECLARED;CTO;;
@@ -119,7 +119,7 @@ PRD-S04;V3 §3;L1;Room : contour, saisie mm, portes/fenêtres, allèges, plafond
 PRD-S05;V3 §3;L3;Studio : vue 2D/3D persistante, palette modules, glisser + alternative clavier, rotation, dimensions, variantes — une seule source géométrique, aucune collision cachée;DECLARED;CTO;;
 PRD-S06;V3 §3;L4;Matières : façades, plans, poignées, couleurs, préférences — échantillons génériques identifiés, couleur écran indicative;DECLARED;CTO;;
 PRD-S07;V3 §3;L1;Revue : contrôles, inconnues, conseils, actions — aucun PASS global, aucun blocage injustifié de l'exploration;DECLARED;CTO;;
-PRD-S08;V3 §3;L2;Passport : résumé, plan, vues, inspirations, budget déclaré, choix, à vérifier — figé à une révision, aperçu de partage;DECLARED;CTO;;
+PRD-S08;V3 §3;L2;Passport : résumé, plan, vues, inspirations, budget déclaré, choix, à vérifier — figé à une révision, aperçu de partage;DECLARED;CTO;PARTIAL;Résumé, plan, inspirations, budget déclaré, à vérifier, révision figée, aperçu : testés · vues 3D = L3 · choix matériaux = L4
 PRD-S09;V3 §3;L5;Partenaires : profils compatibles, zone, services, choix, absence de partenaire — pas d'enchère ni de classement payant caché;DECLARED;CTO;;
 PRD-S10;V3 §3;L5;RDV : demande, confirmation, report, annulation — aucun créneau confirmé fictivement;DECLARED;CTO;;
 PRD-S11;V3 §3;L5;Partenaire : inbox légère, dossier, téléchargement, statuts en un clic — pas de second CRM imposé;DECLARED;CTO;;
@@ -132,7 +132,7 @@ PRD-UX-04;V3 §3 + V2 §6;L2;Interface premium originale, sans copie (HomeByMe o
 PRD-ARC-01;V3 §4;L1;Monolithe modulaire TypeScript — noyau géométrique pur, indépendant du framework;DECLARED;CTO;;
 PRD-ARC-02;V3 §4;L2;PostgreSQL après prototype local — migrations versionnées;DECLARED;CTO;;
 PRD-ARC-03;V3 §4;L2;Stockage privé de fichiers — jobs asynchrones simples pour exports et e-mails;DECLARED;CTO;;
-PRD-ARC-04;V3 §4;L2;Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible;DECLARED;CTO;;
+PRD-ARC-04;V3 §4;L2;Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible;DECLARED;CTO;PARTIAL;Adaptateurs mail (factice étiqueté) et stockage isolés et testés · IA = L3 (factice de test) · paiement = L6 (aucun) · Winner = BLOCKED G0
 PRD-ARC-05;V3 §4;L2;Contrats stricts, formatage, CI, scripts reproductibles;DECLARED;CTO;;
 PRD-ARC-06;V3 §4;L1;Dépendances épinglées, scan licences et vulnérabilités;DECLARED;CTO;;
 PRD-ARC-07;V3 §4 + V2 §5;L3;Rendu 3D WebGL comparé à une solution sous licence (ADR : coût, licence, export, fidélité, accessibilité);DECLARED;CTO;;
@@ -213,7 +213,7 @@ PRD-PAR-C;V2 §3 C + §6 L1;L2;Croquis PDF ou photo en référence manuelle, san
 PRD-PAR-C2;V2 §3 C;L9;OCR : suggestion surlignée dans la source, confirmation utilisateur;DECLARED;Julien;BLOCKED;Extension conditionnelle (V2 §6 L5) — moteur OCR non autorisé
 PRD-PAR-D;V2 §3 D;L3;Plusieurs implantations proposées, contraintes et raisons affichées;DECLARED;CTO;;
 PRD-PAR-E;V2 §3 E;L4;1 à 3 combinaisons de matières, échantillons génériques, couleurs indicatives;DECLARED;CTO;;
-PRD-PAR-F;V2 §3 F;L2;Passport : projet, plan, préférences, vues, questions non résolues, historique et version;DECLARED;CTO;;
+PRD-PAR-F;V2 §3 F;L2;Passport : projet, plan, préférences, vues, questions non résolues, historique et version;DECLARED;CTO;PARTIAL;Projet, plan, préférences, questions non résolues, historique, version : testés · vues = L3
 PRD-PAR-I;V2 §3 I;L5;Livraison : un e-mail client, un e-mail pro avec lien sécurisé — nouvelle révision = nouvelle version et notification autorisée;DECLARED;CTO;;
 PRD-PAR-J;V2 §3 J;L6;Après RDV : présence, statut devis / vente / perdu, motif facultatif, contestation, temps;DECLARED;CTO;;
 PRD-D02;V2 D02;L5;Un seul destinataire actif par projet, choisi par le particulier;DECLARED;CTO;;

@@ -1,25 +1,25 @@
 # Matrice de tests — KitchenOS
 
 > Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.
-> Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.
+> Un test non exécuté = NOT_RUN. PARTIAL = tests passés mais couverture partielle déclarée (motif). BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.
 
-Exécution vitest : 84/84 passés, 0 échec(s) — 2026-12-08T16:35:57.268Z.
-Exécution Playwright : 16 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T16:36:04.440Z.
+Exécution vitest : 150/150 passés, 0 échec(s) — 2026-12-08T21:19:16.507Z.
+Exécution Playwright : 28 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T21:15:20.964Z.
 
-Exigences : 286 — PASS 95 · FAIL 0 · NOT_RUN 179 · BLOCKED 11 · NOT_APPLICABLE 1.
+Exigences : 365 — PASS 226 · PARTIAL 7 · FAIL 0 · NOT_RUN 120 · BLOCKED 11 · NOT_APPLICABLE 1.
 
-Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0/61 PASS · L2+ 0/1 PASS · L3 0/41 PASS · L3+ 0/1 PASS · L4 0/9 PASS · L5 0/33 PASS · L5+ 0/1 PASS · L6 0/22 PASS · L7 0/7 PASS · L8 0/3 PASS · L9 0/7 PASS.
+Par lot : G0 0/2 PASS · L1 95/97 PASS · L1/L3 0/2 PASS · L10 0/1 PASS · L2 131/138 PASS · L2+ 0/1 PASS · L3 0/41 PASS · L3+ 0/1 PASS · L4 0/9 PASS · L5 0/33 PASS · L5+ 0/1 PASS · L6 0/22 PASS · L7 0/7 PASS · L8 0/3 PASS · L9 0/7 PASS.
 
 | ID | Source | Lot | Exigence | Statut exigence | Propriétaire | Résultat | Tests | Preuve | Note |
 |---|---|---|---|---|---|---|---|---|---|
-| T01 | PRD §7 | L1 | rectangle 4000×3000 = 12 m² | DECLARED | CTO | **PASS** | 4 | packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
+| T01 | PRD §7 | L1 | rectangle 4000×3000 = 12 m² | DECLARED | CTO | **PASS** | 4 | packages/passport/test/passport.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | T02 | PRD §7 | L1 | L calcul surface indépendant | DECLARED | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
 | T03 | PRD §7 | L1 | polygone auto-intersectant rejeté | DECLARED | CTO | **PASS** | 2 | packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) |  |
-| T04 | PRD §7 | L1 | mur 3200 vs somme 3350 écart 150, aucune correction | DECLARED | CTO | **PASS** | 4 | packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
+| T04 | PRD §7 | L1 | mur 3200 vs somme 3350 écart 150, aucune correction | DECLARED | CTO | **PASS** | 4 | packages/passport/test/passport.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | T05 | PRD §7 | L1 | ouverture hors mur rejetée | DECLARED | CTO | **PASS** | 3 | packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | T06 | PRD §7 | L1 | mm/cm inversés signalés | DECLARED | Julien (seuils H-14) | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | T07 | PRD §7 | L1 | sens d'ouverture inconnu reste inconnu | DECLARED | CTO | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
-| T08 | PRD §7 | L1/L3 | collision modules signalée | DECLARED | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) | Partiel : noyau SAT testé en L1  |
+| T08 | PRD §7 | L1/L3 | collision modules signalée | DECLARED | CTO | **PARTIAL** | 1 | packages/geometry/test/geometry.test.ts (vitest) | Noyau SAT testé en L1 · collision entre modules placés = L3 |
 | T09 | PRD §7 | L3 | modèle 2D/3D partage coordonnées | DECLARED | CTO | **NOT_RUN** | 0 |  | Pas de vue 3D en L1 (L3) |
 | T10 | PRD §7 | L4 | changement façade ne change pas dimensions sauf règle explicite | DECLARED | CTO | **NOT_RUN** | 0 |  | Matières/façades = L4 |
 | T11 | PRD §7 | L3 | référence absente jamais inventée | DECLARED | CTO | **NOT_RUN** | 0 |  | Aucun catalogue en L1 (L3) |
@@ -30,20 +30,20 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | T16 | PRD §7 | G0 | perte ouverture signalée | DECLARED | Julien (accès/contrat) | **BLOCKED** | 0 |  | Dépend de l'import Winner réel (G0) |
 | T17 | PRD §7 | L1 | modification invalide ancien export | DECLARED | CTO | **PASS** | 1 | packages/passport/test/passport.test.ts (vitest) |  |
 | T18 | PRD §7 | L2+ | panne IA utilisation manuelle | DECLARED | CTO | **NOT_RUN** | 0 |  | Aucune IA intégrée en L1 : usage entièrement manuel, rien à mettre en panne |
-| T19 | PRD §7 | L2 | partage sans accord refusé | DECLARED | CTO | **NOT_RUN** | 0 |  | Partage = L2 |
-| T20 | PRD §7 | L5 | accès croisé partenaires refusé | DECLARED | CTO | **NOT_RUN** | 0 |  | Partenaires = L5  |
-| T21 | PRD §7 | L5 | double clic envoi idempotent | DECLARED | CTO | **NOT_RUN** | 0 |  | Envoi = L5  |
+| T19 | PRD §7 | L2 | partage sans accord refusé | DECLARED | CTO | **PASS** | 2 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) | Partage = L2 |
+| T20 | PRD §7 | L5 | accès croisé partenaires refusé | DECLARED | CTO | **NOT_RUN** | 0 |  | Partenaires = L5 · isolation tenant du contrat de stockage testée (L1-API-02) |
+| T21 | PRD §7 | L5 | double clic envoi idempotent | DECLARED | CTO | **NOT_RUN** | 0 |  | Envoi = L5 · idempotence du contrat testée (L1-API-03) |
 | T22 | PRD §7 | L5 | adresse invalide et échec email visibles | DECLARED | CTO | **NOT_RUN** | 0 |  | Email = L5 (aucun envoi réel autorisé) |
 | T23 | PRD §7 | L6 | double facturation abonnement évitée | DECLARED | Julien (budget/contrat) | **NOT_RUN** | 0 |  | Abonnement = L6 |
 | T24 | PRD §7 | L5 | rendez-vous reporté sans frais spécifiques | DECLARED | Julien | **NOT_RUN** | 0 |  | RDV = L5 |
 | T25 | PRD §7 | L5 | conflit présence reste non confirmé | DECLARED | CTO | **NOT_RUN** | 0 |  | RDV = L5 |
 | T26 | PRD §7 | L6 | client déjà magasin non facturé en acquisition | DECLARED | Julien | **NOT_RUN** | 0 |  | Acquisition = L6/L8 |
 | T27 | PRD §7 | L1 | budget inconnu conservé | DECLARED | CTO | **PASS** | 2 | packages/domain/test/domain.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) |  |
-| T28 | PRD §7 | L1 | test mobile | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/mobile.spec.ts (playwright:desktop-chromium) | Émulation Pixel 7 sous Chromium, pas un appareil physique |
+| T28 | PRD §7 | L1 | test mobile | DECLARED | CTO | **PASS** | 2 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) + apps/web/e2e/mobile.spec.ts (playwright:desktop-chromium) | Émulation Pixel 7 sous Chromium, pas un appareil physique |
 | T29 | PRD §7 | L1 | navigation clavier | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) | Pas d'audit RGAA/WCAG complet |
-| T30 | PRD §7 | L2 | suppression/révocation lien | DECLARED | CTO | **NOT_RUN** | 0 |  | Liens de partage = L2 |
+| T30 | PRD §7 | L2 | suppression/révocation lien | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) | Liens de partage = L2 |
 | T31 | PRD §7 | L1 | aucun secret dans logs | DECLARED | CTO | **PASS** | 3 | tests/secrets.test.ts (vitest) |  |
-| A01 | Atelier 01 | L2 | liste de Noël avant budget | DECLARED | Julien | **NOT_RUN** | 0 |  | Découverte = L2 |
+| A01 | Atelier 01 | L2 | liste de Noël avant budget | DECLARED | Julien | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) | Découverte = L2 |
 | A02 | Atelier 01 | L1 | budget inconnu ne bloque pas exploration | DECLARED | Julien | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | A03 | Atelier 01 | L3+ | choix des appareils modifie estimation uniquement si prix sourcé | DECLARED | Julien | **NOT_RUN** | 0 |  | Aucun prix en L1 (D01) |
 | A04 | Atelier 01 | L4 | choix de façade conserve géométrie sauf règle vérifiée | DECLARED | Julien | **NOT_RUN** | 0 |  | L4 |
@@ -52,23 +52,23 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | A07 | Atelier 01 | L1 | marche non supportée signalée et non exportée silencieusement | DECLARED | Julien | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | A08 | Atelier 01 | L3 | édition 2D mise à jour 3D | DECLARED | Julien | **NOT_RUN** | 0 |  | L3 |
 | A09 | Atelier 01 | L4 | variantes annulables | DECLARED | Julien | **NOT_RUN** | 0 |  | Variantes = L4 (annuler/refaire des saisies testé : L1-UI-01) |
-| A10 | Atelier 01 | L2 | dossier professionnel préserve souhaits/arbitrages/inconnues | DECLARED | Julien | **NOT_RUN** | 0 |  | Partiel : inconnues préservées (L1-PASS-01)  |
-| A11 | Atelier 01 | L2 | aucun profilage psychologique caché | DECLARED | Julien | **NOT_RUN** | 0 |  | Découverte = L2  |
+| A10 | Atelier 01 | L2 | dossier professionnel préserve souhaits/arbitrages/inconnues | DECLARED | Julien | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) | Partiel : inconnues préservées (L1-PASS-01) · souhaits/arbitrages = L2 |
+| A11 | Atelier 01 | L2 | aucun profilage psychologique caché | DECLARED | Julien | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) | Découverte = L2 · aucune requête sortante en L1 (L1-NET-01) |
 | A12 | Atelier 01 | L1 | simulation ne se présente pas comme commande | DECLARED | Julien | **PASS** | 1 | packages/passport/test/passport.test.ts (vitest) |  |
 | A13 | Atelier 01 | L3 | possibilité parcours assisté et libre | DECLARED | Julien | **NOT_RUN** | 0 |  | L3 |
 | A14 | Atelier 01 | L1 | devis final reste professionnel | DECLARED | Julien | **PASS** | 1 | packages/passport/test/passport.test.ts (vitest) |  |
-| M02-01 | Atelier 02 | L2 | Client parle d'îlot avant budget | DECLARED | Julien | **NOT_RUN** | 0 |  | Souhaits = L2 |
-| M02-02 | Atelier 02 | L2 | Préférence modifiée → révision historisée | DECLARED | Julien | **NOT_RUN** | 0 |  | Préférences = L2  |
-| M02-03 | Atelier 02 | L1/L3 | Client refuse suggestion → aucune réinsertion automatique | DECLARED | Julien | **PASS** | 1 | apps/web/lib/editor-state.test.ts (vitest) | Proxy L1 : élément retiré jamais réinséré  |
+| M02-01 | Atelier 02 | L2 | Client parle d'îlot avant budget | DECLARED | Julien | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) | Souhaits = L2 |
+| M02-02 | Atelier 02 | L2 | Préférence modifiée → révision historisée | DECLARED | Julien | **PASS** | 2 | packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest) | Préférences = L2 · révisions immuables testées (L1-API-04) |
+| M02-03 | Atelier 02 | L1/L3 | Client refuse suggestion → aucune réinsertion automatique | DECLARED | Julien | **PARTIAL** | 1 | apps/web/lib/editor-state.test.ts (vitest) | Proxy L1 : élément retiré jamais réinséré · refus de suggestion d’implantation = L3 |
 | M02-04 | Atelier 02 | L1 | Évier existant sans réseaux → arrivée et évacuation inconnues | DECLARED | Julien | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | M02-05 | Atelier 02 | L3 | Évier souhaité déplacé | DECLARED | Julien | **NOT_RUN** | 0 |  | Implantation = L3 |
 | M02-06 | Atelier 02 | L1 | Aucune prise renseignée → esquisse possible, validation non acquise | DECLARED | Julien | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | M02-07 | Atelier 02 | L3 | Fenêtre présente, évier ailleurs → aucun ancrage imposé | DECLARED | Julien | **NOT_RUN** | 0 |  | L3 |
 | M02-08 | Atelier 02 | L3 | Îlot chevauche mur connu → collision signalée | DECLARED | Julien | **NOT_RUN** | 0 |  | L3 (noyau SAT prêt : T08) |
-| M02-09 | Atelier 02 | L3 | Passage insuffisant selon règle sourcée | DECLARED | Julien | **NOT_RUN** | 0 |  | Règles de passage différées  |
-| M02-10 | Atelier 02 | L3 | Plan modifié en 2D → 3D et dossier même révision | DECLARED | Julien | **NOT_RUN** | 0 |  | 3D = L3  |
-| M02-11 | Atelier 02 | L2 | Arrière-cuisine non renseignée → inconnu | DECLARED | Julien | **NOT_RUN** | 0 |  | L2 |
-| M02-12 | Atelier 02 | L2 | Dossier : mesures déclarées / inconnues / souhaits / préliminaire | DECLARED | Julien | **NOT_RUN** | 0 |  | Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03)  |
+| M02-09 | Atelier 02 | L3 | Passage insuffisant selon règle sourcée | DECLARED | Julien | **NOT_RUN** | 0 |  | Règles de passage différées · cible 900 mm = confort, jamais PMR (H-20) |
+| M02-10 | Atelier 02 | L3 | Plan modifié en 2D → 3D et dossier même révision | DECLARED | Julien | **NOT_RUN** | 0 |  | 3D = L3 · dossier/révision testé (T14) |
+| M02-11 | Atelier 02 | L2 | Arrière-cuisine non renseignée → inconnu | DECLARED | Julien | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) | L2 |
+| M02-12 | Atelier 02 | L2 | Dossier : mesures déclarées / inconnues / souhaits / préliminaire | DECLARED | Julien | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) | Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) · souhaits = L2 |
 | M02-13 | Atelier 02 | L1 | Pas de métré professionnel → aucun statut prêt pour exécution | DECLARED | Julien | **PASS** | 1 | packages/passport/test/passport.test.ts (vitest) |  |
 | M02-14 | Atelier 02 | L3 | IA propose meuble inexistant → aucun SKU/tarif inventé | DECLARED | Julien | **NOT_RUN** | 0 |  | Aucune IA ni catalogue en L1 |
 | M03-01 | Atelier 03 | L3 | Passage 890 mm → alerte confort cible 900, pas PMR | DECLARED | Julien | **NOT_RUN** | 0 |  | Règles de passage = L3 |
@@ -83,13 +83,13 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | M03-10 | Atelier 03 | L4 | Priorité électroménager dans les variantes | DECLARED | Julien | **NOT_RUN** | 0 |  | L4 |
 | M03-11 | Atelier 03 | L4 | Variante retire indispensable → confirmation | DECLARED | Julien | **NOT_RUN** | 0 |  | L4 |
 | M03-12 | Atelier 03 | L3 | Budget dépassé sur postes vérifiés | DECLARED | Julien | **NOT_RUN** | 0 |  | L3 |
-| M03-13 | Atelier 03 | L2 | Lien Pinterest conservé sans appropriation | DECLARED | Julien | **NOT_RUN** | 0 |  | L2 |
+| M03-13 | Atelier 03 | L2 | Lien Pinterest conservé sans appropriation | DECLARED | Julien | **PASS** | 2 | packages/domain/test/discovery.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest) | L2 |
 | M03-14 | Atelier 03 | L1 | Photo avec données privées → transmission seulement sur choix explicite | DECLARED | Julien | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) | L1 : photo jamais enregistrée ni transmise |
 | M03-15 | Atelier 03 | L1 | Export Winner indisponible → PDF utilisable, statut honnête | DECLARED | Julien | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
-| M03-16 | Atelier 03 | L5 | Révision modifiée après envoi → ancienne identifiable, nouvel envoi explicite | DECLARED | Julien | **NOT_RUN** | 0 |  | Partiel : export périmé identifié (T17)  |
+| M03-16 | Atelier 03 | L5 | Révision modifiée après envoi → ancienne identifiable, nouvel envoi explicite | DECLARED | Julien | **NOT_RUN** | 0 |  | Partiel : export périmé identifié (T17) · envoi = L5 |
 | M04-01 | Atelier 04 | L5 | Plan complet, financement incertain | DECLARED | Julien | **NOT_RUN** | 0 |  | Parcours partenaire = L5 |
 | M04-02 | Atelier 04 | L5 | Pas de plan, échéance proche | DECLARED | Julien | **NOT_RUN** | 0 |  | L5 |
-| M04-03 | Atelier 04 | L2 | Client refuse partage → aucun envoi | DECLARED | Julien | **NOT_RUN** | 0 |  | L2 (aucun envoi possible en L1) |
+| M04-03 | Atelier 04 | L2 | Client refuse partage → aucun envoi | DECLARED | Julien | **PASS** | 1 | packages/server/test/api.test.ts (vitest) | L2 (aucun envoi possible en L1) |
 | M04-04 | Atelier 04 | L6 | Prospect magasin QR → canal magasin | DECLARED | Julien | **NOT_RUN** | 0 |  | L6 |
 | M04-05 | Atelier 04 | L5 | Doublon même magasin | DECLARED | Julien | **NOT_RUN** | 0 |  | L5 |
 | M04-06 | Atelier 04 | L5 | Rendez-vous annulé | DECLARED | Julien | **NOT_RUN** | 0 |  | L5 |
@@ -117,61 +117,61 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | M05-14 | Atelier 05 | L1 | Export Winner non qualifié → fallback PDF, statut honnête | DECLARED | Julien | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | PRD-NS-01 | V3 §1 | L6 | North Star calculée : RDV honorés dont le dossier est utilisable, ventilés acquisition KitchenOS / trafic partenaire | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-NS-02 | V3 §1 | L6 | Garde-fous suivis (temps net vendeur, satisfaction, conversion J30/60/90, erreurs critiques, contribution, consentements) — clic, rendus et complétude jamais comptés comme ventes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-NO-01 | V3 §1 + V2 D01 | L2 | Aucun devis/prix cuisine, transaction, commande, fabrication, métré certifié, comparateur, multi-revente ni commission dans le code | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-NO-02 | V3 §1 + V2 §8 | L2 | Aucune reproduction propriétaire (Winner/HomeByMe), aucun scraping de catalogue privé, aucune extraction Beckermann | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-P-01 | V3 §2 | L2 | Particulier : explorer sans compte, relever, modifier, importer inspirations autorisées, exporter, choisir partenaire, consentir | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-P-02 | V3 §2 | L2 | Client débutant : peut ignorer l'implantation et demander un RDV | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-NO-01 | V3 §1 + V2 D01 | L2 | Aucun devis/prix cuisine, transaction, commande, fabrication, métré certifié, comparateur, multi-revente ni commission dans le code | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| PRD-NO-02 | V3 §1 + V2 §8 | L2 | Aucune reproduction propriétaire (Winner/HomeByMe), aucun scraping de catalogue privé, aucune extraction Beckermann | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| PRD-P-01 | V3 §2 | L2 | Particulier : explorer sans compte, relever, modifier, importer inspirations autorisées, exporter, choisir partenaire, consentir | DECLARED | CTO | **PARTIAL** | 2 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) | Explorer sans compte, relever, modifier, inspirations, exporter, consentir : testés (L1, L2) · choisir un partenaire = L5 |
+| PRD-P-02 | V3 §2 | L2 | Client débutant : peut ignorer l'implantation et demander un RDV | DECLARED | CTO | **PARTIAL** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) | Dossier sans implantation testé (L2-E2E-07) · demande de RDV = L5 |
 | PRD-P-03 | V3 §2 | L7 | Concepteur : lit la synthèse en quelques minutes (objectif à mesurer) | HYPOTHESIS | Julien | **NOT_RUN** | 0 |  | Mesure humaine avec des concepteurs réels (pilote L7) |
 | PRD-P-04 | V3 §2 | L5 | Concepteur : récupère plan et variantes, confirme les inconnues, continue dans son outil | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-P-05 | V3 §2 | L6 | Patron : paramètre profil et capacité, reçoit les demandes, suit les résultats, maîtrise l'abonnement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-P-06 | V3 §2 | L6 | Admin : habilite partenaires, gère incidents et catalogue, ne consulte aucun dossier sans motif autorisé | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-S01 | V3 §3 | L2 | Accueil : démarrer, reprendre, inspiration, lien partenaire — pas de mur d'inscription | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-S02 | V3 §3 | L2 | Découverte : motif, foyer, usages, neuf/rénovation, horizon, liste de Noël, budget facultatif, appareils, rangement — réponses éditables, inconnues distinctes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-S03 | V3 §3 | L2 | Sources : photos, PDF, croquis, liens d'inspiration, permissions — pas d'OCR silencieux, erreurs d'upload explicites | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-S01 | V3 §3 | L2 | Accueil : démarrer, reprendre, inspiration, lien partenaire — pas de mur d'inscription | DECLARED | CTO | **PASS** | 3 | apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-S02 | V3 §3 | L2 | Découverte : motif, foyer, usages, neuf/rénovation, horizon, liste de Noël, budget facultatif, appareils, rangement — réponses éditables, inconnues distinctes | DECLARED | CTO | **PASS** | 2 | packages/domain/test/discovery.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-S03 | V3 §3 | L2 | Sources : photos, PDF, croquis, liens d'inspiration, permissions — pas d'OCR silencieux, erreurs d'upload explicites | DECLARED | CTO | **PASS** | 6 | packages/domain/test/discovery.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
 | PRD-S04 | V3 §3 | L1 | Room : contour, saisie mm, portes/fenêtres, allèges, plafond, obstacles — fermeture contrôlée, annuler/refaire, cotes imprimables | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | PRD-S05 | V3 §3 | L3 | Studio : vue 2D/3D persistante, palette modules, glisser + alternative clavier, rotation, dimensions, variantes — une seule source géométrique, aucune collision cachée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S06 | V3 §3 | L4 | Matières : façades, plans, poignées, couleurs, préférences — échantillons génériques identifiés, couleur écran indicative | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S07 | V3 §3 | L1 | Revue : contrôles, inconnues, conseils, actions — aucun PASS global, aucun blocage injustifié de l'exploration | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
-| PRD-S08 | V3 §3 | L2 | Passport : résumé, plan, vues, inspirations, budget déclaré, choix, à vérifier — figé à une révision, aperçu de partage | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-S08 | V3 §3 | L2 | Passport : résumé, plan, vues, inspirations, budget déclaré, choix, à vérifier — figé à une révision, aperçu de partage | DECLARED | CTO | **PARTIAL** | 2 | packages/passport/test/dossier.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) | Résumé, plan, inspirations, budget déclaré, à vérifier, révision figée, aperçu : testés · vues 3D = L3 · choix matériaux = L4 |
 | PRD-S09 | V3 §3 | L5 | Partenaires : profils compatibles, zone, services, choix, absence de partenaire — pas d'enchère ni de classement payant caché | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S10 | V3 §3 | L5 | RDV : demande, confirmation, report, annulation — aucun créneau confirmé fictivement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S11 | V3 §3 | L5 | Partenaire : inbox légère, dossier, téléchargement, statuts en un clic — pas de second CRM imposé | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S12 | V3 §3 | L6 | Pilotage : origine, dossiers, RDV honorés, devis, signatures, temps — inconnues visibles, aucune conversion inventée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S13 | V3 §3 | L6 | Admin : partenaires, catalogue, règles, incidents — RBAC, audit, séparation des environnements | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-UX-01 | V3 §3 | L2 | États chargement, vide, erreur, hors ligne, reprise, sauvegarde, conflit explicités pour chaque écran | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-UX-02 | V3 §3 + V2 §6 | L2 | Accessibilité : clavier, focus, contrastes, zoom, alternatives texte, contrôle sans glisser | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-UX-03 | V3 §3 | L2 | Mobile : découverte, photos, inspirations et suivi utilisables — saisie du plan possible | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-UX-01 | V3 §3 | L2 | États chargement, vide, erreur, hors ligne, reprise, sauvegarde, conflit explicités pour chaque écran | DECLARED | CTO | **PASS** | 4 | apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-UX-02 | V3 §3 + V2 §6 | L2 | Accessibilité : clavier, focus, contrastes, zoom, alternatives texte, contrôle sans glisser | DECLARED | CTO | **PASS** | 3 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| PRD-UX-03 | V3 §3 | L2 | Mobile : découverte, photos, inspirations et suivi utilisables — saisie du plan possible | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
 | PRD-UX-04 | V3 §3 + V2 §6 | L2 | Interface premium originale, sans copie (HomeByMe ou autre) | DECLARED | Julien (revue) | **NOT_RUN** | 0 |  | Revue visuelle humaine par Julien |
 | PRD-ARC-01 | V3 §4 | L1 | Monolithe modulaire TypeScript — noyau géométrique pur, indépendant du framework | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
-| PRD-ARC-02 | V3 §4 | L2 | PostgreSQL après prototype local — migrations versionnées | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-ARC-03 | V3 §4 | L2 | Stockage privé de fichiers — jobs asynchrones simples pour exports et e-mails | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-ARC-04 | V3 §4 | L2 | Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-ARC-05 | V3 §4 | L2 | Contrats stricts, formatage, CI, scripts reproductibles | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-ARC-02 | V3 §4 | L2 | PostgreSQL après prototype local — migrations versionnées | DECLARED | CTO | **PASS** | 2 | apps/web/lib/workspace.test.ts (vitest) + packages/server/test/db.test.ts (vitest) |  |
+| PRD-ARC-03 | V3 §4 | L2 | Stockage privé de fichiers — jobs asynchrones simples pour exports et e-mails | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-ARC-04 | V3 §4 | L2 | Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible | DECLARED | CTO | **PARTIAL** | 2 | packages/server/test/api.test.ts (vitest) + packages/server/test/http.test.ts (vitest) | Adaptateurs mail (factice étiqueté) et stockage isolés et testés · IA = L3 (factice de test) · paiement = L6 (aucun) · Winner = BLOCKED G0 |
+| PRD-ARC-05 | V3 §4 | L2 | Contrats stricts, formatage, CI, scripts reproductibles | DECLARED | CTO | **PASS** | 3 | tests/api-contract.test.ts (vitest) + tests/format.test.ts (vitest) |  |
 | PRD-ARC-06 | V3 §4 | L1 | Dépendances épinglées, scan licences et vulnérabilités | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | PRD-ARC-07 | V3 §4 + V2 §5 | L3 | Rendu 3D WebGL comparé à une solution sous licence (ADR : coût, licence, export, fidélité, accessibilité) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-DATA-01 | V3 §5 | L2 | Entités canoniques avec identifiant stable, tenant, created/updated, revision, provenance | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-DATA-01 | V3 §5 | L2 | Entités canoniques avec identifiant stable, tenant, created/updated, revision, provenance | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-DATA-02 | V3 §5 | L1 | Dimensions entières mm, angles explicites, repère cartésien documenté et testé | DECLARED | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
 | PRD-DATA-03 | V3 §5 | L3 | Géométrie et enveloppes 3D partagent le même repère | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-01 | V3 §5 | L2 | POST projects | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-02 | V3 §5 | L2 | GET projects/:id | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-03 | V3 §5 | L2 | PATCH projects/:id/revisions avec expectedRevision (409 si obsolète) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-04 | V3 §5 | L2 | POST validate | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-05 | V3 §5 | L2 | POST passports (revision) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-06 | V3 §5 | L2 | GET passports/:id/export | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-07 | V3 §5 | L2 | POST share-grants | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-08 | V3 §5 | L2 | DELETE share-grants/:id | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-API-01 | V3 §5 | L2 | POST projects | DECLARED | CTO | **PASS** | 3 | tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + packages/server/test/http.test.ts (vitest) |  |
+| PRD-API-02 | V3 §5 | L2 | GET projects/:id | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-03 | V3 §5 | L2 | PATCH projects/:id/revisions avec expectedRevision (409 si obsolète) | DECLARED | CTO | **PASS** | 4 | apps/web/lib/sync.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + packages/server/test/db.test.ts (vitest) |  |
+| PRD-API-04 | V3 §5 | L2 | POST validate | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-05 | V3 §5 | L2 | POST passports (revision) | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-06 | V3 §5 | L2 | GET passports/:id/export | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-07 | V3 §5 | L2 | POST share-grants | DECLARED | CTO | **PASS** | 2 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-08 | V3 §5 | L2 | DELETE share-grants/:id | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-API-09 | V3 §5 | L5 | GET partners | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-10 | V3 §5 | L5 | POST appointments | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-11 | V3 §5 | L5 | PATCH appointments/:id/status | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-12 | V3 §5 | L6 | POST events | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-13 | V3 §5 | L6 | GET partner metrics | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-14 | V3 §5 | L2 | Chaque commande valide schéma, droits, tenant et clé d'idempotence — 409 / 422 / 403 | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-15 | V3 §5 | L2 | Aucun envoi déclenché par un GET | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-API-16 | V3 §5 | L2 | E-mail : lien expirant et révocable, pas de fichier privé joint inutilement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-API-14 | V3 §5 | L2 | Chaque commande valide schéma, droits, tenant et clé d'idempotence — 409 / 422 / 403 | DECLARED | CTO | **PASS** | 2 | apps/web/lib/sync.test.ts (vitest) + packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-15 | V3 §5 | L2 | Aucun envoi déclenché par un GET | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-API-16 | V3 §5 | L2 | E-mail : lien expirant et révocable, pas de fichier privé joint inutilement | DECLARED | CTO | **PASS** | 2 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
 | PRD-API-17 | V3 §5 | L4 | Exports PDF / CSV / JSON versionnés avec empreinte | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-TR-01 | V3 §5 | L2 | Projet draft → ready_to_share (dossier, pas faisabilité) → shared | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-TR-01 | V3 §5 | L2 | Projet draft → ready_to_share (dossier, pas faisabilité) → shared | DECLARED | CTO | **PASS** | 3 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
 | PRD-TR-02 | V3 §5 | L1 | Révisions immuables | DECLARED | CTO | **PASS** | 1 | packages/domain/test/domain.test.ts (vitest) |  |
-| PRD-TR-03 | V3 §5 | L2 | Partage révocable | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-TR-03 | V3 §5 | L2 | Partage révocable | DECLARED | CTO | **PASS** | 2 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
 | PRD-TR-04 | V3 §5 | L5 | RDV requested → confirmed → attended / cancelled / no_show → quote / signed / lost / unknown selon observation | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-05 | V3 §5 | L5 | Un état inconnu n'est pas une perte | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-06 | V3 §5 | L5 | Réservation et ventes indépendantes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
@@ -181,7 +181,7 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-AI-01 | V3 §6 | L3 | IA facultative : sortie structurée validée, confirmation utilisateur, citations exactes des champs | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-AI-02 | V3 §6 | L3 | Un LLM ne crée ni cote, ni SKU, ni prix, ni validation, ni statut de vente, ni partenaire | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-AI-03 | V3 §6 | L3 | Refus des instructions adversariales contenues dans un PDF | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-AI-04 | V3 §6 | L2 | Aucune photo privée envoyée à un modèle externe sans validation de confidentialité et autorisation | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-AI-04 | V3 §6 | L2 | Aucune photo privée envoyée à un modèle externe sans validation de confidentialité et autorisation | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-AI-05 | V3 §6 | L9 | Branchement d'un modèle d'IA réel (extraction, reformulation) | DECLARED | Julien (contrat, données) | **BLOCKED** | 0 |  | Service payant et données : autorisation et revue de confidentialité requises |
 | PRD-CAT-01 | V3 §7 + V2 D04 | L3 | 15–25 variantes génériques : l/h/p, emprise, ouverture si connue, type, provenance, statut, identifiant stable — dimensions validées par Julien | DECLARED | Julien (dimensions) | **NOT_RUN** | 0 |  |  |
 | PRD-CAT-02 | V3 §7 + V2 §8 | L3 | Corpus de 20 cas — mesure des besoins non couverts — cible 80 % des implantations simples | HYPOTHESIS | Julien | **NOT_RUN** | 0 |  |  |
@@ -193,22 +193,22 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-GATE-G3 | V3 §8 | L7 | G3 : pilote payant limité | DECLARED | Julien | **BLOCKED** | 0 |  | Partenaires, contrats et paiements réels requis |
 | PRD-GATE-G4 | V3 §8 | L9 | G4 : expansion | DECLARED | Julien | **BLOCKED** | 0 |  | Après G3 |
 | PRD-PERF-01 | V3 §9 | L1 | Interaction dessin p95 < 100 ms sur desktop de référence déclaré | HYPOTHESIS | Julien (matériel) | **NOT_RUN** | 0 |  | Desktop de référence non fourni — mesure conteneur seulement (L1-PERF-01) |
-| PRD-PERF-02 | V3 §9 | L2 | Premier écran p75 < 2,5 s sur réseau de test documenté | HYPOTHESIS | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-PERF-03 | V3 §9 | L2 | Export : 30 s maximum avant statut de job | HYPOTHESIS | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-PERF-02 | V3 §9 | L2 | Premier écran p75 < 2,5 s sur réseau de test documenté | HYPOTHESIS | CTO | **PASS** | 2 | packages/server/test/http.test.ts (vitest) + apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| PRD-PERF-03 | V3 §9 | L2 | Export : 30 s maximum avant statut de job | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-PERF-04 | V3 §9 | L3 | 100 % de cohérence des attributs critiques sur corpus gelé (modèle ↔ exports) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-01 | V3 §9 | L2 | Sauvegarde et restauration testées | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-02 | V3 §9 | L2 | Migration de schéma testée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-03 | V3 §9 | L2 | Perte de connexion et reprises | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-04 | V3 §9 | L2 | Double clic et dédoublonnage | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-05 | V3 §9 | L2 | Concurrence (versions) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-06 | V3 §9 | L2 | Quotas de fichiers et contrôle MIME | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-07 | V3 §9 | L2 | Autorisation par objet et accès croisé entre tenants refusé | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-SEC-01 | V3 §9 | L2 | Sauvegarde et restauration testées | DECLARED | CTO | **PASS** | 1 | packages/server/test/db.test.ts (vitest) |  |
+| PRD-SEC-02 | V3 §9 | L2 | Migration de schéma testée | DECLARED | CTO | **PASS** | 2 | packages/domain/test/discovery.test.ts (vitest) + packages/server/test/db.test.ts (vitest) |  |
+| PRD-SEC-03 | V3 §9 | L2 | Perte de connexion et reprises | DECLARED | CTO | **PASS** | 5 | tests/api-contract.test.ts (vitest) + apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-SEC-04 | V3 §9 | L2 | Double clic et dédoublonnage | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-SEC-05 | V3 §9 | L2 | Concurrence (versions) | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-SEC-06 | V3 §9 | L2 | Quotas de fichiers et contrôle MIME | DECLARED | CTO | **PASS** | 5 | packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-SEC-07 | V3 §9 | L2 | Autorisation par objet et accès croisé entre tenants refusé | DECLARED | CTO | **PASS** | 2 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-SEC-08 | V3 §9 | L3 | Injection via documents neutralisée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-09 | V3 §9 | L2 | Aucune fuite de données personnelles ou de jetons dans les journaux serveur | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-10 | V3 §9 + V2 §5 | L2 | Suppression et export des données utilisateur — révocation | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-SEC-11 | V3 §9 | L2 | Matrice des menaces et registre des incidents maintenus | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-SEC-09 | V3 §9 | L2 | Aucune fuite de données personnelles ou de jetons dans les journaux serveur | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-SEC-10 | V3 §9 + V2 §5 | L2 | Suppression et export des données utilisateur — révocation | DECLARED | CTO | **PASS** | 3 | packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-SEC-11 | V3 §9 | L2 | Matrice des menaces et registre des incidents maintenus | DECLARED | CTO | **PASS** | 2 | tests/security-doc.test.ts (vitest) + packages/server/test/keyfile.test.ts (vitest) |  |
 | PRD-SEC-12 | V3 §9 | L8 | Avant production : revue RGPD/contrats, conservation, DPA, sécurité, sauvegardes testées | DECLARED | Julien | **BLOCKED** | 0 |  | Aucune production autorisée — revue juridique externe requise |
-| PRD-SEC-13 | V2 §5 | L2 | Liens expirables et révocables, journal d'accès minimal, consentement de partage traçable | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-SEC-13 | V2 §5 | L2 | Liens expirables et révocables, journal d'accès minimal, consentement de partage traçable | DECLARED | CTO | **PASS** | 3 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-COM-01 | V3 §10 + V2 D05 | L6 | Abonnement par point de vente (99/199/299 EUR HT hypothèse), sans commission ni paiement par lead | HYPOTHESIS | Julien | **NOT_RUN** | 0 |  |  |
 | PRD-COM-02 | V3 §10 | L7 | Test 2–3 partenaires autour de Tours, 10 dossiers préparés + 10 comparables | DECLARED | Julien | **BLOCKED** | 0 |  | Partenaires réels et dossiers consentis requis |
 | PRD-COM-03 | V3 §10 + atelier 04 | L6 | Chronométrage avant / pendant / après RDV, corrections et préparation incluses | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
@@ -221,20 +221,20 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-ECO-01 | V2 §10 + atelier 04 | L6 | Contribution, ROI et valeur temps calculés sans double comptage, inconnues propagées | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-ECO-02 | V2 §10 | L6 | Valeur testée séparément : Passport seul, Room + Passport, 3D en plus (variante tracée) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-PAR-A | V2 §3 A | L6 | Acquisition : origine attribuée à la création, lien marque blanche, contacts magasin distincts | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-PAR-A2 | V2 §3 A | L2 | Sauvegarde via lien sécurisé (sans compte obligatoire) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-PAR-C | V2 §3 C + §6 L1 | L2 | Croquis PDF ou photo en référence manuelle, sans OCR | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-PAR-A2 | V2 §3 A | L2 | Sauvegarde via lien sécurisé (sans compte obligatoire) | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| PRD-PAR-C | V2 §3 C + §6 L1 | L2 | Croquis PDF ou photo en référence manuelle, sans OCR | DECLARED | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
 | PRD-PAR-C2 | V2 §3 C | L9 | OCR : suggestion surlignée dans la source, confirmation utilisateur | DECLARED | Julien | **BLOCKED** | 0 |  | Extension conditionnelle (V2 §6 L5) — moteur OCR non autorisé |
 | PRD-PAR-D | V2 §3 D | L3 | Plusieurs implantations proposées, contraintes et raisons affichées | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-PAR-E | V2 §3 E | L4 | 1 à 3 combinaisons de matières, échantillons génériques, couleurs indicatives | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-PAR-F | V2 §3 F | L2 | Passport : projet, plan, préférences, vues, questions non résolues, historique et version | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-PAR-F | V2 §3 F | L2 | Passport : projet, plan, préférences, vues, questions non résolues, historique et version | DECLARED | CTO | **PARTIAL** | 1 | packages/passport/test/dossier.test.ts (vitest) | Projet, plan, préférences, questions non résolues, historique, version : testés · vues = L3 |
 | PRD-PAR-I | V2 §3 I | L5 | Livraison : un e-mail client, un e-mail pro avec lien sécurisé — nouvelle révision = nouvelle version et notification autorisée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-PAR-J | V2 §3 J | L6 | Après RDV : présence, statut devis / vente / perdu, motif facultatif, contestation, temps | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-D02 | V2 D02 | L5 | Un seul destinataire actif par projet, choisi par le particulier | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-ROOM-EXT | Addendum 01 | L3 | Extensions Room : gaz, ventilation, gaines, murs non droits, sous-pentes, plinthes, seuils, tolérances | UNKNOWN | Julien | **NOT_RUN** | 0 |  | Règles à valider par Julien avant implémentation (aucune règle technique inventée) |
-| PRD-PREF-01 | Atelier 02 §2 | L2 | Préférence : id, type, valeur, provenance, état (indispensable / souhaité / optionnel / inconnu), révision | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-PREF-01 | Atelier 02 §2 | L2 | Préférence : id, type, valeur, provenance, état (indispensable / souhaité / optionnel / inconnu), révision | DECLARED | CTO | **PASS** | 2 | packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest) |  |
 | PRD-OBJ-01 | Atelier 02 §2 | L3 | Objet spatial : position et dimensions mm, source, existant/projeté, confiance, mobilité, vérification | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-BUD-01 | Atelier 03 §2 | L4 | Lignes de budget par poste : inclus / exclu / inconnu, TTC ou HT explicite, source, date, quantité — jamais de somme entre bases fiscales différentes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-DOS-01 | Atelier 03 §3 | L2 | Dossier revendeur : aperçu une page, plan coté, mesures à confirmer, préférences, contraintes, appareils conservés/remplacés, budget et périmètre, liens d'inspiration, consentement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-DOS-01 | Atelier 03 §3 | L2 | Dossier revendeur : aperçu une page, plan coté, mesures à confirmer, préférences, contraintes, appareils conservés/remplacés, budget et périmètre, liens d'inspiration, consentement | DECLARED | CTO | **PASS** | 2 | packages/passport/test/dossier.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
 | PRD-QUAL-01 | Atelier 04 | L5 | Trois axes indépendants : préparation du dossier, maturité déclarée, disponibilité — aucun score psychologique ni de solvabilité | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-QUAL-02 | Atelier 04 | L5 | Statuts brouillon, partage autorisé, transmis, accepté, RDV planifié, honoré, devis, signé, perdu, inconnu — historique horodaté | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-L10 | V3 §8 | L10 | Marge / SAV : projet distinct, seulement après preuve de demande | DECLARED | Julien | **NOT_APPLICABLE** | 0 |  | Hors MVP (V3 §1, V2 §3 J) |
@@ -244,7 +244,7 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | L1-API-04 | CTO (dérivée L1) | L1 | révisions immuables (gel profond) et empreinte par révision | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/domain.test.ts (vitest) |  |
 | L1-ARCH-01 | CTO (dérivée L1) | L1 | le noyau géométrique n’importe aucun module (zéro dépendance) | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | L1-ARCH-02 | CTO (dérivée L1) | L1 | aucun paquet métier n’importe React, Next ou un client réseau | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
-| L1-ARCH-03 | CTO (dérivée L1) | L1 | l’application web n’appelle aucun service distant (fetch/XHR/WebSocket) | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| L1-ARCH-03 | CTO (dérivée L1) | L1 | web : seul lib/api-client.ts appelle le réseau, en même origine /api/ uniquement | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | L1-ARCH-04 | CTO (dérivée L1) | L1 | D01 : le modèle de domaine ne porte aucun champ de prix cuisine | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | L1-ARCH-05 | CTO (dérivée L1) | L1 | aucun export nommé Winner tant que G0 n’est pas qualifié (code applicatif et paquets) | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | L1-DOM-01 | CTO (dérivée L1) | L1 | JSON canonique indépendant de l’ordre des clés ; SHA-256 vecteur connu | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/domain.test.ts (vitest) |  |
@@ -298,3 +298,82 @@ Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | L1-UI-05 | CTO (dérivée L1) | L1 | deux onglets : le second enregistrement obsolète → 409, rien d’écrasé | HYPOTHESIS | CTO | **PASS** | 2 | apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | L1-UI-06 | CTO (dérivée L1) | L1 | stockage corrompu détecté, jamais écrasé silencieusement | HYPOTHESIS | CTO | **PASS** | 2 | apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | L1-UI-07 | CTO (dérivée L1) | L1 | import JSON : export intègre accepté, export altéré refusé | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
+| L2-A11Y-01 | CTO (dérivée L2) | L2 | écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés) | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| L2-A11Y-02 | CTO (dérivée L2) | L2 | zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %) | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| L2-A11Y-03 | CTO (dérivée L2) | L2 | découverte entièrement au clavier : réponses, souhait ajouté, enregistrement | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| L2-API-01 | CTO (dérivée L2) | L2 | routes déclarées = routes enregistrées ; document généré à jour | HYPOTHESIS | CTO | **PASS** | 2 | tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest) |  |
+| L2-API-02 | CTO (dérivée L2) | L2 | toute écriture non-GET est authentifiée sauf la création anonyme ; toute écriture destructive exige une clé d’idempotence | HYPOTHESIS | CTO | **PASS** | 2 | tests/api-contract.test.ts (vitest) + packages/server/test/api.test.ts (vitest) |  |
+| L2-API-03 | CTO (dérivée L2) | L2 | révision obsolète → 409 avec révision courante ; deux enregistrements concurrents : un seul gagne | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-04 | CTO (dérivée L2) | L2 | idempotence : clé obligatoire ; double clic simultané → un seul projet ; clé réutilisée avec autre charge → 422 | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-05 | CTO (dérivée L2) | L2 | contenu invalide → 422 détaillé ; contenu v1 non migré → 422 schema_version ; JSON illisible → 400 ; type non JSON → 415 | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-06 | CTO (dérivée L2) | L2 | validate : contrôles locaux sur révision ou brouillon, sans effet de bord | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-07 | CTO (dérivée L2) | L2 | révision des préférences tamponnée côté serveur ; l’ancienne révision garde l’ancienne valeur | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-08 | CTO (dérivée L2) | L2 | Passport : 202 + tâche, statut avant 30 s, export après rendu, projet ready_to_share | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-09 | CTO (dérivée L2) | L2 | partage sans accord explicite refusé : aucun partage, aucun e-mail | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-10 | CTO (dérivée L2) | L2 | partage consenti : statut shared, e-mail bac à sable avec lien expirant/révocable et sans pièce jointe, un seul destinataire actif | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-11 | CTO (dérivée L2) | L2 | révocation : lien → 410, journal d’accès minimal, statut ready_to_share | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-12 | CTO (dérivée L2) | L2 | expiration : lien → 410 expired après la date ; statut recalculé | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-API-13 | CTO (dérivée L2) | L2 | aucun GET ne déclenche d’envoi ni de tâche | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-ARCH-01 | CTO (dérivée L2) | L2 | web : seul lib/api-client.ts appelle le réseau, en même origine /api/ uniquement | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| L2-ARCH-02 | CTO (dérivée L2) | L2 | aucune fonction de devis, prix, commande, paiement ni commission (modèle, schéma SQL, routes, dépendances) | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| L2-ARCH-03 | CTO (dérivée L2) | L2 | aucune référence propriétaire ni outil de scraping ; le serveur n’émet aucune requête sortante | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| L2-ARCH-04 | CTO (dérivée L2) | L2 | le paquet serveur n’est jamais importé par l’application web (pas de base de données dans le navigateur) | HYPOTHESIS | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
+| L2-DATA-01 | CTO (dérivée L2) | L2 | entités : identifiant stable, tenant, dates de création, révision, provenance dans le contenu | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-DB-01 | CTO (dérivée L2) | L2 | montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/db.test.ts (vitest) |  |
+| L2-DB-02 | CTO (dérivée L2) | L2 | révisions immuables au niveau base (déclencheur) ; statut et origine contraints | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/db.test.ts (vitest) |  |
+| L2-DB-03 | CTO (dérivée L2) | L2 | sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/db.test.ts (vitest) |  |
+| L2-DOM-01 | CTO (dérivée L2) | L2 | découverte vierge : chaque question est INCONNUE (not_yet_asked), jamais une valeur par défaut | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-02 | CTO (dérivée L2) | L2 | liste de Noël sans budget : « îlot » indispensable, budget inconnu → contenu valide | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-03 | CTO (dérivée L2) | L2 | préférence : type, valeur, provenance, état, révision — contrôles stricts | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-04 | CTO (dérivée L2) | L2 | foyer, usages, horizon : bornes et énumérations contrôlées | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-05 | CTO (dérivée L2) | L2 | lien d’inspiration : http(s) seulement, sans identifiants ; l’URL est conservée telle quelle | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-06 | CTO (dérivée L2) | L2 | référence de fichier : MIME autorisé, empreinte SHA-256, taille bornée, pas de doublon | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-DOM-07 | CTO (dérivée L2) | L2 | préférence modifiée → nouvelle révision ; inchangée → révision d’origine conservée | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-E2E-01 | CTO (dérivée L2) | L2 | lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-02 | CTO (dérivée L2) | L2 | sources : envoi, métadonnées retirées, erreurs explicites, liens d’inspiration contrôlés | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-03 | CTO (dérivée L2) | L2 | dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-04 | CTO (dérivée L2) | L2 | hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-05 | CTO (dérivée L2) | L2 | deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-06 | CTO (dérivée L2) | L2 | lien de reprise sur un autre navigateur, export complet, suppression définitive | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-E2E-07 | CTO (dérivée L2) | L2 | client débutant : dossier partageable sans relevé de pièce | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| L2-FILE-01 | CTO (dérivée L2) | L2 | métadonnées d’image retirées (EXIF/GPS, commentaires, texte PNG) ; type réel contrôlé | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FILE-02 | CTO (dérivée L2) | L2 | croquis PDF : conservé octet pour octet, aucune lecture automatique (pas d’OCR) | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FILE-03 | CTO (dérivée L2) | L2 | erreurs d’upload explicites : type déclaré ≠ réel 415, SVG/inconnu 415, type de source 422, vide 422 | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FILE-04 | CTO (dérivée L2) | L2 | quotas : taille par fichier 413, nombre et volume par projet 413 | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FILE-05 | CTO (dérivée L2) | L2 | références de fichiers vérifiées ; fichier référencé non supprimable ; partage limité aux sources autorisées | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FILE-06 | CTO (dérivée L2) | L2 | effacement prioritaire : retiré de la révision courante, le fichier se supprime ; le Passport partagé plus ancien répond 404 file_deleted | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-FMT-01 | CTO (dérivée L2) | L2 | le dépôt est conforme (UTF-8, LF, pas d’espace final, saut de ligne final) | HYPOTHESIS | CTO | **PASS** | 1 | tests/format.test.ts (vitest) |  |
+| L2-FMT-02 | CTO (dérivée L2) | L2 | le contrôle détecte réellement chaque écart (dépôt jetable) | HYPOTHESIS | CTO | **PASS** | 1 | tests/format.test.ts (vitest) |  |
+| L2-HTTP-01 | CTO (dérivée L2) | L2 | écoute 127.0.0.1 uniquement : toute autre adresse refusée | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/http.test.ts (vitest) |  |
+| L2-HTTP-02 | CTO (dérivée L2) | L2 | en-têtes de sécurité et CSP avec empreintes des scripts en ligne ; aucune origine tierce autorisée | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/http.test.ts (vitest) |  |
+| L2-HTTP-03 | CTO (dérivée L2) | L2 | fichiers statiques : redirection vers « / » final, 404 dédiée, traversée de répertoire bloquée | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/http.test.ts (vitest) |  |
+| L2-HTTP-04 | CTO (dérivée L2) | L2 | API via socket : création, lecture ; corps trop volumineux → 413 ; réponses API non mises en cache | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/http.test.ts (vitest) |  |
+| L2-HTTP-05 | CTO (dérivée L2) | L2 | statiques compressés (br, sinon gzip) avec Vary ; contenu identique ; q=0 respecté ; API jamais compressée | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/http.test.ts (vitest) |  |
+| L2-KEY-01 | CTO (dérivée L2) | L2 | fichier 0600 hors du répertoire de données, stable, même chemin avec ou sans « / » final ; refus si lisible par d’autres | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/keyfile.test.ts (vitest) |  |
+| L2-LOG-01 | CTO (dérivée L2) | L2 | journaux serveur : ni jeton, ni e-mail, ni texte saisi, ni contenu de fichier | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-MIG-01 | CTO (dérivée L2) | L2 | v1 migré : pièce/budget/nom conservés à l’identique, découverte INCONNUE, sources vides, contenu v2 valide | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-MIG-02 | CTO (dérivée L2) | L2 | migration déterministe, idempotente ; v1 non migré refusé par le validateur v2 (pas de migration silencieuse) | HYPOTHESIS | CTO | **PASS** | 1 | packages/domain/test/discovery.test.ts (vitest) |  |
+| L2-MIG-03 | CTO (dérivée L2) | L2 | un projet local L1 (schéma 1) est relu, migré EN MÉMOIRE et signalé ; découverte inconnue, rien d’inventé | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/workspace.test.ts (vitest) |  |
+| L2-MIG-04 | CTO (dérivée L2) | L2 | un nouveau projet local porte découverte et sources vides (schéma 2) | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/workspace.test.ts (vitest) |  |
+| L2-MOB-01 | CTO (dérivée L2) | L2 | mobile : découverte, photo, inspiration, suivi du partage — sans débordement, cibles ≥ 24 px | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| L2-NET-01 | CTO (dérivée L2) | L2 | aucune requête sortante (ni IA, ni tiers) sur tout le parcours | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-PASS-01 | CTO (dérivée L2) | L2 | aperçu une page : préférences, appareils conservés/remplacés, contraintes, budget, inspirations, à confirmer, consentement | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) |  |
+| L2-PASS-02 | CTO (dérivée L2) | L2 | le dossier préserve souhaits, arbitrages, inconnues et l’historique des révisions | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) |  |
+| L2-PASS-03 | CTO (dérivée L2) | L2 | sources : seules celles autorisées par le client sont publiées ; les autres sont comptées, jamais exposées | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) |  |
+| L2-PASS-04 | CTO (dérivée L2) | L2 | aucun profilage : l’instantané ne contient que des champs déclarés ou calculés listés (pas de score, pas de profil) | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) |  |
+| L2-PASS-05 | CTO (dérivée L2) | L2 | sans source retenue : contenu publié canoniquement identique à la révision (compatibilité L1) | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/dossier.test.ts (vitest) |  |
+| L2-PERF-01 | CTO (dérivée L2) | L2 | premier écran p75 sur réseau de test documenté (Slow 4G + CPU ×4), 10 chargements à froid par écran | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium) |  |
+| L2-RGPD-01 | CTO (dérivée L2) | L2 | export de mes données complet ; suppression définitive : jetons, liens, fichiers, e-mails bac à sable | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-SEC-01 | CTO (dérivée L2) | L2 | chaque route est couverte ; chaque menace citée existe ; chaque preuve citée est un test du dépôt ; registre des incidents présent | HYPOTHESIS | CTO | **PASS** | 1 | tests/security-doc.test.ts (vitest) |  |
+| L2-SESS-01 | CTO (dérivée L2) | L2 | lien partenaire, lien de reprise et lien de partage : formats stricts | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-STATE-01 | CTO (dérivée L2) | L2 | transitions de statut : draft → ready_to_share → shared ; révocation/expiration → ready_to_share | HYPOTHESIS | CTO | **PASS** | 1 | packages/server/test/api.test.ts (vitest) |  |
+| L2-SYNC-01 | CTO (dérivée L2) | L2 | création puis modification : une révision serveur par envoi, état « à jour » ensuite | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-02 | CTO (dérivée L2) | L2 | hors ligne : opération en attente, rejouée au retour du réseau avec la MÊME clé, sans doublon | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-03 | CTO (dérivée L2) | L2 | réponse perdue après exécution : le rejeu renvoie la réponse mémorisée, aucune seconde révision | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-04 | CTO (dérivée L2) | L2 | conflit 409 : signalé, rien écrasé ; écrasement uniquement sur choix explicite | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-05 | CTO (dérivée L2) | L2 | un autre brouillon local n’est jamais envoyé sur le projet serveur lié | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-06 | CTO (dérivée L2) | L2 | onglet B (base périmée) ne peut pas écraser la révision de l’onglet A : 409 explicite | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-SYNC-07 | CTO (dérivée L2) | L2 | rejeu d’une opération en attente issue de notre base : la base avance, pas de faux conflit | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/lib/sync.test.ts (vitest) |  |
+| L2-TRACE-01 | CTO (dérivée L2) | L2 | 8 champs par ligne, identifiants uniques, lot renseigné, disposition connue et motivée | HYPOTHESIS | CTO | **PASS** | 1 | tests/requirements.test.ts (vitest) |  |
+| PRD-A01 | CTO (dérivée L1) | L1 | lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |
+| PRD-A11 | CTO (dérivée L1) | L1 | lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) |  |

@@ -12,7 +12,7 @@ import { known, provenance, unknown } from '@kitchenos/domain';
 import {
   APPLIANCE_ACTION_FR, BACK_KITCHEN_FR, DISCOVERY_QUESTIONS_FR, HORIZON_FR, PREF_TYPE_FR, PRIORITY_FR,
   PROJECT_KIND_FR, STORAGE_FR, USAGE_FR,
-} from '@kitchenos/passport';
+} from '@kitchenos/passport/labels';
 import { newLocalId, nowIso } from '../lib/ids';
 import type { ProjectApi } from '../lib/use-project';
 

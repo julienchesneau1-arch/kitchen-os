@@ -13,6 +13,7 @@ mkdirSync(RUNS, { recursive: true });
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1', CI: '1', FORCE_COLOR: '0' };
 
 const steps = [
+  ['format', 'node', ['scripts/format-check.mjs']],
   ['typecheck', 'npm', ['run', 'typecheck']],
   ['unit', 'npx', ['vitest', 'run', '--reporter=default', '--reporter=json', `--outputFile.json=${RUNS}/vitest.json`]],
   ['fixture-passports', 'npx', ['vitest', 'run', '--config', 'scripts/vitest.scripts.config.ts']],

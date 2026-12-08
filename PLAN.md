@@ -25,7 +25,7 @@
 | L0.5 | Corpus gelé synthétique F01–F09 | `packages/fixtures` |
 | L0.6 | Registre d'hypothèses | `docs/HYPOTHESES.md` |
 
-## L1 — Prototype Room + Passport local : FAIT, en attente de revue
+## L1 — Prototype Room + Passport local : FAIT, revue de Julien en attente
 
 | Étape | Livrable | Tests clés |
 |---|---|---|
@@ -40,21 +40,38 @@
 - Preuves : `docs/TEST_MATRIX.md`, `evidence/`, `docs/L1_REPORT.md`.
 - Revue : Julien.
 
-## Gate suivante — décisions requises avant L2
+## L2 — Découverte et partage bac à sable : FAIT, revue de Julien en attente
+
+| Étape | Livrable | Tests clés |
+|---|---|---|
+| L2.1 | Modèle v2 : découverte (motif, foyer, usages, neuf/rénovation, horizon, souhaits, appareils, rangement, arbitrages), sources ; migration v1 → v2 | L2-DOM-*, L2-MIG-* |
+| L2.2 | Serveur local `127.0.0.1` : PGlite, migrations, révisions immuables, idempotence, fichiers privés, jobs, sauvegarde | L2-API-*, L2-DB-*, L2-FILE-*, L2-HTTP-* |
+| L2.3 | Passport figé par révision, aperçu de partage, partage consenti, expirant et révocable, boîte d'envoi factice | L2-PASS-*, T19, T30, L2-E2E-03 |
+| L2.4 | Interface : accueil, lien partenaire, découverte, sources, dossier, vue destinataire, reprise, mes données | L2-E2E-01..07 |
+| L2.5 | Synchronisation : hors ligne, rejeu, conflit entre onglets explicite | L2-SYNC-*, L2-E2E-04/05 |
+| L2.6 | Qualité : accessibilité ciblée, reflow 320 px, mobile, premier écran p75 | L2-A11Y-*, L2-MOB-01, L2-PERF-01 |
+| L2.7 | Contrat d'API généré, format, CI manuelle, matrice des menaces | L2-API-01, L2-FMT-*, L2-SEC-01 |
+
+**Condition de sortie L2** (PRD §8) : « Test utilisateurs synthétique, permissions ».
+- Permissions : testées (L2-API-02, L2-PASS-03, T19, T30).
+- Test utilisateurs **synthétique** : parcours E2E scriptés uniquement. Les entretiens réels relèvent de G2 (NOT_RUN, Julien).
+- Preuves : `docs/L2_REPORT.md`, `docs/API_L2.md`, `docs/SECURITY.md`, ADR-002.
+
+## Gate suivante — décisions requises avant L2 (historique)
 
 | Décision | Propriétaire | Bloque |
 |---|---|---|
 | Dépôt dédié vs sous-dossier CAO-LEGO | Julien | **Tranché le 2026-12-08 : dépôt privé dédié** |
 | Validation H-10, H-12, H-14 (convention d'ouverture, tolérance 1 mm, heuristique cm) | Julien | **Validés le 2026-12-08** (règles en v1.0.1, jeu de règles 0.1.1-L1) |
-| Persistance serveur (Supabase / PostgreSQL), hébergement, RGPD (ADR-002) | Julien | L2 partage |
+| Persistance serveur (Supabase / PostgreSQL), hébergement, RGPD (ADR-002) | Julien | **Bac à sable tranché par ADR-002** (PGlite local). Base et hébergement de production : décision de Julien, bloque L7 |
 | Démarche éditeur Winner (G0 §5) | Julien | **Relancée le 2026-12-08 (A + B)** : Julien envoie la demande (brouillon G0 §5.1) ; fiche de ressaisie PDF + CSV livrée en attendant |
 
 ## Suite du PRD — ordre d'exécution
 
 | Lot | Livrable (PRD V3 §8) | Condition de sortie | Faisable en laboratoire | Statut |
 |---|---|---|---|---|
-| L2 | UX découverte et partage bac à sable | Test utilisateurs synthétique, permissions | Oui : serveur local, PostgreSQL embarqué, e-mails en boîte locale | En cours |
-| L3 | Studio 2D/3D, modules génériques | Synchronisation et collisions vérifiées | Oui : catalogue fictif marqué « à valider par Julien » | À faire |
+| L2 | UX découverte et partage bac à sable | Test utilisateurs synthétique, permissions | Oui : serveur local, PostgreSQL embarqué, e-mails en boîte locale | **Fait**, revue de Julien en attente |
+| L3 | Studio 2D/3D, modules génériques | Synchronisation et collisions vérifiées | Oui : catalogue fictif marqué « à valider par Julien » | En cours |
 | L4 | Matières et variantes | Identité géométrique et droits des assets | Oui : échantillons génériques générés, aucun asset tiers | À faire |
 | L5 | Parcours partenaire et RDV bac à sable | Statuts, dédoublonnage, notifications sans envoi externe | Oui : partenaires fictifs | À faire |
 | L6 | Abonnement test et suivi des métriques | Aucun paiement réel ; isolation | Oui : facturation de test sans moyen de paiement | À faire |
@@ -69,5 +86,6 @@ Chaque lot se termine par : commit, `npm run verify`, matrice régénérée, rap
 
 ```bash
 npm ci
-npm run verify   # typecheck, unitaires, PDF fixtures, build, E2E, matrice, audit, licences → evidence/runs/
+npm run verify   # format, typecheck, unitaires, PDF fixtures, build web + serveur, E2E, matrice, audit, licences → evidence/runs/
+npm run build:server && npm run build:web && npm run sandbox   # bac à sable sur http://127.0.0.1:3100
 ```

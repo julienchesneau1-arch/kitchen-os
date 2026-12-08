@@ -1,5 +1,5 @@
 $ npm run build -w @kitchenos/web
-# exit=0 durée=3991 ms
+# exit=0 durée=4087 ms
 
 
 > @kitchenos/web@0.1.0 build
@@ -9,21 +9,28 @@ $ npm run build -w @kitchenos/web
 [32m[1m✓[22m[39m Running next.config.mjs took 18ms
 
 [37m[1m [22m[39m Creating an optimized production build ...
-[32m[1m✓[22m[39m Compiled successfully in 489ms
+[32m[1m✓[22m[39m Compiled successfully in 697ms
 [37m[1m [22m[39m Running TypeScript ...
-[37m[1m [22m[39m Finished TypeScript in 1881ms ...
+[37m[1m [22m[39m Finished TypeScript in 2.1s ...
 [37m[1m [22m[39m Collecting page data using 3 workers ...
-[37m[1m [22m[39m Generating static pages using 3 workers (0/4) ...
-[37m[1m [22m[39m Generating static pages using 3 workers (1/4) 
-[37m[1m [22m[39m Generating static pages using 3 workers (2/4) 
-[37m[1m [22m[39m Generating static pages using 3 workers (3/4) 
-[32m[1m✓[22m[39m Generating static pages using 3 workers (4/4) in 255ms
+[37m[1m [22m[39m Generating static pages using 3 workers (0/11) ...
+[37m[1m [22m[39m Generating static pages using 3 workers (2/11) 
+[37m[1m [22m[39m Generating static pages using 3 workers (5/11) 
+[37m[1m [22m[39m Generating static pages using 3 workers (8/11) 
+[32m[1m✓[22m[39m Generating static pages using 3 workers (11/11) in 276ms
 [37m[1m [22m[39m Finalizing page optimization ...
 
 [4mRoute (app)[24m
 ┌ ○ /
 ├ ○ /_not-found
-└ ○ /room
+├ ○ /decouverte
+├ ○ /donnees
+├ ○ /dossier
+├ ○ /partage
+├ ○ /reprendre
+├ ○ /room
+├ ○ /sandbox/outbox
+└ ○ /sources
 
 
 ○  (Static)  prerendered as static content

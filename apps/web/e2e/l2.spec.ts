@@ -54,7 +54,8 @@ test('[L2-E2E-01][PRD-S01][PRD-S02][PRD-A01][PRD-A11][PRD-P-01] lien partenaire,
   await expect(page).toHaveURL(/\/$/); // paramètres retirés de l'adresse
   await page.getByRole('link', { name: 'Démarrer par mes envies' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Découverte du projet');
-  // A01 : la liste de souhaits précède toute mention du budget.
+  // A01 : la liste de souhaits précède toute mention du budget (cadre pré-rendu : attendre la fin du chargement du projet).
+  await expect(page.getByRole('region', { name: 'Liste de souhaits' })).toBeVisible();
   const body = await page.locator('main').innerText();
   expect(body.indexOf('Liste de souhaits')).toBeGreaterThan(-1);
   expect(body.indexOf('Liste de souhaits')).toBeLessThan(body.indexOf('budget'));
