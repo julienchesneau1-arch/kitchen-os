@@ -13,7 +13,7 @@ import type {
   SwingSpec,
   Wall,
 } from '@kitchenos/domain';
-import { known, provenance, SCHEMA_VERSION, unknown } from '@kitchenos/domain';
+import { emptyDiscovery, emptySources, known, provenance, SCHEMA_VERSION, unknown } from '@kitchenos/domain';
 import { surveyFromPolygon, vec } from '@kitchenos/geometry';
 import type { Vec2 } from '@kitchenos/geometry';
 
@@ -77,7 +77,14 @@ export const budgetAmount = (id: string, eur: number): BudgetDeclaration => ({
 });
 
 export function content(id: string, r: Room, budget: BudgetDeclaration = budgetUnknown(id)): ProjectContent {
-  return { schemaVersion: SCHEMA_VERSION, name: `Projet fictif ${id}`, room: r, budget };
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    name: `Projet fictif ${id}`,
+    room: r,
+    budget,
+    discovery: emptyDiscovery(FIXTURE_TIME, 'fixture'),
+    sources: emptySources(),
+  };
 }
 
 /* ------------------------------ Pièces ------------------------------ */
@@ -152,3 +159,57 @@ export const ROOM_FIXTURES = {
 } as const;
 
 export type FixtureId = keyof typeof ROOM_FIXTURES;
+
+/* ------------------------------ Dossier complet (L2) ------------------------------ */
+
+/**
+ * F10 — dossier revendeur complet (Atelier 03 §3) : découverte renseignée, liste de souhaits, appareils,
+ * contraintes, arbitrage, inspirations (dont une NON partagée) et fichiers de référence (dont un NON partagé).
+ * Données fictives ; empreintes de fichiers fictives (aucun fichier réel).
+ */
+export function dossierContent(): ProjectContent {
+  const id = 'F10';
+  const p = fp(id);
+  const pref = (
+    pid: string,
+    type: 'wish' | 'appliance' | 'constraint' | 'style',
+    label: string,
+    priority: 'must_have' | 'nice_to_have' | 'optional' | 'unknown',
+    applianceAction: 'keep' | 'replace' | 'add' | null = null,
+    note = '',
+  ) => ({ id: pid, type, label, priority, applianceAction, note, provenance: p, revision: 1 });
+  return {
+    ...content(id, F01_RECT, budgetAmount(id, 15000)),
+    name: 'Projet fictif F10 — dossier complet',
+    discovery: {
+      motivation: k(id, 'Cuisine trop petite pour recevoir et manque de rangement (fictif)'),
+      household: k(id, { adults: 2, children: 2 }),
+      usages: k(id, ['daily_cooking', 'hosting', 'kids_participate'] as const),
+      projectKind: k(id, 'renovation' as const),
+      horizon: k(id, '3_6_months' as const),
+      storage: k(id, 'more_than_now' as const),
+      backKitchen: unknown('client_does_not_know', p),
+      preferences: [
+        pref('pref-ilot', 'wish', 'Îlot central', 'must_have', null, 'Pour cuisiner face aux invités'),
+        pref('pref-cave', 'wish', 'Cave à vin', 'nice_to_have'),
+        pref('pref-table', 'wish', 'Coin repas pour 4', 'unknown'),
+        pref('pref-lv', 'appliance', 'Lave-vaisselle actuel', 'must_have', 'keep'),
+        pref('pref-four', 'appliance', 'Four', 'must_have', 'replace', 'À hauteur des yeux si possible'),
+        pref('pref-hotte', 'appliance', 'Hotte', 'nice_to_have', 'add'),
+        pref('pref-fenetre', 'constraint', 'Garder la fenêtre dégagée', 'must_have'),
+        pref('pref-bois', 'style', 'Bois clair', 'optional'),
+      ],
+      tradeoffs: [{ id: 'arb-1', statement: 'Îlot plutôt que grande table si la place manque', provenance: p }],
+    },
+    sources: {
+      files: [
+        { id: 'src-photo-1', fileId: 'file-fictif-1', kind: 'photo', label: 'Mur évier (fictif)', mime: 'image/jpeg', sizeBytes: 245_760, sha256: '1'.repeat(64), shareWithRecipient: true, provenance: p },
+        { id: 'src-photo-2', fileId: 'file-fictif-2', kind: 'photo', label: 'Photo privée (fictive)', mime: 'image/png', sizeBytes: 102_400, sha256: '2'.repeat(64), shareWithRecipient: false, provenance: p },
+      ],
+      inspirations: [
+        { id: 'insp-1', url: 'https://example.org/inspiration/cuisine-bois-clair', label: 'Cuisine bois clair (exemple)', note: 'J’aime les poignées intégrées', shareWithRecipient: true, provenance: p },
+        { id: 'insp-2', url: 'https://example.org/inspiration/privee', label: 'Lien privé (exemple)', note: '', shareWithRecipient: false, provenance: p },
+      ],
+    },
+  };
+}

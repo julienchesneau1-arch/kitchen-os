@@ -13,6 +13,9 @@ import { analyzeRoom } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
 import type { PassportSnapshot } from './snapshot';
 import { buildReentrySheet, rowCells } from './reentry';
+import { budgetText, discoveryAnswers, dossierOverview, preferenceLines } from './dossier';
+import { FILE_KIND_FR } from './labels';
+import { publishableContent } from './publish';
 
 const PAGE: [number, number] = [841.89, 595.28]; // A4 paysage
 const MARGIN = 40;
@@ -42,16 +45,7 @@ const fmtInt = (n: number): string => {
 };
 const fmtArea = (mm2: number): string => (mm2 / 1e6).toFixed(2).replace('.', ',');
 
-function budgetLine(snapshot: PassportSnapshot): string {
-  const e = snapshot.budget.envelope;
-  if (e.kind === 'unknown') return `Budget déclaré : inconnu (${e.unknownReason}). Aucun montant supposé.`;
-  const v = e.value;
-  const eur = (c: number) => `${fmtInt(c / 100)} EUR`;
-  const scope = snapshot.budget.scopeIncluded.length ? ` — postes déclarés inclus : ${snapshot.budget.scopeIncluded.join(', ')}` : '';
-  return v.mode === 'amount'
-    ? `Budget déclaré : ${eur(v.amountCents)} ${v.taxBasis} (déclaratif, pas un devis)${scope}.`
-    : `Budget déclaré : ${eur(v.minCents)} à ${eur(v.maxCents)} ${v.taxBasis} (déclaratif, pas un devis)${scope}.`;
-}
+const budgetLine = (snapshot: PassportSnapshot): string => budgetText(snapshot);
 
 interface Ctx {
   doc: PDFDocument;
@@ -266,7 +260,56 @@ function drawReentryPages(ctx: Ctx, snapshot: PassportSnapshot, content: Project
 
 const STATUS_FR: Record<RuleResult['status'], string> = { PASS: 'PASS', FAIL: 'FAIL', UNKNOWN: 'INCONNU', NOT_APPLICABLE: 'N/A' };
 
-export async function renderPassportPdf(snapshot: PassportSnapshot, content: ProjectContent): Promise<Uint8Array> {
+/* ------------------------------- Pages de texte paginées ------------------------------- */
+
+interface Section {
+  readonly title: string;
+  readonly lines: readonly string[];
+}
+
+/** Pages de sections titrées, retour à la ligne et pagination ; O(nombre total de mots). */
+function drawSections(
+  ctx: Ctx,
+  title: string,
+  snapshot: PassportSnapshot,
+  sections: readonly Section[],
+  opts: { size?: number; muted?: (line: string) => boolean } = {},
+): PDFPage[] {
+  const size = opts.size ?? 9;
+  const pages: PDFPage[] = [];
+  let page = ctx.doc.addPage(PAGE);
+  pages.push(page);
+  header(ctx, page, title, snapshot);
+  let y = PAGE[1] - MARGIN - 66;
+  const ensure = (need: number) => {
+    if (y - need < 40) {
+      page = ctx.doc.addPage(PAGE);
+      pages.push(page);
+      header(ctx, page, `${title} (suite)`, snapshot);
+      y = PAGE[1] - MARGIN - 66;
+    }
+  };
+  for (const sec of sections) {
+    ensure(size + 22);
+    text(ctx, page, sec.title, MARGIN, y, size + 2, { bold: true });
+    y -= size + 8;
+    for (const l of sec.lines) {
+      const wrapped = wrap(ctx, l, size, PAGE[0] - 2 * MARGIN - 10);
+      ensure(wrapped.length * (size + 3));
+      for (const w of wrapped) {
+        const color = /INCONNU/.test(w) ? RED : opts.muted?.(l) ? MUTED : INK;
+        text(ctx, page, w, MARGIN + 10, y, size, { color });
+        y -= size + 3;
+      }
+    }
+    y -= 6;
+  }
+  return pages;
+}
+
+export async function renderPassportPdf(snapshot: PassportSnapshot, fullContent: ProjectContent): Promise<Uint8Array> {
+  // Seul le contenu publiable est imprimé : les sources non autorisées par le client sont retenues.
+  const content = publishableContent(fullContent).content;
   const doc = await PDFDocument.create({ updateMetadata: false });
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -282,7 +325,10 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, content: Pro
 
   const pages: PDFPage[] = [];
 
-  // Page 1 — Synthèse
+  // Page 1 — Aperçu du dossier (une page, Atelier 03 §3)
+  pages.push(...drawSections(ctx, 'Aperçu du dossier', snapshot, dossierOverview(snapshot, content), { size: 9 }));
+
+  // Page 2 — Synthèse technique
   const p1 = doc.addPage(PAGE);
   pages.push(p1);
   header(ctx, p1, 'Synthèse', snapshot);
@@ -327,7 +373,40 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, content: Pro
   header(ctx, p2, 'Plan coté (préliminaire)', snapshot);
   drawPlan(ctx, p2, content.room);
 
-  // Pages 3+ — Fiche de ressaisie
+  // Découverte et préférences (S02)
+  const disc = content.discovery;
+  pages.push(
+    ...drawSections(ctx, 'Découverte et préférences', snapshot, [
+      { title: 'Réponses (déclarées par le client)', lines: discoveryAnswers(disc).map((a) => `${a.question} : ${a.answer}`) },
+      { title: 'Liste de souhaits, appareils, contraintes, style', lines: preferenceLines(disc).length ? preferenceLines(disc) : ['Aucune préférence déclarée.'] },
+      { title: 'Arbitrages', lines: disc.tradeoffs.length ? disc.tradeoffs.map((t) => `• ${t.statement}`) : ['Aucun arbitrage déclaré.'] },
+    ]),
+  );
+
+  // Sources et inspirations (S03) — références, jamais de contenu copié ni lu automatiquement
+  const src = content.sources;
+  pages.push(
+    ...drawSections(ctx, 'Sources et inspirations', snapshot, [
+      {
+        title: 'Fichiers de référence (consultation manuelle, sans lecture automatique)',
+        lines: src.files.length
+          ? src.files.map((f) => `${FILE_KIND_FR[f.kind]} « ${f.label} » — ${f.mime}, ${fmtInt(f.sizeBytes)} octets, sha256 ${f.sha256.slice(0, 16)}…`)
+          : ['Aucun fichier partagé.'],
+      },
+      {
+        title: 'Liens d’inspiration (conservés tels quels ; contenu non copié, propriété de leurs auteurs)',
+        lines: src.inspirations.length
+          ? src.inspirations.map((i) => `« ${i.label || 'sans titre'} » — ${i.url}${i.note.trim() ? ` — ${i.note.trim()}` : ''}`)
+          : ['Aucun lien partagé.'],
+      },
+      {
+        title: 'Sources retenues',
+        lines: [`${snapshot.withheld.files} fichier(s) et ${snapshot.withheld.inspirations} lien(s) non partagés par le client.`],
+      },
+    ]),
+  );
+
+  // Fiche de ressaisie
   pages.push(...drawReentryPages(ctx, snapshot, content));
 
   // Pages suivantes — Éléments à vérifier
@@ -370,6 +449,18 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, content: Pro
     text(ctx, p, `${u.path.replace(/^\$\./, '')} → ${u.reason}`, MARGIN, y, 8, { color: MUTED });
     y -= 12;
   }
+
+  // Historique des révisions (PRD V2 §3 F)
+  pages.push(
+    ...drawSections(ctx, 'Historique des révisions', snapshot, [
+      {
+        title: `Révision figée dans ce dossier : ${snapshot.revision}`,
+        lines: snapshot.history.length
+          ? snapshot.history.map((h) => `Révision ${h.revision} — ${h.createdAt} — ${h.contentChecksum}${h.revision === snapshot.revision ? ' (figée ici)' : ''}`)
+          : ['Historique non fourni par la source (export local).'],
+      },
+    ]),
+  );
 
   pages.forEach((pg, i) => footer(ctx, pg, snapshot, i + 1, pages.length));
   return doc.save({ useObjectStreams: false });

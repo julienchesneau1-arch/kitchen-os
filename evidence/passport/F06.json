@@ -1,15 +1,21 @@
 {
-  "format": "kitchenos.passport-export/0.1",
+  "format": "kitchenos.passport-export/0.2",
   "snapshot": {
-    "schema": "kitchenos.passport/0.1",
+    "schema": "kitchenos.passport/0.2",
     "generator": {
       "name": "kitchenos-passport",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     "projectId": "demo-F06",
     "projectName": "Projet fictif F06",
     "revision": 1,
-    "contentChecksum": "sha256:870eff36724a15589c372f9345ea1e3e290e57805718243058756227d9b0bd0b",
+    "revisionChecksum": "sha256:1861a5371979df3f01329023b8d76077ea58b17c19a00211ee0e0bfbd9a9fb0a",
+    "contentChecksum": "sha256:1861a5371979df3f01329023b8d76077ea58b17c19a00211ee0e0bfbd9a9fb0a",
+    "withheld": {
+      "files": 0,
+      "inspirations": 0
+    },
+    "history": [],
     "generatedAt": "2026-12-08T12:00:00.000Z",
     "ruleset": {
       "id": "kitchenos-room",
@@ -448,6 +454,34 @@
         "reason": "client_does_not_know"
       },
       {
+        "path": "$.discovery.backKitchen",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.horizon",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.household",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.motivation",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.projectKind",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.storage",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.usages",
+        "reason": "not_yet_asked"
+      },
+      {
         "path": "$.room.openings[1].swing",
         "reason": "not_measured"
       },
@@ -478,7 +512,7 @@
     ]
   },
   "content": {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "name": "Projet fictif F06",
     "room": {
       "id": "room-F06",
@@ -931,7 +965,92 @@
         }
       },
       "scopeIncluded": []
+    },
+    "discovery": {
+      "motivation": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "household": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "usages": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "projectKind": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "horizon": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "storage": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "backKitchen": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "preferences": [],
+      "tradeoffs": []
+    },
+    "sources": {
+      "files": [],
+      "inspirations": []
     }
   },
-  "exportChecksum": "sha256:18422f3c00bfcda7397834502f655499ed033e70c9f57907e2dbf372f63e1475"
+  "exportChecksum": "sha256:03eaefb5d8895c324d59407ecce6919720f92444f3e05ebdbdeae4c25546dad6"
 }

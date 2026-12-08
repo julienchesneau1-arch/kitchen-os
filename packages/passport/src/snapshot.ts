@@ -6,10 +6,19 @@ import type { BudgetDeclaration, ProjectContent, UnknownReason } from '@kitcheno
 import { canonicalJson, contentChecksum, deepFreeze, sha256Hex } from '@kitchenos/domain';
 import { evaluateRoom, summarize } from '@kitchenos/rules';
 import type { RuleParams, RuleResult, RuleStatus } from '@kitchenos/rules';
+import { publishableContent } from './publish';
+import type { Withheld } from './publish';
 
-export const PASSPORT_SCHEMA = 'kitchenos.passport/0.1' as const;
-export const EXPORT_FORMAT = 'kitchenos.passport-export/0.1' as const;
-export const GENERATOR = Object.freeze({ name: 'kitchenos-passport', version: '0.1.0' });
+/** 0.2 (L2) : découverte, sources publiables, historique des révisions, contenu publié distinct de la révision. */
+export const PASSPORT_SCHEMA = 'kitchenos.passport/0.2' as const;
+export const EXPORT_FORMAT = 'kitchenos.passport-export/0.2' as const;
+export const GENERATOR = Object.freeze({ name: 'kitchenos-passport', version: '0.2.0' });
+
+export interface HistoryEntry {
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly contentChecksum: string;
+}
 
 export const DISCLAIMERS: readonly string[] = Object.freeze([
   'Dossier de préparation établi à partir de données déclarées. Ce n’est ni un métré certifié, ni un devis, ni une validation de faisabilité.',
@@ -29,7 +38,13 @@ export interface PassportSnapshot {
   readonly projectId: string;
   readonly projectName: string;
   readonly revision: number;
+  /** Empreinte du contenu COMPLET de la révision (traçabilité serveur). */
+  readonly revisionChecksum: string;
+  /** Empreinte du contenu PUBLIÉ dans cet export (sources non autorisées retirées). */
   readonly contentChecksum: string;
+  readonly withheld: Withheld;
+  /** Révisions 1..revision connues au moment de la génération (PRD V2 §3 F : historique et version). */
+  readonly history: readonly HistoryEntry[];
   readonly generatedAt: string;
   readonly ruleset: { readonly id: string; readonly version: string; readonly params: RuleParams };
   readonly derived: {
@@ -67,7 +82,9 @@ export async function buildSnapshot(args: {
   content: ProjectContent;
   generatedAt: string;
   params?: RuleParams;
+  history?: readonly HistoryEntry[];
 }): Promise<PassportSnapshot> {
+  const published = publishableContent(args.content);
   const evaluation = evaluateRoom(args.content.room, args.params);
   const summary = summarize(evaluation.results);
   const a = evaluation.analysis;
@@ -78,7 +95,10 @@ export async function buildSnapshot(args: {
       projectId: args.projectId,
       projectName: args.content.name,
       revision: args.revision,
-      contentChecksum: await contentChecksum(args.content),
+      revisionChecksum: await contentChecksum(args.content),
+      contentChecksum: await contentChecksum(published.content),
+      withheld: published.withheld,
+      history: (args.history ?? []).filter((h) => h.revision <= args.revision),
       generatedAt: args.generatedAt,
       ruleset: { id: evaluation.rulesetId, version: evaluation.rulesetVersion, params: evaluation.params },
       derived: {
@@ -91,7 +111,7 @@ export async function buildSnapshot(args: {
       counts: summary.counts,
       technicalExportBlocked: summary.technicalExportBlockers.length > 0,
       results: evaluation.results,
-      unknowns: collectUnknowns(args.content),
+      unknowns: collectUnknowns(published.content),
       budget: args.content.budget,
       disclaimers: DISCLAIMERS,
     }),
@@ -105,7 +125,10 @@ export interface PassportExport {
   readonly exportChecksum: string;
 }
 
-export async function buildJsonExport(snapshot: PassportSnapshot, content: ProjectContent): Promise<PassportExport> {
+/** `content` : contenu complet de la révision ; seul le contenu publiable est exporté. */
+export async function buildJsonExport(snapshot: PassportSnapshot, fullContent: ProjectContent): Promise<PassportExport> {
+  const content = publishableContent(fullContent).content;
+  if ((await contentChecksum(content)) !== snapshot.contentChecksum) throw new Error('snapshot_content_mismatch');
   const exportChecksum = `sha256:${await sha256Hex(canonicalJson({ format: EXPORT_FORMAT, snapshot, content }))}`;
   return { format: EXPORT_FORMAT, snapshot, content, exportChecksum };
 }
@@ -132,15 +155,15 @@ export type ExportFreshness =
 
 /** T17 : un export est périmé dès que la révision ou le contenu courant diffère. */
 export async function exportFreshness(
-  snapshot: Pick<PassportSnapshot, 'revision' | 'contentChecksum'>,
+  snapshot: Pick<PassportSnapshot, 'revision' | 'revisionChecksum'>,
   current: { revision: number; content: ProjectContent },
 ): Promise<ExportFreshness> {
   const checksum = await contentChecksum(current.content);
-  if (snapshot.revision === current.revision && snapshot.contentChecksum === checksum) return { status: 'current' };
+  if (snapshot.revision === current.revision && snapshot.revisionChecksum === checksum) return { status: 'current' };
   return {
     status: 'stale',
     exportRevision: snapshot.revision,
     currentRevision: current.revision,
-    contentChanged: snapshot.contentChecksum !== checksum,
+    contentChanged: snapshot.revisionChecksum !== checksum,
   };
 }

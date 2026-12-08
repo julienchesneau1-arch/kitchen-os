@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "KitchenOS — laboratoire L0/L1 (Room + Passport local). Aucune production.",
+  "description": "KitchenOS — laboratoire L0→L6 (Room + Passport + bac à sable local). Aucune production.",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -18,11 +18,15 @@
     "build:web": "npm run build -w @kitchenos/web",
     "e2e": "playwright test --trace off",
     "matrix": "node scripts/build-matrix.mjs",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "build:server": "node scripts/build-server.mjs",
+    "sandbox": "node dist/server/main.mjs serve --data .sandbox/data --port 3100 --static apps/web/out",
+    "sandbox:backup": "node dist/server/main.mjs backup --data .sandbox/data --out .sandbox/backup.tgz"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.7",
+    "esbuild": "0.28.2",
     "fast-check": "4.11.0",
     "typescript": "5.9.3",
     "vitest": "5.1.2"

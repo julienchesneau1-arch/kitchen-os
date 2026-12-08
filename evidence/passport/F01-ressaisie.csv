@@ -1,7 +1,7 @@
 ﻿# Format;kitchenos.reentry-sheet/0.1
 # Projet;Projet fictif F01
 # Révision;1
-# Empreinte du contenu;sha256:654d978f68e30e05999081d608af7da42c62ae13ac24f4914869834833e6a155
+# Empreinte du contenu;sha256:58e9ab37920d8bb66b100ae00553e305a5ceaaf9b96f1f73ca9e9719338572a0
 # Généré le;2026-12-08T12:00:00.000Z
 # Convention;"Vue de dessus ; murs parcourus dans le sens trigonométrique (intérieur de la pièce à gauche), dans l’ordre des lignes."
 # Convention;Angle fin = angle intérieur entre ce mur et le mur suivant (90 = angle droit, > 180 = angle rentrant).

@@ -34,9 +34,18 @@ describe('Architecture', () => {
     }
   });
 
-  it('[L1-ARCH-03] l’application web n’appelle aucun service distant (fetch/XHR/WebSocket)', () => {
+  it('[L1-ARCH-03][L2-ARCH-01] web : seul lib/api-client.ts appelle le réseau, en même origine /api/ uniquement', () => {
     const web = ['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))).filter((f) => !f.endsWith('.test.ts'));
-    for (const f of web) expect(/\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(|sendBeacon/.test(readFileSync(f, 'utf8')), f).toBe(false);
+    for (const f of web) {
+      const src = readFileSync(f, 'utf8');
+      expect(/XMLHttpRequest|WebSocket\s*\(|sendBeacon|EventSource\s*\(/.test(src), f).toBe(false);
+      if (!f.endsWith('lib/api-client.ts')) expect(/\bfetch\s*\(/.test(src), `${f} : fetch hors api-client`).toBe(false);
+    }
+    const client = readFileSync(join(ROOT, 'apps/web/lib/api-client.ts'), 'utf8');
+    expect(client).not.toMatch(/https?:\/\//);
+    expect(client).toMatch(/assertSameOrigin\(path\)/);
+    // Jetons jamais dans l'URL : aucun paramètre de requête nommé token/k/t.
+    expect(client).not.toMatch(/[?&](token|k|t)=/);
   });
 
   it('[L1-ARCH-04] D01 : le modèle de domaine ne porte aucun champ de prix cuisine', () => {
@@ -63,5 +72,38 @@ describe('Architecture', () => {
     const verify = readFileSync(join(ROOT, 'scripts/verify.mjs'), 'utf8');
     expect(verify).toMatch(/npm-audit/);
     expect(verify).toMatch(/license-scan/);
+  });
+
+  it('[L2-ARCH-02][PRD-NO-01] aucune fonction de devis, prix, commande, paiement ni commission (modèle, schéma SQL, routes, dépendances)', async () => {
+    const sql = readFileSync(join(ROOT, 'packages/server/src/migrations.ts'), 'utf8');
+    expect(sql).not.toMatch(/\b(price|prix|tarif|quote|devis|order_|orders|commande|commission|payment|paiement|invoice|facture|checkout)\w*\s+(text|int|integer|bigint|numeric|jsonb|boolean|timestamptz)/i);
+    const { ROUTE_TABLE } = await import('../packages/server/src/api');
+    for (const r of ROUTE_TABLE) expect(r.pattern, r.pattern).not.toMatch(/quote|devis|order|commande|payment|paiement|checkout|commission|price|prix|invoice|catalog/i);
+    const manifests = ['package.json', ...readdirSync(join(ROOT, 'packages')).map((d) => `packages/${d}/package.json`), ...readdirSync(join(ROOT, 'apps')).map((d) => `apps/${d}/package.json`)];
+    for (const m of manifests) {
+      const pkg = JSON.parse(readFileSync(join(ROOT, m), 'utf8')) as Record<string, Record<string, string> | undefined>;
+      const names = [...Object.keys(pkg['dependencies'] ?? {}), ...Object.keys(pkg['devDependencies'] ?? {})];
+      expect(names.filter((n) => /stripe|paypal|adyen|mollie|braintree|lemonsqueezy|paddle/i.test(n)), m).toEqual([]);
+    }
+  });
+
+  it('[L2-ARCH-03][PRD-NO-02] aucune référence propriétaire ni outil de scraping ; le serveur n’émet aucune requête sortante', () => {
+    const code = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
+      ...readdirSync(join(ROOT, 'packages')).flatMap(pkgSrc)];
+    expect(code.filter((f) => /winner|homebyme|beckermann/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    for (const f of pkgSrc('server')) {
+      const src = readFileSync(f, 'utf8');
+      expect(/\bfetch\s*\(|https?\.request|https?\.get\(|net\.connect|tls\.connect|dgram|node:dns/.test(src), `${f} : requête sortante`).toBe(false);
+    }
+    const manifests = readdirSync(join(ROOT, 'packages')).map((d) => `packages/${d}/package.json`).concat(readdirSync(join(ROOT, 'apps')).map((d) => `apps/${d}/package.json`));
+    for (const m of manifests) {
+      const pkg = JSON.parse(readFileSync(join(ROOT, m), 'utf8')) as Record<string, Record<string, string> | undefined>;
+      expect(Object.keys(pkg['dependencies'] ?? {}).filter((n) => /cheerio|jsdom|puppeteer|playwright|axios|got|node-fetch|undici|crawler|scrape/i.test(n)), m).toEqual([]);
+    }
+  });
+
+  it('[L2-ARCH-04] le paquet serveur n’est jamais importé par l’application web (pas de base de données dans le navigateur)', () => {
+    const web = ['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d)));
+    for (const f of web) expect(imports(readFileSync(f, 'utf8')).filter((s) => /@kitchenos\/server|pglite|node:/.test(s)), f).toEqual([]);
   });
 });

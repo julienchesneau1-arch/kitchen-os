@@ -4,7 +4,7 @@
  * Aucune donnée ne quitte le navigateur.
  */
 import type { ProjectContent } from '@kitchenos/domain';
-import { contentChecksum, parseProjectContent, SCHEMA_VERSION, emptyRoom, unknownBudget } from '@kitchenos/domain';
+import { contentChecksum, emptyDiscovery, emptyRoom, emptySources, migrateContent, parseProjectContent, SCHEMA_VERSION, unknownBudget } from '@kitchenos/domain';
 import type { Issue } from '@kitchenos/domain';
 
 export const STORAGE_KEY = 'kitchenos.l1.workspace';
@@ -15,6 +15,8 @@ export interface StoredRevision {
   readonly createdAt: string;
   readonly checksum: string;
   readonly content: ProjectContent;
+  /** Présent si la révision a été migrée d'un schéma antérieur : `checksum` reste l'empreinte du contenu d'ORIGINE. */
+  readonly migratedFromSchema?: number;
 }
 
 export interface Workspace {
@@ -26,7 +28,7 @@ export interface Workspace {
 
 export type LoadResult =
   | { readonly status: 'empty' }
-  | { readonly status: 'ok'; readonly workspace: Workspace }
+  | { readonly status: 'ok'; readonly workspace: Workspace; readonly migration: { readonly from: number; readonly to: number } | null }
   | { readonly status: 'corrupt'; readonly issues: readonly Issue[] };
 
 export interface KeyValueStorage {
@@ -36,14 +38,25 @@ export interface KeyValueStorage {
 }
 
 export function newContent(at: string): ProjectContent {
-  return { schemaVersion: SCHEMA_VERSION, name: 'Ma cuisine', room: emptyRoom('room-1', 'Cuisine', at), budget: unknownBudget(at) };
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    name: 'Ma cuisine',
+    room: emptyRoom('room-1', 'Cuisine', at),
+    budget: unknownBudget(at),
+    discovery: emptyDiscovery(at),
+    sources: emptySources(),
+  };
 }
 
 export function newWorkspace(projectId: string, at: string, content: ProjectContent = newContent(at)): Workspace {
   return { format: WORKSPACE_FORMAT, projectId, draft: content, revisions: [] };
 }
 
-export function loadWorkspace(storage: KeyValueStorage): LoadResult {
+/**
+ * Lecture + validation. Un contenu v1 (L1) est migré EN MÉMOIRE vers v2 (découverte « non encore demandée »,
+ * sources vides) et la migration est signalée à l'appelant : elle n'est écrite qu'au prochain enregistrement.
+ */
+export function loadWorkspace(storage: KeyValueStorage, at: string = new Date().toISOString()): LoadResult {
   const raw = storage.getItem(STORAGE_KEY);
   if (raw === null) return { status: 'empty' };
   let data: unknown;
@@ -56,13 +69,20 @@ export function loadWorkspace(storage: KeyValueStorage): LoadResult {
   if (o?.format !== WORKSPACE_FORMAT || typeof o.projectId !== 'string' || !Array.isArray(o.revisions)) {
     return { status: 'corrupt', issues: [{ path: '$.format', code: 'format', message: `format ${WORKSPACE_FORMAT} attendu` }] };
   }
-  const draft = parseProjectContent(o.draft);
+  let migration: { from: number; to: number } | null = null;
+  const m = migrateContent(o.draft, at);
+  if (m.migrated) migration = { from: m.from, to: m.to };
+  const draft = parseProjectContent(m.content);
   if (!draft.ok) return { status: 'corrupt', issues: draft.issues };
+  const revisions: StoredRevision[] = [];
   for (const r of o.revisions) {
-    const p = parseProjectContent(r?.content);
+    const rm = migrateContent(r?.content, at);
+    const p = parseProjectContent(rm.content);
     if (!p.ok) return { status: 'corrupt', issues: p.issues.map((i) => ({ ...i, path: `revisions[${r?.revision}]${i.path.slice(1)}` })) };
+    if (rm.migrated) migration = { from: rm.from, to: rm.to };
+    revisions.push(rm.migrated ? { ...r, content: p.value, migratedFromSchema: rm.from } : r);
   }
-  return { status: 'ok', workspace: o as Workspace };
+  return { status: 'ok', workspace: { format: WORKSPACE_FORMAT, projectId: o.projectId, draft: draft.value, revisions }, migration };
 }
 
 export function saveDraft(storage: KeyValueStorage, ws: Workspace, draft: ProjectContent): Workspace {

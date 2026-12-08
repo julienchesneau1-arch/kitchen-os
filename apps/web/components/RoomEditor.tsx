@@ -1,9 +1,8 @@
 'use client';
 /** S04 Room + S07 Revue + S08 Passport (local). Chargement, autosauvegarde, révisions, exports. */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import Link from 'next/link';
 import type { ProjectContent } from '@kitchenos/domain';
-import { canonicalJson, parseProjectContent } from '@kitchenos/domain';
+import { canonicalJson, migrateContent, parseProjectContent } from '@kitchenos/domain';
 import { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf, verifyJsonExport, EXPORT_FORMAT } from '@kitchenos/passport';
 import type { PassportExport } from '@kitchenos/passport';
 import { content as fixtureContent, ROOM_FIXTURES } from '@kitchenos/fixtures';
@@ -12,6 +11,8 @@ import { commitRevision, headRevision, loadWorkspace, newWorkspace, saveDraft } 
 import type { Workspace } from '../lib/workspace';
 import { checkImageFile, checkJsonFile, downloadBytes } from '../lib/download';
 import { PlanSvg } from './PlanSvg';
+import { ProjectNav, SyncBar } from './Shell';
+import { useSync } from '../lib/use-project';
 import { ReviewPanel } from './ReviewPanel';
 import { BudgetEditor, ObstaclesEditor, OpeningsEditor, WallsEditor } from './Editors';
 
@@ -28,6 +29,17 @@ export function RoomEditor() {
   const [refImage, setRefImage] = useState<string | null>(null);
   const [fictive, setFictive] = useState(false);
   const loaded = useRef(false);
+  const wsRef = useRef<Workspace | null>(null);
+  wsRef.current = ws;
+  const contentRef = useRef(state.content);
+  contentRef.current = state.content;
+  const sync = useSync({
+    get: () => (loaded.current && wsRef.current ? { projectId: wsRef.current.projectId, draft: contentRef.current } : null),
+    adopt: (content) => {
+      dispatch({ type: 'load', content });
+      if (wsRef.current) setWs(saveDraft(window.localStorage, wsRef.current, content));
+    },
+  });
 
   // Chargement initial (navigateur uniquement).
   useEffect(() => {
@@ -42,7 +54,17 @@ export function RoomEditor() {
     dispatch({ type: 'load', content: w.draft });
     loaded.current = true;
     setPhase({ kind: 'ready' });
-    setStatus(r.status === 'ok' ? `Projet repris (${w.revisions.length} révision(s)).` : 'Nouveau projet local créé.');
+    setStatus(r.status === 'ok'
+      ? `Projet repris (${w.revisions.length} révision(s)).${r.migration ? ` Format local mis à jour v${r.migration.from} → v${r.migration.to} : découverte « non encore renseignée », aucune donnée modifiée.` : ''}`
+      : 'Nouveau projet local créé.');
+  }, []);
+
+  // Écriture finale au démontage (navigation interne avant la fin du délai d'autosauvegarde).
+  // (setState est sans effet après démontage : on écrit directement depuis des références.)
+  const latest = useRef(state.content);
+  latest.current = state.content;
+  useEffect(() => () => {
+    if (loaded.current && wsRef.current) saveDraft(window.localStorage, wsRef.current, latest.current);
   }, []);
 
   // Autosauvegarde du brouillon (debounce 300 ms).
@@ -132,11 +154,12 @@ export function RoomEditor() {
       if (!v.ok) return setStatus(`Import refusé : export altéré (${v.reason}).`);
       candidate = (data as PassportExport).content;
     }
-    const p = parseProjectContent(candidate);
+    const m = migrateContent(candidate, now());
+    const p = parseProjectContent(m.content);
     if (!p.ok) return setStatus(`Import refusé : ${p.issues.length} problème(s), ex. ${p.issues[0]!.path} — ${p.issues[0]!.message}`);
     dispatch({ type: 'load', content: p.value });
     setFictive(false);
-    setStatus('Dossier importé comme brouillon (non enregistré en révision).');
+    setStatus(`Dossier importé comme brouillon (non enregistré en révision).${m.migrated ? ` Format v${m.from} converti en v${m.to}.` : ''}`);
   };
 
   const loadFixture = (key: string) => {
@@ -165,8 +188,9 @@ export function RoomEditor() {
   const c = state.content;
   return (
     <main id="main" className="mx-auto max-w-[1500px] space-y-4 p-3 sm:p-5">
+      <ProjectNav current="/room/" />
+      <SyncBar sync={sync} />
       <header className="flex flex-wrap items-center gap-2">
-        <Link href="/" className="text-sm text-oak-700 underline">Accueil</Link>
         <h1 className="mr-auto text-lg font-semibold">
           <label htmlFor="project-name" className="sr-only">Nom du projet</label>
           <input id="project-name" className="rounded border border-transparent bg-transparent px-1 hover:border-stone-300" value={c.name}

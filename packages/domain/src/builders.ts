@@ -1,5 +1,7 @@
 import type {
   BudgetDeclaration,
+  Discovery,
+  Sources,
   EnteredBy,
   IsoDateTime,
   Known,
@@ -80,3 +82,22 @@ export function unknownBudget(at: IsoDateTime): BudgetDeclaration {
     scopeIncluded: [],
   };
 }
+
+/** Découverte vierge : tout est inconnu (`not_yet_asked`), aucune préférence supposée. */
+export function emptyDiscovery(at: IsoDateTime, enteredBy: EnteredBy = 'client'): Discovery {
+  const p = provenance({ sourceType: 'user_input', enteredBy, enteredAt: at });
+  const u = unknown('not_yet_asked', p);
+  return {
+    motivation: u,
+    household: u,
+    usages: u,
+    projectKind: u,
+    horizon: u,
+    storage: u,
+    backKitchen: u,
+    preferences: [],
+    tradeoffs: [],
+  };
+}
+
+export const emptySources = (): Sources => ({ files: [], inspirations: [] });

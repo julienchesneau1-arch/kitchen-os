@@ -22,6 +22,11 @@ export const LIMITS = {
   maxHeightMm: 10_000,
   maxNameLength: 200,
   maxEntities: 200,
+  maxTextLength: 1_000,
+  maxUrlLength: 2_048,
+  maxPeoplePerHousehold: 20,
+  /** Borne de sanité du modèle ; les quotas réels sont appliqués par le serveur (SERVER_QUOTAS). */
+  maxFileBytes: 50 * 1024 * 1024,
 } as const;
 
 type Obj = Record<string, unknown>;
@@ -39,6 +44,17 @@ const MOBILITY = ['fixed', 'movable', 'unknown'];
 const UTILITY_KINDS = ['water_supply', 'drain', 'electric', 'gas', 'ventilation'];
 const TAX = ['TTC', 'HT'];
 const SCOPE = ['furniture', 'appliances', 'sink_tap', 'worktop', 'installation', 'delivery', 'other_works'];
+const PROJECT_KINDS = ['new_build', 'renovation'];
+const HORIZONS = ['lt_3_months', '3_6_months', '6_12_months', 'gt_12_months'];
+const USAGES = ['daily_cooking', 'quick_meals', 'batch_cooking', 'baking', 'hosting', 'kids_participate', 'work_at_table'];
+const STORAGE = ['more_than_now', 'same_as_now', 'less_than_now'];
+const BACK_KITCHEN = ['wanted', 'not_wanted', 'existing_kept'];
+const PRIORITIES = ['must_have', 'nice_to_have', 'optional', 'unknown'];
+const PREF_TYPES = ['wish', 'appliance', 'constraint', 'style'];
+const APPLIANCE_ACTIONS = ['keep', 'replace', 'add'];
+const FILE_KINDS = ['photo', 'plan_pdf', 'sketch', 'other_document'];
+export const ALLOWED_MIMES: readonly string[] = Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
+const SHA256_RE = /^[0-9a-f]{64}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 
 class V {
@@ -92,6 +108,19 @@ class V {
     } else {
       this.err(`${path}.kind`, 'enum', 'known|unknown attendu');
     }
+  }
+  text(v: unknown, path: string, min: number, max: number): void {
+    if (typeof v !== 'string') this.err(path, 'type', 'chaîne attendue');
+    else if (v.trim().length < min) this.err(path, 'empty', 'texte vide');
+    else if (v.length > max) this.err(path, 'too_long', `> ${max} caractères`);
+  }
+  bool(o: Obj, k: string, path: string): void {
+    if (typeof o[k] !== 'boolean') this.err(`${path}.${k}`, 'type', 'booléen attendu');
+  }
+  enumValue(allowed: readonly string[]) {
+    return (value: unknown, p: string): void => {
+      if (typeof value !== 'string' || !allowed.includes(value)) this.err(p, 'enum', `valeur attendue parmi ${allowed.join('|')}`);
+    };
   }
   intMm(min: number, max: number) {
     return (value: unknown, p: string): void => {
@@ -231,6 +260,115 @@ export function parseProjectContent(input: unknown): ParseResult<ProjectContent>
       v.err('$.budget.scopeIncluded', 'duplicate', 'poste dupliqué');
     }
   }
+  validateDiscovery(v, input['discovery']);
+  validateSources(v, input['sources']);
   if (v.issues.length > 0) return { ok: false, issues: v.issues };
   return { ok: true, value: input as unknown as ProjectContent };
+}
+
+/** Valide une URL d'inspiration : http(s) uniquement, sans identifiants. Ne la récupère jamais. */
+export function checkInspirationUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw.length === 0) return 'URL attendue';
+  if (raw.length > LIMITS.maxUrlLength) return `URL > ${LIMITS.maxUrlLength} caractères`;
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    return 'URL invalide';
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return 'seuls http et https sont acceptés';
+  if (u.username || u.password) return 'URL avec identifiants refusée';
+  return null;
+}
+
+function list(v: V, o: Obj, k: string, path: string): unknown[] {
+  const a = o[k];
+  if (!Array.isArray(a)) {
+    v.err(`${path}.${k}`, 'type', 'liste attendue');
+    return [];
+  }
+  if (a.length > LIMITS.maxEntities) v.err(`${path}.${k}`, 'count', `> ${LIMITS.maxEntities}`);
+  return a;
+}
+
+function validateDiscovery(v: V, d: unknown): void {
+  const P = '$.discovery';
+  if (!isObj(d)) return v.err(P, 'type', 'découverte attendue');
+  v.measured(d['motivation'], `${P}.motivation`, (x, p) => v.text(x, p, 1, LIMITS.maxTextLength));
+  v.measured(d['household'], `${P}.household`, (h, p) => {
+    if (!isObj(h)) return v.err(p, 'type', 'foyer {adults, children} attendu');
+    const n = (k: string): number => {
+      const x = h[k];
+      if (typeof x !== 'number' || !Number.isSafeInteger(x) || x < 0 || x > LIMITS.maxPeoplePerHousehold) {
+        v.err(`${p}.${k}`, 'range', `entier 0..${LIMITS.maxPeoplePerHousehold} attendu`);
+        return 0;
+      }
+      return x;
+    };
+    if (n('adults') + n('children') < 1) v.err(p, 'empty_household', 'au moins une personne');
+  });
+  v.measured(d['usages'], `${P}.usages`, (u, p) => {
+    if (!Array.isArray(u) || u.length === 0) return v.err(p, 'type', 'liste non vide attendue (sinon : inconnu)');
+    u.forEach((x, i) => v.enumValue(USAGES)(x, `${p}[${i}]`));
+    if (new Set(u).size !== u.length) v.err(p, 'duplicate', 'usage dupliqué');
+  });
+  v.measured(d['projectKind'], `${P}.projectKind`, v.enumValue(PROJECT_KINDS));
+  v.measured(d['horizon'], `${P}.horizon`, v.enumValue(HORIZONS));
+  v.measured(d['storage'], `${P}.storage`, v.enumValue(STORAGE));
+  v.measured(d['backKitchen'], `${P}.backKitchen`, v.enumValue(BACK_KITCHEN));
+  list(v, d, 'preferences', P).forEach((x, i) => {
+    const p = `${P}.preferences[${i}]`;
+    if (!isObj(x)) return v.err(p, 'type', 'préférence attendue');
+    v.id(x, p);
+    v.oneOf(x, 'type', PREF_TYPES, p);
+    v.text(x['label'], `${p}.label`, 1, LIMITS.maxNameLength);
+    v.oneOf(x, 'priority', PRIORITIES, p);
+    if (x['type'] === 'appliance') v.oneOf(x, 'applianceAction', APPLIANCE_ACTIONS, p);
+    else if (x['applianceAction'] !== null) v.err(`${p}.applianceAction`, 'not_appliance', 'null attendu hors appareil');
+    v.text(x['note'], `${p}.note`, 0, LIMITS.maxTextLength);
+    v.provenance(x['provenance'], `${p}.provenance`);
+    const r = x['revision'];
+    if (typeof r !== 'number' || !Number.isSafeInteger(r) || r < 1) v.err(`${p}.revision`, 'revision', 'entier ≥ 1 attendu');
+  });
+  list(v, d, 'tradeoffs', P).forEach((x, i) => {
+    const p = `${P}.tradeoffs[${i}]`;
+    if (!isObj(x)) return v.err(p, 'type', 'arbitrage attendu');
+    v.id(x, p);
+    v.text(x['statement'], `${p}.statement`, 1, 500);
+    v.provenance(x['provenance'], `${p}.provenance`);
+  });
+}
+
+function validateSources(v: V, s: unknown): void {
+  const P = '$.sources';
+  if (!isObj(s)) return v.err(P, 'type', 'sources attendues');
+  const fileIds = new Set<string>();
+  list(v, s, 'files', P).forEach((x, i) => {
+    const p = `${P}.files[${i}]`;
+    if (!isObj(x)) return v.err(p, 'type', 'fichier attendu');
+    v.id(x, p);
+    const fid = x['fileId'];
+    if (typeof fid !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(fid)) v.err(`${p}.fileId`, 'id', 'identifiant de fichier attendu');
+    else if (fileIds.has(fid)) v.err(`${p}.fileId`, 'duplicate_file', 'fichier référencé deux fois');
+    else fileIds.add(fid);
+    v.oneOf(x, 'kind', FILE_KINDS, p);
+    v.str(x, 'label', p);
+    v.oneOf(x, 'mime', ALLOWED_MIMES, p);
+    const n = x['sizeBytes'];
+    if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 1 || n > LIMITS.maxFileBytes) v.err(`${p}.sizeBytes`, 'range', 'taille invalide');
+    if (typeof x['sha256'] !== 'string' || !SHA256_RE.test(x['sha256'] as string)) v.err(`${p}.sha256`, 'sha256', 'empreinte hexadécimale attendue');
+    v.bool(x, 'shareWithRecipient', p);
+    v.provenance(x['provenance'], `${p}.provenance`);
+  });
+  list(v, s, 'inspirations', P).forEach((x, i) => {
+    const p = `${P}.inspirations[${i}]`;
+    if (!isObj(x)) return v.err(p, 'type', 'inspiration attendue');
+    v.id(x, p);
+    const bad = checkInspirationUrl(x['url']);
+    if (bad) v.err(`${p}.url`, 'url', bad);
+    v.str(x, 'label', p);
+    v.text(x['note'], `${p}.note`, 0, LIMITS.maxTextLength);
+    v.bool(x, 'shareWithRecipient', p);
+    v.provenance(x['provenance'], `${p}.provenance`);
+  });
 }

@@ -64,10 +64,10 @@
     "version": "1.63.0",
     "workers": 1,
     "webServer": {
-      "command": "node scripts/serve-static.mjs apps/web/out 3100",
-      "url": "http://127.0.0.1:3100/",
+      "command": "node dist/server/main.mjs serve --data .sandbox/e2e --port 3100 --static apps/web/out --fresh",
+      "url": "http://127.0.0.1:3100/api/health",
       "reuseExistingServer": false,
-      "timeout": 30000
+      "timeout": 60000
     }
   },
   "suites": [
@@ -93,12 +93,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 993,
+                  "duration": 931,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:05.126Z",
+                  "startTime": "2026-12-08T20:46:40.537Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -127,12 +127,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 304,
+                  "duration": 490,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:06.347Z",
+                  "startTime": "2026-12-08T20:46:41.562Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -161,12 +161,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 414,
+                  "duration": 680,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:06.666Z",
+                  "startTime": "2026-12-08T20:46:42.061Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -195,12 +195,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 510,
+                  "duration": 533,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:07.087Z",
+                  "startTime": "2026-12-08T20:46:42.751Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -229,12 +229,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 458,
+                  "duration": 608,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:07.606Z",
+                  "startTime": "2026-12-08T20:46:43.299Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -263,12 +263,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 500,
+                  "duration": 566,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:08.075Z",
+                  "startTime": "2026-12-08T20:46:43.917Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -297,12 +297,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 338,
+                  "duration": 402,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:08.583Z",
+                  "startTime": "2026-12-08T20:46:44.493Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -331,12 +331,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 690,
+                  "duration": 911,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:08.934Z",
+                  "startTime": "2026-12-08T20:46:44.908Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -365,12 +365,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 286,
+                  "duration": 293,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:09.632Z",
+                  "startTime": "2026-12-08T20:46:45.828Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -399,12 +399,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 468,
+                  "duration": 481,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:09.926Z",
+                  "startTime": "2026-12-08T20:46:46.129Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -433,12 +433,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 462,
+                  "duration": 510,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:10.402Z",
+                  "startTime": "2026-12-08T20:46:46.616Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -467,12 +467,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 800,
+                  "duration": 817,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:10.874Z",
+                  "startTime": "2026-12-08T20:46:47.137Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -501,12 +501,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 488,
+                  "duration": 477,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:11.680Z",
+                  "startTime": "2026-12-08T20:46:47.963Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -535,12 +535,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1559,
+                  "duration": 1365,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:12.178Z",
+                  "startTime": "2026-12-08T20:46:48.446Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -569,12 +569,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 551,
+                  "duration": 487,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:13.748Z",
+                  "startTime": "2026-12-08T20:46:49.825Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -585,6 +585,252 @@
           "id": "b4024c192699b280d3bf-d09f8a7ce3ad9c438c64",
           "file": "l1.spec.ts",
           "line": 214,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "l2.spec.ts",
+      "file": "l2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L2-E2E-01][PRD-S01][PRD-S02][PRD-A01][PRD-A11][PRD-P-01] lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1201,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:50.333Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-1b58a9f4ddbcb2d597a9",
+          "file": "l2.spec.ts",
+          "line": 51,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-02][PRD-S03][PRD-SEC-06] sources : envoi, métadonnées retirées, erreurs explicites, liens d’inspiration contrôlés",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3086,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:51.542Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-10678ca70a52aa4bfc03",
+          "file": "l2.spec.ts",
+          "line": 97,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2937,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:54.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-4cd2c5df10228e0a0e81",
+          "file": "l2.spec.ts",
+          "line": 126,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-04][PRD-SEC-03][PRD-UX-01] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 554,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:57.582Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-0ae53aaa1c32e8126efd",
+          "file": "l2.spec.ts",
+          "line": 183,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-05][PRD-UX-01] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1042,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:58.144Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-78b8bfdb3a19fd215722",
+          "file": "l2.spec.ts",
+          "line": 196,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-06][PRD-SEC-10][PRD-S01] lien de reprise sur un autre navigateur, export complet, suppression définitive",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1078,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:46:59.193Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-c49c8768c785f819ff50",
+          "file": "l2.spec.ts",
+          "line": 219,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-07][PRD-P-02] client débutant : dossier partageable sans relevé de pièce",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 607,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-08T20:47:00.285Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-62b6103a4428565c3fa4",
+          "file": "l2.spec.ts",
+          "line": 252,
           "column": 5
         }
       ]
@@ -611,12 +857,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1139,
+                  "duration": 1473,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:36:14.313Z",
+                  "startTime": "2026-12-08T20:47:00.909Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -634,9 +880,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-08T16:36:04.440Z",
-    "duration": 11079.61,
-    "expected": 16,
+    "startTime": "2026-12-08T20:46:37.167Z",
+    "duration": 25346.31,
+    "expected": 23,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

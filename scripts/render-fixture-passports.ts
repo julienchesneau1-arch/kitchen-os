@@ -3,7 +3,7 @@
  * Exécution : npx vitest run --config scripts/vitest.scripts.config.ts (cf. README).
  */
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { content, ROOM_FIXTURES, budgetAmount } from '@kitchenos/fixtures';
+import { content, dossierContent, ROOM_FIXTURES, budgetAmount } from '@kitchenos/fixtures';
 import { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf } from '@kitchenos/passport';
 import { it } from 'vitest';
 
@@ -17,4 +17,10 @@ it('render fixture passports', async () => {
     writeFileSync(`evidence/passport/${short}.json`, JSON.stringify(await buildJsonExport(snapshot, c), null, 2) + '\n');
     writeFileSync(`evidence/passport/${short}-ressaisie.csv`, reentryCsv(buildReentrySheet(snapshot, c)));
   }
+  // F10 — dossier complet (découverte, souhaits, sources dont certaines retenues), révision 3 avec historique.
+  const c10 = dossierContent();
+  const history = [1, 2, 3].map((r) => ({ revision: r, createdAt: `2026-12-0${r}T09:00:00.000Z`, contentChecksum: `sha256:${String(r).repeat(64)}` }));
+  const s10 = await buildSnapshot({ projectId: 'demo-F10', revision: 3, content: c10, generatedAt: '2026-12-08T12:00:00.000Z', history });
+  writeFileSync('evidence/passport/F10.pdf', await renderPassportPdf(s10, c10));
+  writeFileSync('evidence/passport/F10.json', JSON.stringify(await buildJsonExport(s10, c10), null, 2) + '\n');
 });

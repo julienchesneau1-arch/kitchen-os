@@ -1,5 +1,5 @@
 /**
- * Modèle canonique KitchenOS — sous-ensemble L1 (Room + Passport).
+ * Modèle canonique KitchenOS — L1 (Room + Passport) + L2 (découverte, sources).
  *
  * Règles de contrat (PRD V3 §5) :
  * - Dimensions : entiers, millimètres. Angles : degrés, explicites.
@@ -8,7 +8,8 @@
  * - Le relevé (longueurs + angles saisis) est la source de vérité ; le polygone est dérivé.
  */
 
-export const SCHEMA_VERSION = 1 as const;
+/** v1 = L1 (pièce + budget) ; v2 = L2 (+ découverte, sources). Migration : `migrateContent`. */
+export const SCHEMA_VERSION = 2 as const;
 
 export type IsoDateTime = string;
 
@@ -170,11 +171,117 @@ export interface BudgetDeclaration {
 
 export type ProjectOrigin = 'kitchenos_acquisition' | 'partner_link' | 'unknown';
 
+/** Statut du projet (PRD V3 §5) : `ready_to_share` = dossier prêt, PAS faisabilité. */
+export type ProjectStatus = 'draft' | 'ready_to_share' | 'shared';
+
+/* ----------------------------- Découverte (L2, PRD S02 / Atelier 02) ----------------------------- */
+
+export type ProjectKind = 'new_build' | 'renovation';
+/** Options proposées : HYPOTHÈSE H-30 (libellés et découpage à valider par Julien). */
+export type Horizon = 'lt_3_months' | '3_6_months' | '6_12_months' | 'gt_12_months';
+export type Usage =
+  | 'daily_cooking'
+  | 'quick_meals'
+  | 'batch_cooking'
+  | 'baking'
+  | 'hosting'
+  | 'kids_participate'
+  | 'work_at_table';
+export type StorageNeed = 'more_than_now' | 'same_as_now' | 'less_than_now';
+export type BackKitchen = 'wanted' | 'not_wanted' | 'existing_kept';
+
+/** État d'une préférence (Atelier 02 §2). `unknown` ≠ absent : le client n'a pas tranché. */
+export type PreferencePriority = 'must_have' | 'nice_to_have' | 'optional' | 'unknown';
+export type PreferenceType = 'wish' | 'appliance' | 'constraint' | 'style';
+export type ApplianceAction = 'keep' | 'replace' | 'add';
+
+export interface Preference {
+  readonly id: string;
+  readonly type: PreferenceType;
+  /** Valeur exprimée par le client (ex. « îlot »). Texte libre, jamais réinterprété. */
+  readonly label: string;
+  readonly priority: PreferencePriority;
+  /** Non nul si et seulement si `type === 'appliance'`. */
+  readonly applianceAction: ApplianceAction | null;
+  readonly note: string;
+  readonly provenance: Provenance;
+  /** Révision du projet où la préférence a été créée ou modifiée en dernier (tamponnée au commit). */
+  readonly revision: number;
+}
+
+/** Arbitrage explicite du client (ex. « îlot plutôt que table »). Conservé tel quel dans le dossier. */
+export interface Tradeoff {
+  readonly id: string;
+  readonly statement: string;
+  readonly provenance: Provenance;
+}
+
+export interface Household {
+  readonly adults: number;
+  readonly children: number;
+}
+
+export interface Discovery {
+  readonly motivation: Measured<string>;
+  readonly household: Measured<Household>;
+  readonly usages: Measured<readonly Usage[]>;
+  readonly projectKind: Measured<ProjectKind>;
+  readonly horizon: Measured<Horizon>;
+  readonly storage: Measured<StorageNeed>;
+  readonly backKitchen: Measured<BackKitchen>;
+  /** Liste de Noël + appareils + contraintes + style, dans l'ordre de saisie. */
+  readonly preferences: readonly Preference[];
+  readonly tradeoffs: readonly Tradeoff[];
+}
+
+/* ----------------------------- Sources (L2, PRD S03) ----------------------------- */
+
+export type FileSourceKind = 'photo' | 'plan_pdf' | 'sketch' | 'other_document';
+export type AllowedMime = 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
+
+/** Référence à un fichier privé stocké côté serveur. Aucun OCR : référence manuelle uniquement. */
+export interface FileSource {
+  readonly id: string;
+  readonly fileId: string;
+  readonly kind: FileSourceKind;
+  readonly label: string;
+  readonly mime: AllowedMime;
+  readonly sizeBytes: number;
+  readonly sha256: string;
+  /** Permission explicite du client : visible par le destinataire d'un partage. Défaut false. */
+  readonly shareWithRecipient: boolean;
+  readonly provenance: Provenance;
+}
+
+/** Lien d'inspiration : URL conservée, jamais récupérée ni copiée (pas d'appropriation). */
+export interface InspirationLink {
+  readonly id: string;
+  readonly url: string;
+  readonly label: string;
+  readonly note: string;
+  readonly shareWithRecipient: boolean;
+  readonly provenance: Provenance;
+}
+
+export interface Sources {
+  readonly files: readonly FileSource[];
+  readonly inspirations: readonly InspirationLink[];
+}
+
+export interface ProjectContentV1 {
+  readonly schemaVersion: 1;
+  readonly name: string;
+  readonly room: Room;
+  readonly budget: BudgetDeclaration;
+}
+
 export interface ProjectContent {
   readonly schemaVersion: typeof SCHEMA_VERSION;
   readonly name: string;
   readonly room: Room;
   readonly budget: BudgetDeclaration;
+  readonly discovery: Discovery;
+  readonly sources: Sources;
 }
 
 export interface Project {

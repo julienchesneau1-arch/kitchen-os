@@ -17,6 +17,7 @@ const steps = [
   ['unit', 'npx', ['vitest', 'run', '--reporter=default', '--reporter=json', `--outputFile.json=${RUNS}/vitest.json`]],
   ['fixture-passports', 'npx', ['vitest', 'run', '--config', 'scripts/vitest.scripts.config.ts']],
   ['build-web', 'npm', ['run', 'build', '-w', '@kitchenos/web']],
+  ['build-server', 'npm', ['run', 'build:server']],
   ['e2e', 'npx', ['playwright', 'test', '--trace', 'off']],
   ['matrix', 'node', ['scripts/build-matrix.mjs']],
   ['npm-audit', 'npm', ['audit', '--json']],

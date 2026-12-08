@@ -1,0 +1,14 @@
+{
+  "name": "@kitchenos/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur bac à sable L2 — local uniquement (127.0.0.1), PostgreSQL embarqué, aucun envoi externe.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
+    "@kitchenos/domain": "0.1.0",
+    "@kitchenos/passport": "0.1.0",
+    "@kitchenos/rules": "0.1.0"
+  }
+}

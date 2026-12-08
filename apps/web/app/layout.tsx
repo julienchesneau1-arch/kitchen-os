@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'KitchenOS — laboratoire Room + Passport',
-  description: 'Prototype local : relevé de pièce et dossier de préparation. Aucune donnée envoyée.',
+  title: 'KitchenOS — bac à sable',
+  description: 'Prototype local : découverte, relevé de pièce, sources et dossier de préparation partageable. Serveur local uniquement.',
   robots: { index: false, follow: false },
 };
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <div role="note" className="bg-amber-100 px-4 py-1 text-center text-xs text-amber-900">
-          Laboratoire L1 — données stockées uniquement dans ce navigateur. Aucun envoi, aucun compte, aucun prix.
+          Bac à sable L2 — serveur local uniquement, aucun e-mail réellement envoyé, aucun compte, aucun prix. Données de démonstration fictives.
         </div>
         {children}
       </body>

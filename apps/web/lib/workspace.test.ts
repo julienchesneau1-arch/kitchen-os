@@ -51,3 +51,32 @@ describe('espace de travail local', () => {
     expect(st.getItem(STORAGE_KEY)).toContain('"schemaVersion":99');
   });
 });
+
+describe('espace de travail local — migration v1 → v2', () => {
+  it('[L2-MIG-03][PRD-ARC-02] un projet local L1 (schéma 1) est relu, migré EN MÉMOIRE et signalé ; découverte inconnue, rien d’inventé', async () => {
+    const st = new MemStorage();
+    const v2 = content('F01', ROOM_FIXTURES.F01_RECT);
+    const { discovery: _d, sources: _s, ...rest } = v2;
+    const v1 = { ...rest, schemaVersion: 1 };
+    const stored = { format: 'kitchenos.workspace/1', projectId: 'p1', draft: v1, revisions: [{ revision: 1, createdAt: AT, checksum: 'sha256:origine', content: v1 }] };
+    st.setItem(STORAGE_KEY, JSON.stringify(stored));
+    const before = st.getItem(STORAGE_KEY);
+    const r = loadWorkspace(st, AT);
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.migration).toEqual({ from: 1, to: 2 });
+    expect(r.workspace.draft.schemaVersion).toBe(2);
+    expect(r.workspace.draft.room).toEqual(v1.room);
+    expect(r.workspace.draft.discovery.motivation).toMatchObject({ kind: 'unknown', unknownReason: 'not_yet_asked' });
+    expect(r.workspace.revisions[0]).toMatchObject({ checksum: 'sha256:origine', migratedFromSchema: 1 });
+    // Aucune écriture implicite : le stockage n'est modifié qu'au prochain enregistrement explicite.
+    expect(st.getItem(STORAGE_KEY)).toBe(before);
+  });
+
+  it('[L2-MIG-04] un nouveau projet local porte découverte et sources vides (schéma 2)', () => {
+    const ws = newWorkspace('p', AT);
+    expect(ws.draft.schemaVersion).toBe(2);
+    expect(ws.draft.sources).toEqual({ files: [], inspirations: [] });
+    expect(ws.draft.discovery.preferences).toEqual([]);
+  });
+});

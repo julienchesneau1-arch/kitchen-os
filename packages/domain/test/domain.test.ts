@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
   contentChecksum,
+  emptyDiscovery,
   emptyRoom,
+  emptySources,
   InMemoryProjectStore,
   parseProjectContent,
   presetWalls,
@@ -27,6 +29,8 @@ function sample(): ProjectContent {
       })),
     },
     budget: unknownBudget(AT),
+    discovery: emptyDiscovery(AT),
+    sources: emptySources(),
   };
 }
 
