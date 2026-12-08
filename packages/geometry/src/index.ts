@@ -380,3 +380,64 @@ export function rigid(p: Vec2, angleDeg: number, t: Vec2): Vec2 {
   const s = Math.sin(angleDeg * DEG);
   return vec(p.x * c - p.y * s + t.x, p.x * s + p.y * c + t.y);
 }
+
+/* ------------------------------------------------------------------ */
+/* Implantation (L3) : appartenance, distances, découpage convexe      */
+/* ------------------------------------------------------------------ */
+
+/** Distance d'un point à un segment. O(1). */
+export function pointSegmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
+  const ab = sub(b, a);
+  const L2 = dot(ab, ab);
+  const t = L2 === 0 ? 0 : Math.max(0, Math.min(1, dot(sub(p, a), ab) / L2));
+  return distance(p, add(a, scale(ab, t)));
+}
+
+/** Distance d'un point au contour d'un polygone. O(n). */
+export function distanceToBoundary(p: Vec2, poly: readonly Vec2[]): number {
+  let d = Infinity;
+  for (let i = 0; i < poly.length; i++) d = Math.min(d, pointSegmentDistance(p, poly[i]!, poly[(i + 1) % poly.length]!));
+  return d;
+}
+
+/** Point strictement intérieur (lancer de rayon pair/impair). Un point sur le contour est ambigu : combiner avec distanceToBoundary. O(n). */
+export function pointInPolygon(p: Vec2, poly: readonly Vec2[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+/**
+ * Découpe un polygone convexe par le demi-plan { p : (p − origin)·normal ≥ 0 } (Sutherland–Hodgman). O(n).
+ * Résultat convexe, éventuellement vide.
+ */
+export function clipHalfPlane(poly: readonly Vec2[], origin: Vec2, normal: Vec2): Vec2[] {
+  const out: Vec2[] = [];
+  const side = (p: Vec2) => dot(sub(p, origin), normal);
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!;
+    const b = poly[(i + 1) % poly.length]!;
+    const sa = side(a);
+    const sb = side(b);
+    if (sa >= 0) out.push(a);
+    if ((sa >= 0) !== (sb >= 0)) out.push(add(a, scale(sub(b, a), sa / (sa - sb))));
+  }
+  return out;
+}
+
+/** Distance minimale d'un point à un polygone convexe (0 si intérieur). O(n). */
+export function distanceToConvex(p: Vec2, poly: readonly Vec2[]): number {
+  if (poly.length === 0) return Infinity;
+  if (poly.length >= 3) {
+    let inside = true;
+    for (let i = 0; i < poly.length && inside; i++) {
+      if (cross(sub(poly[(i + 1) % poly.length]!, poly[i]!), sub(p, poly[i]!)) < 0) inside = false;
+    }
+    if (inside) return 0;
+  }
+  return distanceToBoundary(p, poly);
+}

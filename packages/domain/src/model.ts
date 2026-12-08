@@ -1,5 +1,5 @@
 /**
- * Modèle canonique KitchenOS — L1 (Room + Passport) + L2 (découverte, sources).
+ * Modèle canonique KitchenOS — L1 (Room + Passport) + L2 (découverte, sources) + L3 (implantation).
  *
  * Règles de contrat (PRD V3 §5) :
  * - Dimensions : entiers, millimètres. Angles : degrés, explicites.
@@ -8,8 +8,8 @@
  * - Le relevé (longueurs + angles saisis) est la source de vérité ; le polygone est dérivé.
  */
 
-/** v1 = L1 (pièce + budget) ; v2 = L2 (+ découverte, sources). Migration : `migrateContent`. */
-export const SCHEMA_VERSION = 2 as const;
+/** v1 = L1 (pièce + budget) ; v2 = L2 (+ découverte, sources) ; v3 = L3 (+ implantation). Migration : `migrateContent`. */
+export const SCHEMA_VERSION = 3 as const;
 
 export type IsoDateTime = string;
 
@@ -18,7 +18,11 @@ export type SourceType =
   /** Valeur posée par un gabarit (ex. angle droit du preset rectangle) : à vérifier. */
   | 'preset_assumption'
   | 'fixture_synthetic'
-  | 'file_reference';
+  | 'file_reference'
+  /** Dimension reprise d'une variante du catalogue générique (à valider par Julien, PRD CAT-01). */
+  | 'catalog_generic'
+  /** Élément issu d'une proposition automatique ACCEPTÉE explicitement par l'utilisateur (PRD AI-01). */
+  | 'assistant_proposal';
 
 export type EnteredBy = 'client' | 'concepteur' | 'system' | 'fixture';
 
@@ -268,11 +272,79 @@ export interface Sources {
   readonly inspirations: readonly InspirationLink[];
 }
 
+/* ----------------------------- Implantation (L3, PRD S05 / OBJ-01) ----------------------------- */
+
+export type ModuleFamily = 'base' | 'wall' | 'tall' | 'island' | 'filler';
+export type FrontKind = 'door' | 'drawers' | 'appliance_door' | 'open' | 'none';
+
+export interface FrontSpec {
+  readonly kind: FrontKind;
+  /**
+   * Profondeur balayée devant la façade à l'ouverture (vantail : largeur du vantail ; tiroir : course).
+   * Inconnue → jamais de faux PASS (Atelier 03, M03-05).
+   */
+  readonly clearanceMm: Measured<number>;
+  /** Partie ouvrante de la façade le long de x local [from ; to] (ex. angle : partie aveugle exclue). Défaut [0 ; largeur]. */
+  readonly spanFromMm: number;
+  readonly spanToMm: number;
+}
+
+export interface CatalogRef {
+  readonly catalogId: string;
+  readonly catalogVersion: string;
+  readonly variantId: string;
+}
+
+/**
+ * Module placé. Repère local : origine au coin ARRIÈRE GAUCHE, x le long de la largeur, y vers la FAÇADE.
+ * Repère pièce : celui du relevé (mm, vue de dessus), z vers le haut depuis le sol fini.
+ * Le même objet alimente la vue 2D, la vue 3D et le dossier (une seule source géométrique, PRD DATA-03).
+ */
+export interface PlacedModule {
+  readonly id: string;
+  readonly label: string;
+  /** null = objet sans référence (ex. appareil existant conservé). Une référence absente du catalogue n'est jamais inventée. */
+  readonly catalogRef: CatalogRef | null;
+  readonly family: ModuleFamily;
+  /** Étiquettes fonctionnelles du catalogue (évier, lave-vaisselle…) ; jamais une référence fabricant. */
+  readonly tags: readonly string[];
+  readonly widthMm: number;
+  readonly depthMm: number;
+  readonly heightMm: number;
+  readonly elevationMm: number;
+  readonly xMm: number;
+  readonly yMm: number;
+  /** Rotation autour de z (degrés, sens trigonométrique, centièmes). */
+  readonly rotationDeg: number;
+  readonly front: FrontSpec;
+  readonly hasWorktop: boolean;
+  readonly state: 'existing' | 'projected';
+  readonly mobility: Mobility;
+  readonly provenance: Provenance;
+}
+
+export interface Layout {
+  readonly modules: readonly PlacedModule[];
+  /** Débord du plan de travail au-delà des façades. Inconnu → passages non certifiés (M03-03). */
+  readonly worktopOverhangMm: Measured<number>;
+  /** Signatures des propositions refusées : jamais reproposées automatiquement (M02-03, M03-06). */
+  readonly refusedProposals: readonly string[];
+}
+
 export interface ProjectContentV1 {
   readonly schemaVersion: 1;
   readonly name: string;
   readonly room: Room;
   readonly budget: BudgetDeclaration;
+}
+
+export interface ProjectContentV2 {
+  readonly schemaVersion: 2;
+  readonly name: string;
+  readonly room: Room;
+  readonly budget: BudgetDeclaration;
+  readonly discovery: Discovery;
+  readonly sources: Sources;
 }
 
 export interface ProjectContent {
@@ -282,6 +354,7 @@ export interface ProjectContent {
   readonly budget: BudgetDeclaration;
   readonly discovery: Discovery;
   readonly sources: Sources;
+  readonly layout: Layout;
 }
 
 export interface Project {

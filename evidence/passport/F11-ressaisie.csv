@@ -1,0 +1,27 @@
+﻿# Format;kitchenos.reentry-sheet/0.2
+# Projet;Projet fictif F01
+# Révision;1
+# Empreinte du contenu;sha256:2923433a5babd9ac1050e52287a85f6cd5b179ea7a1e2b437df8fb7c75eccb19
+# Généré le;2026-12-08T12:00:00.000Z
+# Convention;"Vue de dessus ; murs parcourus dans le sens trigonométrique (intérieur de la pièce à gauche), dans l’ordre des lignes."
+# Convention;Angle fin = angle intérieur entre ce mur et le mur suivant (90 = angle droit, > 180 = angle rentrant).
+# Convention;Depuis début du mur = distance le long du mur, depuis son point de départ, jusqu’au premier bord de l’élément.
+# Convention;"Toutes les cotes sont en millimètres, telles que saisies ; aucune n’est recalculée ni arrondie, sauf mention « affichage arrondi »."
+# Convention;INCONNU = valeur non fournie (jamais zéro). Case vide = sans objet.
+# Avertissement;Fiche de ressaisie établie à partir de données déclarées : ni métré certifié, ni devis. Le métré professionnel reste obligatoire.
+
+Étape;Élément;Mur;Repère;Type;Depuis début du mur (mm);Longueur / largeur (mm);Hauteur (mm);Allège / élévation (mm);Profondeur (mm);Angle fin (°);Ouverture du vantail;Remarques
+1;Pièce;;room-F01;Hauteur sous plafond;;;2500;;;;;
+2;Mur;Mur 1;w1;Mur;;4000;;;;90;;
+3;Mur;Mur 2;w2;Mur;;3000;;;;90;;
+4;Mur;Mur 3;w3;Mur;;4000;;;;90;;
+5;Mur;Mur 4;w4;Mur;;3000;;;;90;;
+6;Ouverture;Mur 1;win1;Fenêtre;1500;1200;1150;1050;;;vers la pièce, charnière côté fin du mur;
+7;Ouverture;Mur 3;door1;Porte;300;830;2040;0;;;vers la pièce, charnière côté début du mur;
+8;Module;Mur 1;mod-1;Colonne réfrigérateur intégrable 60 cm (gen-tall-fridge-600);0;600;2150;0;600;;;"Position x=0 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-tall-fridge-600 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : La façade peut s’ouvrir entièrement (débattement connu) (R-LAY-007) ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"
+9;Module;Mur 1;mod-2;Meuble sous-évier 80 cm (gen-sink-800);600;800;870;0;600;;;"Position x=600 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-sink-800 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009) ; À vérifier : Évier : position des arrivées d’eau et évacuation connue (aucun seuil de distance inventé) (R-LAY-010)"
+10;Module;Mur 1;mod-3;Lave-vaisselle intégrable 60 cm (gen-dishwasher-600);1400;600;870;0;600;;;"Position x=1400 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-dishwasher-600 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : La façade peut s’ouvrir entièrement (débattement connu) (R-LAY-007) ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"
+11;Module;Mur 1;mod-4;Meuble bas 60 cm à tiroirs (gen-base-600-drawers);2000;600;870;0;600;;;"Position x=2000 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-base-600-drawers — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"
+12;Module;Mur 1;mod-5;Meuble bas plaque de cuisson 60 cm (gen-hob-base-600);2600;600;870;0;600;;;"Position x=2600 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-hob-base-600 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"
+13;Module;Mur 1;mod-6;Meuble bas 60 cm (gen-base-600);3200;600;870;0;600;;;"Position x=3200 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-base-600 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : Passage devant les façades ≥ cible de confort (900 mm, déclarée — pas une norme PMR) (R-LAY-008) ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"
+14;Module;Mur 1;mod-7;Fileur 5 cm (gen-filler-50);3800;50;870;0;600;;;"Position x=3800 y=0 mm, rotation 0° (repère pièce) ; Adossé au mur ; Variante générique kitchenos-generic@0.1.0#gen-filler-50 — dimensions à valider, aucune référence fabricant ; État : projeté ; À vérifier : Référence de variante présente dans le catalogue générique (jamais inventée) (R-LAY-009)"

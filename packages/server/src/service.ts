@@ -5,10 +5,10 @@
  * 410 lien révoqué/expiré · 413 quota · 415 type de fichier · 422 données invalides.
  */
 import type { Issue, ProjectContent, ProjectOrigin, ProjectStatus } from '@kitchenos/domain';
-import { canonicalJson, contentChecksum, parseProjectContent, sha256Hex, stampPreferenceRevisions } from '@kitchenos/domain';
+import { canonicalJson, contentChecksum, migrateContent, parseProjectContent, sha256Hex, stampPreferenceRevisions } from '@kitchenos/domain';
 import { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf } from '@kitchenos/passport';
 import type { PassportExport, PassportSnapshot } from '@kitchenos/passport';
-import { evaluateRoom, summarize } from '@kitchenos/rules';
+import { evaluateProject, summarize } from '@kitchenos/rules';
 import type { Quotas } from './config';
 import { SHARE_POLICY } from './config';
 import { newId, OWNER_PREFIX, SHARE_PREFIX, tokenHash } from './crypto';
@@ -127,18 +127,30 @@ export interface ProjectView {
   readonly revision: number;
   readonly createdAt: string;
   readonly updatedAt: string;
+  /** Empreinte du contenu STOCKÉ (jamais réécrit) ; `content` est sa lecture au schéma courant. */
   readonly contentChecksum: string;
   readonly content: ProjectContent;
+  /** Version de schéma d'origine si le contenu stocké a été migré à la lecture ; null sinon. */
+  readonly migratedFromSchema: number | null;
 }
 
 const iso = (d: Date | string): string => (d instanceof Date ? d.toISOString() : new Date(d).toISOString());
 
+/**
+ * Migration à la lecture (ADR-003) : le contenu stocké n'est jamais réécrit ; il est lu au schéma courant.
+ * Déterministe : l'horodatage de migration est la date de création de la révision (même révision → même lecture).
+ */
+function upgradeStored(raw: unknown, revisionCreatedAt: Date | string): { content: ProjectContent; migratedFromSchema: number | null } {
+  const m = migrateContent(raw, iso(revisionCreatedAt));
+  return { content: m.content as ProjectContent, migratedFromSchema: m.migrated ? m.from : null };
+}
+
 async function loadProject(q: Queryable, projectId: string): Promise<ProjectView | null> {
   const r = await q.query<{
     id: string; origin: ProjectOrigin; origin_ref: string | null; status: ProjectStatus; revision: number;
-    created_at: Date; updated_at: Date; content: ProjectContent; content_checksum: string;
+    created_at: Date; updated_at: Date; content: unknown; content_checksum: string; rev_created_at: Date;
   }>(
-    `select p.id, p.origin, p.origin_ref, p.status, p.revision, p.created_at, p.updated_at, r.content, r.content_checksum
+    `select p.id, p.origin, p.origin_ref, p.status, p.revision, p.created_at, p.updated_at, r.content, r.content_checksum, r.created_at as rev_created_at
      from projects p join revisions r on r.project_id = p.id and r.revision = p.revision where p.id = $1`,
     [projectId],
   );
@@ -146,7 +158,8 @@ async function loadProject(q: Queryable, projectId: string): Promise<ProjectView
   if (!p) return null;
   return {
     id: p.id, origin: p.origin, originRef: p.origin_ref, status: p.status, revision: p.revision,
-    createdAt: iso(p.created_at), updatedAt: iso(p.updated_at), contentChecksum: p.content_checksum, content: p.content,
+    createdAt: iso(p.created_at), updatedAt: iso(p.updated_at), contentChecksum: p.content_checksum,
+    ...upgradeStored(p.content, p.rev_created_at),
   };
 }
 
@@ -230,12 +243,12 @@ export async function getRevision(deps: Deps, token: string | null, projectId: s
   const auth = await authorizeOwner(deps.db, token, projectId);
   if (isFail(auth)) return auth;
   const r = (
-    await deps.db.query<{ content: ProjectContent; content_checksum: string; created_at: Date }>(
+    await deps.db.query<{ content: unknown; content_checksum: string; created_at: Date }>(
       'select content, content_checksum, created_at from revisions where project_id = $1 and revision = $2',
       [projectId, revision],
     )
   ).rows[0];
-  return r ? ok(200, { revision, createdAt: iso(r.created_at), contentChecksum: r.content_checksum, content: r.content }) : fail(404, 'not_found');
+  return r ? ok(200, { revision, createdAt: iso(r.created_at), contentChecksum: r.content_checksum, ...upgradeStored(r.content, r.created_at) }) : fail(404, 'not_found');
 }
 
 export async function commitRevision(
@@ -254,7 +267,8 @@ export async function commitRevision(
     if (!parsed.ok) return fail(422, 'invalid_content', { issues: parsed.issues });
     const fileIssues = await checkFileRefs(tx, projectId, parsed.value);
     if (fileIssues.length) return fail(422, 'invalid_content', { issues: fileIssues });
-    const prev = (await tx.query<{ content: ProjectContent }>('select content from revisions where project_id=$1 and revision=$2', [projectId, expected])).rows[0];
+    const prevRow = (await tx.query<{ content: unknown; created_at: Date }>('select content, created_at from revisions where project_id=$1 and revision=$2', [projectId, expected])).rows[0];
+    const prev = prevRow ? upgradeStored(prevRow.content, prevRow.created_at) : null;
     const now = deps.clock.now().toISOString();
     const bumped = await tx.query<{ revision: number }>(
       'update projects set revision = revision + 1, updated_at = $3 where id = $1 and revision = $2 returning revision',
@@ -290,9 +304,13 @@ export async function validateProject(deps: Deps, token: string | null, projectI
     content = r.body.content;
     revision = r.body.revision;
   }
-  const evaluation = evaluateRoom(content.room);
+  // Pièce (L1) + implantation (L3), catalogue générique ; jamais de verdict global.
+  const evaluation = evaluateProject(content);
   const summary = summarize(evaluation.results);
-  return ok(200, { revision, rulesetId: evaluation.rulesetId, rulesetVersion: evaluation.rulesetVersion, counts: summary.counts, results: evaluation.results });
+  return ok(200, {
+    revision, rulesetId: evaluation.rulesetId, rulesetVersion: evaluation.rulesetVersion, rulesets: evaluation.rulesets,
+    catalog: evaluation.catalog, counts: summary.counts, results: evaluation.results,
+  });
 }
 
 /* ------------------------------- Statut du projet ------------------------------- */
@@ -506,18 +524,21 @@ export async function renderPassportJob(deps: Deps, passportId: string): Promise
   const row = (await deps.db.query<{ project_id: string; revision: number }>('select project_id, revision from passports where id=$1', [passportId])).rows[0];
   if (!row) return;
   const revs = (
-    await deps.db.query<{ revision: number; created_at: Date; content_checksum: string; content: ProjectContent }>(
+    await deps.db.query<{ revision: number; created_at: Date; content_checksum: string; content: unknown }>(
       'select revision, created_at, content_checksum, case when revision = $2 then content else null end as content from revisions where project_id=$1 and revision <= $2 order by revision',
       [row.project_id, row.revision],
     )
   ).rows;
-  const content = revs[revs.length - 1]!.content;
+  const last = revs[revs.length - 1]!;
+  const sourceSchemaVersion = (last.content as { schemaVersion?: unknown }).schemaVersion;
+  const { content } = upgradeStored(last.content, last.created_at);
   const generatedAt = deps.clock.now().toISOString();
   const snapshot: PassportSnapshot = await buildSnapshot({
     projectId: row.project_id,
     revision: row.revision,
     content,
     generatedAt,
+    ...(typeof sourceSchemaVersion === 'number' ? { sourceSchemaVersion } : {}),
     history: revs.map((r) => ({ revision: r.revision, createdAt: iso(r.created_at), contentChecksum: r.content_checksum })),
   });
   const pdf = await renderPassportPdf(snapshot, content);

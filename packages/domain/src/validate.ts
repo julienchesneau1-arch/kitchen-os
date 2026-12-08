@@ -32,7 +32,7 @@ export const LIMITS = {
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const SOURCE_TYPES = ['user_input', 'preset_assumption', 'fixture_synthetic', 'file_reference'];
+const SOURCE_TYPES = ['user_input', 'preset_assumption', 'fixture_synthetic', 'file_reference', 'catalog_generic', 'assistant_proposal'];
 const ENTERED_BY = ['client', 'concepteur', 'system', 'fixture'];
 const VERIF = ['declared', 'verified_by_professional', 'contested'];
 const UNKNOWN_REASONS = ['not_measured', 'client_does_not_know', 'not_yet_asked', 'contested'];
@@ -53,6 +53,11 @@ const PRIORITIES = ['must_have', 'nice_to_have', 'optional', 'unknown'];
 const PREF_TYPES = ['wish', 'appliance', 'constraint', 'style'];
 const APPLIANCE_ACTIONS = ['keep', 'replace', 'add'];
 const FILE_KINDS = ['photo', 'plan_pdf', 'sketch', 'other_document'];
+const MODULE_FAMILIES = ['base', 'wall', 'tall', 'island', 'filler'];
+const FRONT_KINDS = ['door', 'drawers', 'appliance_door', 'open', 'none'];
+const TAG_RE = /^[a-z][a-z_]{0,31}$/;
+/** Champs commerciaux interdits dans un module (D01 : aucun prix ; PRD AI-02 : aucun SKU inventé). */
+const FORBIDDEN_MODULE_KEYS = ['price', 'priceCents', 'sku', 'ean', 'manufacturerRef', 'discount', 'partnerId', 'saleStatus'];
 export const ALLOWED_MIMES: readonly string[] = Object.freeze(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']);
 const SHA256_RE = /^[0-9a-f]{64}$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
@@ -262,6 +267,7 @@ export function parseProjectContent(input: unknown): ParseResult<ProjectContent>
   }
   validateDiscovery(v, input['discovery']);
   validateSources(v, input['sources']);
+  validateLayout(v, input['layout']);
   if (v.issues.length > 0) return { ok: false, issues: v.issues };
   return { ok: true, value: input as unknown as ProjectContent };
 }
@@ -370,5 +376,57 @@ function validateSources(v: V, s: unknown): void {
     v.text(x['note'], `${p}.note`, 0, LIMITS.maxTextLength);
     v.bool(x, 'shareWithRecipient', p);
     v.provenance(x['provenance'], `${p}.provenance`);
+  });
+}
+
+function validateLayout(v: V, l: unknown): void {
+  const P = '$.layout';
+  if (!isObj(l)) return v.err(P, 'type', 'implantation attendue');
+  v.measured(l['worktopOverhangMm'], `${P}.worktopOverhangMm`, v.intMm(0, 500));
+  const refused = l['refusedProposals'];
+  if (!Array.isArray(refused) || refused.length > LIMITS.maxEntities || !refused.every((x) => typeof x === 'string' && /^[A-Za-z0-9:_-]{1,128}$/.test(x))) {
+    v.err(`${P}.refusedProposals`, 'type', 'liste de signatures [A-Za-z0-9:_-]{1,128} attendue');
+  }
+  list(v, l, 'modules', P).forEach((m, i) => {
+    const p = `${P}.modules[${i}]`;
+    if (!isObj(m)) return v.err(p, 'type', 'module attendu');
+    v.id(m, p);
+    v.str(m, 'label', p);
+    for (const k of FORBIDDEN_MODULE_KEYS) if (k in m) v.err(`${p}.${k}`, 'forbidden_field', 'champ commercial interdit (aucun prix, SKU ni statut de vente)');
+    const ref = m['catalogRef'];
+    if (ref !== null) {
+      if (!isObj(ref)) v.err(`${p}.catalogRef`, 'type', 'référence {catalogId, catalogVersion, variantId} ou null attendue');
+      else for (const k of ['catalogId', 'catalogVersion', 'variantId']) v.text(ref[k], `${p}.catalogRef.${k}`, 1, 64);
+    }
+    v.oneOf(m, 'family', MODULE_FAMILIES, p);
+    const tags = m['tags'];
+    if (!Array.isArray(tags) || tags.length > 8 || !tags.every((t) => typeof t === 'string' && TAG_RE.test(t))) v.err(`${p}.tags`, 'type', 'au plus 8 étiquettes [a-z_] attendues');
+    v.intMm(1, 10_000)(m['widthMm'], `${p}.widthMm`);
+    v.intMm(1, 10_000)(m['depthMm'], `${p}.depthMm`);
+    v.intMm(1, LIMITS.maxHeightMm)(m['heightMm'], `${p}.heightMm`);
+    v.intMm(0, LIMITS.maxHeightMm)(m['elevationMm'], `${p}.elevationMm`);
+    v.intMm(-LIMITS.maxLengthMm, LIMITS.maxLengthMm)(m['xMm'], `${p}.xMm`);
+    v.intMm(-LIMITS.maxLengthMm, LIMITS.maxLengthMm)(m['yMm'], `${p}.yMm`);
+    const r = m['rotationDeg'];
+    // Tolérance flottante : 0.07 × 100 = 7.000000000000001 doit rester accepté (centième exact au sens décimal).
+    if (typeof r !== 'number' || !Number.isFinite(r) || r < 0 || r >= 360 || Math.abs(Math.round(r * 100) - r * 100) > 1e-6) {
+      v.err(`${p}.rotationDeg`, 'angle', 'angle [0;360[ au centième attendu');
+    }
+    const f = m['front'];
+    if (!isObj(f)) v.err(`${p}.front`, 'type', 'façade attendue');
+    else {
+      v.oneOf(f, 'kind', FRONT_KINDS, `${p}.front`);
+      v.measured(f['clearanceMm'], `${p}.front.clearanceMm`, v.intMm(0, 2_000));
+      const from = f['spanFromMm'];
+      const to = f['spanToMm'];
+      const w = m['widthMm'];
+      if (!Number.isInteger(from) || !Number.isInteger(to) || typeof w !== 'number' || (from as number) < 0 || (to as number) <= (from as number) || (to as number) > w) {
+        v.err(`${p}.front.spanFromMm`, 'span', 'partie ouvrante [from ; to] entière, 0 ≤ from < to ≤ largeur attendue');
+      }
+    }
+    v.bool(m, 'hasWorktop', p);
+    v.oneOf(m, 'state', ['existing', 'projected'], p);
+    v.oneOf(m, 'mobility', MOBILITY, p);
+    v.provenance(m['provenance'], `${p}.provenance`);
   });
 }

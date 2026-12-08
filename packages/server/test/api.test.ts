@@ -446,3 +446,51 @@ describe('données personnelles, journaux, réseau', () => {
     expect(p.content.room.walls[0].lengthMm.provenance).toBeDefined();
   });
 });
+
+describe('implantation (L3) côté serveur', () => {
+  it('[L3-MIG-03][L3-API-01] contenu stocké en schéma 2 : lu au schéma 3 sans réécriture, empreinte d’origine conservée, Passport et contrôles d’implantation', async () => {
+    const { id, token } = await h.createProject();
+    const stored = structuredClone(sampleContent()) as unknown as Record<string, unknown>;
+    delete stored['layout'];
+    stored['schemaVersion'] = 2;
+    const storedChecksum = await contentChecksum(stored as unknown as ProjectContent);
+    // Simulation d'une donnée héritée (avant L3) : seul un test lève l'immuabilité, le temps d'écrire l'état d'origine.
+    await h.app.deps.db.query('alter table revisions disable trigger revisions_immutable');
+    await h.app.deps.db.query('update revisions set schema_version=2, content=$2, content_checksum=$3 where project_id=$1 and revision=1', [id, JSON.stringify(stored), storedChecksum]);
+    await h.app.deps.db.query('alter table revisions enable trigger revisions_immutable');
+    await expect(h.app.deps.db.query('update revisions set schema_version=3 where project_id=$1', [id])).rejects.toThrow('immutable_row');
+    const get = async () => ((await (await h.call('GET', `/api/projects/${id}`, { token })).json()) as any).project;
+    const p1 = await get();
+    const p2 = await get();
+    expect(p1.content.schemaVersion).toBe(3);
+    expect(p1.migratedFromSchema).toBe(2);
+    expect(p1.content.layout).toMatchObject({ modules: [], refusedProposals: [], worktopOverhangMm: { kind: 'unknown', provenance: { enteredBy: 'system' } } });
+    expect(p1.contentChecksum).toBe(storedChecksum);
+    expect(p2.content).toEqual(p1.content);
+    // Le stockage n'est jamais réécrit par une lecture.
+    expect((await h.app.deps.db.query<{ v: number }>(`select (content->>'schemaVersion')::int as v from revisions where project_id=$1 and revision=1`, [id])).rows[0]!.v).toBe(2);
+    // Passport d'une révision migrée : version de schéma source tracée, export vérifiable.
+    const pid = await readyPassport(id, token);
+    const exp = (await (await h.call('GET', `/api/passports/${pid}/export?format=json`, { token })).json()) as PassportExport;
+    expect(exp.snapshot.sourceSchemaVersion).toBe(2);
+    expect(await verifyJsonExport(exp)).toEqual({ ok: true });
+    // Révision suivante : schéma 3 natif, un module générique ajouté ; contrôles d'implantation renvoyés.
+    const v = (await (await h.call('POST', `/api/projects/${id}/validate`, { token, body: {}, key: null })).json()) as any;
+    expect(v.rulesets.map((r: any) => r.id)).toEqual(['kitchenos-room', 'kitchenos-layout']);
+    const mod = {
+      id: 'mod-1', label: 'Meuble bas 60 cm', catalogRef: { catalogId: 'kitchenos-generic', catalogVersion: '0.1.0', variantId: 'gen-base-600' },
+      family: 'base', tags: ['storage'], widthMm: 600, depthMm: 600, heightMm: 870, elevationMm: 0, xMm: 0, yMm: 0, rotationDeg: 0,
+      front: { kind: 'door', clearanceMm: { kind: 'known', value: 600, provenance: p1.content.room.walls[0].lengthMm.provenance }, spanFromMm: 0, spanToMm: 600 },
+      hasWorktop: true, state: 'projected', mobility: 'movable', provenance: p1.content.room.walls[0].lengthMm.provenance,
+    };
+    const next = { ...p1.content, layout: { ...p1.content.layout, modules: [mod] } };
+    const c = await h.call('PATCH', `/api/projects/${id}/revisions`, { token, body: { expectedRevision: 1, content: next } });
+    expect(c.status).toBe(200);
+    const p3 = ((await c.json()) as any).project;
+    expect(p3).toMatchObject({ revision: 2, migratedFromSchema: null });
+    const v2 = (await (await h.call('POST', `/api/projects/${id}/validate`, { token, body: {}, key: null })).json()) as any;
+    expect(v2.results.some((r: any) => r.ruleId === 'R-LAY-001' && r.subject.id === 'mod-1' && r.status === 'PASS')).toBe(true);
+    expect(v2.results.some((r: any) => r.ruleId === 'R-LAY-009' && r.subject.id === 'mod-1' && r.status === 'UNKNOWN')).toBe(true);
+    expect(v2).not.toHaveProperty('verdict');
+  });
+});

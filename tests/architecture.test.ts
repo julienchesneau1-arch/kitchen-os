@@ -25,7 +25,7 @@ describe('Architecture', () => {
 
   it('[L1-ARCH-02] aucun paquet métier n’importe React, Next ou un client réseau', () => {
     const forbidden = /^(react|react-dom|next)(\/|$)|^(axios|node-fetch|undici)$|@anthropic-ai|openai|@supabase/;
-    for (const p of ['geometry', 'domain', 'rules', 'passport', 'fixtures']) {
+    for (const p of ['geometry', 'domain', 'rules', 'passport', 'fixtures', 'catalog', 'layout', 'assist']) {
       for (const f of pkgSrc(p)) {
         const src = readFileSync(f, 'utf8');
         expect(imports(src).filter((s) => forbidden.test(s)), f).toEqual([]);
@@ -105,5 +105,21 @@ describe('Architecture', () => {
   it('[L2-ARCH-04] le paquet serveur n’est jamais importé par l’application web (pas de base de données dans le navigateur)', () => {
     const web = ['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d)));
     for (const f of web) expect(imports(readFileSync(f, 'utf8')).filter((s) => /@kitchenos\/server|pglite|node:/.test(s)), f).toEqual([]);
+  });
+
+  it('[L3-ARCH-01] le faux assistant n’est importé que par les tests ; aucun SDK de modèle de langage dans le dépôt', () => {
+    const app = [
+      ...readdirSync(join(ROOT, 'packages')).flatMap((p) => files(join(ROOT, 'packages', p, 'src'))),
+      ...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))).filter((f) => !f.endsWith('.test.ts')),
+    ];
+    for (const f of app) {
+      if (f.endsWith(join('assist', 'src', 'testing.ts'))) continue;
+      expect(imports(readFileSync(f, 'utf8')).filter((s) => /assist\/testing|^\.\/testing$/.test(s)), f).toEqual([]);
+    }
+    for (const m of ['package.json', ...readdirSync(join(ROOT, 'packages')).map((p) => `packages/${p}/package.json`), 'apps/web/package.json']) {
+      const pkg = JSON.parse(readFileSync(join(ROOT, m), 'utf8')) as Record<string, Record<string, string> | undefined>;
+      const deps = Object.keys({ ...(pkg['dependencies'] ?? {}), ...(pkg['devDependencies'] ?? {}) });
+      expect(deps.filter((n) => /anthropic|openai|langchain|mistral|cohere|ollama|llama|transformers/i.test(n)), m).toEqual([]);
+    }
   });
 });

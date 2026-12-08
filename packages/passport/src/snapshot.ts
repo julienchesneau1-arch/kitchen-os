@@ -4,15 +4,20 @@
  */
 import type { BudgetDeclaration, ProjectContent, UnknownReason } from '@kitchenos/domain';
 import { canonicalJson, contentChecksum, deepFreeze, sha256Hex } from '@kitchenos/domain';
-import { evaluateRoom, summarize } from '@kitchenos/rules';
+import { evaluateProject, summarize } from '@kitchenos/rules';
 import type { RuleParams, RuleResult, RuleStatus } from '@kitchenos/rules';
+import { GENERIC_CATALOG } from '@kitchenos/catalog';
+import { buildScene, sceneDigest } from '@kitchenos/layout';
 import { publishableContent } from './publish';
 import type { Withheld } from './publish';
 
-/** 0.2 (L2) : découverte, sources publiables, historique des révisions, contenu publié distinct de la révision. */
-export const PASSPORT_SCHEMA = 'kitchenos.passport/0.2' as const;
-export const EXPORT_FORMAT = 'kitchenos.passport-export/0.2' as const;
-export const GENERATOR = Object.freeze({ name: 'kitchenos-passport', version: '0.2.0' });
+/**
+ * 0.2 (L2) : découverte, sources publiables, historique des révisions, contenu publié distinct de la révision.
+ * 0.3 (L3) : implantation (scène unique + empreinte), règles d'implantation, catalogue générique, schéma source.
+ */
+export const PASSPORT_SCHEMA = 'kitchenos.passport/0.3' as const;
+export const EXPORT_FORMAT = 'kitchenos.passport-export/0.3' as const;
+export const GENERATOR = Object.freeze({ name: 'kitchenos-passport', version: '0.3.0' });
 
 export interface HistoryEntry {
   readonly revision: number;
@@ -47,6 +52,15 @@ export interface PassportSnapshot {
   readonly history: readonly HistoryEntry[];
   readonly generatedAt: string;
   readonly ruleset: { readonly id: string; readonly version: string; readonly params: RuleParams };
+  /** Version de schéma de la révision STOCKÉE (≠ schéma courant si migrée à la lecture, ADR-003). */
+  readonly sourceSchemaVersion: number;
+  readonly layout: {
+    readonly moduleCount: number;
+    /** Empreinte de la scène unique dont dérivent plan 2D, vue 3D et pages du dossier (PRD T09, DATA-03). */
+    readonly sceneDigest: string;
+    readonly catalog: { readonly id: string; readonly version: string };
+    readonly rulesets: readonly { readonly id: string; readonly version: string }[];
+  };
   readonly derived: {
     readonly traceStatus: string;
     readonly areaMm2: number | null;
@@ -83,9 +97,12 @@ export async function buildSnapshot(args: {
   generatedAt: string;
   params?: RuleParams;
   history?: readonly HistoryEntry[];
+  /** Schéma de la révision stockée avant migration à la lecture (défaut : schéma du contenu). */
+  sourceSchemaVersion?: number;
 }): Promise<PassportSnapshot> {
   const published = publishableContent(args.content);
-  const evaluation = evaluateRoom(args.content.room, args.params);
+  const evaluation = evaluateProject(args.content, args.params, GENERIC_CATALOG);
+  const digest = await sceneDigest(buildScene(args.content, evaluation.analysis));
   const summary = summarize(evaluation.results);
   const a = evaluation.analysis;
   return deepFreeze(
@@ -101,6 +118,13 @@ export async function buildSnapshot(args: {
       history: (args.history ?? []).filter((h) => h.revision <= args.revision),
       generatedAt: args.generatedAt,
       ruleset: { id: evaluation.rulesetId, version: evaluation.rulesetVersion, params: evaluation.params },
+      sourceSchemaVersion: args.sourceSchemaVersion ?? args.content.schemaVersion,
+      layout: {
+        moduleCount: args.content.layout.modules.length,
+        sceneDigest: digest,
+        catalog: evaluation.catalog,
+        rulesets: evaluation.rulesets,
+      },
       derived: {
         traceStatus: a.trace.status,
         areaMm2: a.area.ok ? a.area.areaMm2 : null,

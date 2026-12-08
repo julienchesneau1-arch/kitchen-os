@@ -15,6 +15,10 @@ export interface RuleParams {
   readonly unitSuspicionMaxWallMm: number;
   /** Mur < ratio × médiane et < seuil : unité suspecte. H-14, validé par Julien le 2026-12-08. */
   readonly unitOutlierRatio: number;
+  /** Tolérance géométrique de l'implantation (mm) = H-12 (arrondi au mm des positions). Validée par Julien le 2026-12-08. */
+  readonly layoutToleranceMm: number;
+  /** Cible de CONFORT de passage (mm) — H-20 / D08, déclarée par Julien. Jamais une norme PMR. */
+  readonly passageComfortTargetMm: number;
 }
 
 export const DEFAULT_PARAMS: RuleParams = Object.freeze({
@@ -22,6 +26,8 @@ export const DEFAULT_PARAMS: RuleParams = Object.freeze({
   angleSumToleranceDeg: 0.01,
   unitSuspicionMaxWallMm: 1000,
   unitOutlierRatio: 0.125,
+  layoutToleranceMm: 1,
+  passageComfortTargetMm: 900,
 });
 
 export interface RoomAnalysis {

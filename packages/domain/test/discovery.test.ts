@@ -4,6 +4,7 @@ import {
   checkInspirationUrl,
   contentChecksum,
   emptyDiscovery,
+  emptyLayout,
   emptyRoom,
   emptySources,
   known,
@@ -20,12 +21,13 @@ const P = provenance({ sourceType: 'user_input', enteredBy: 'client', enteredAt:
 
 function base(): ProjectContent {
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     name: 'Projet fictif découverte',
     room: emptyRoom('room-1', 'Cuisine', AT),
     budget: unknownBudget(AT),
     discovery: emptyDiscovery(AT),
     sources: emptySources(),
+    layout: emptyLayout(AT),
   };
 }
 
@@ -162,7 +164,7 @@ describe('sources v2', () => {
 describe('migration v1 → v2', () => {
   const v1: ProjectContentV1 = { schemaVersion: 1, name: 'Projet L1 fictif', room: emptyRoom('room-1', 'Cuisine', AT), budget: unknownBudget(AT) };
 
-  it('[L2-MIG-01][PRD-SEC-02] v1 migré : pièce/budget/nom conservés à l’identique, découverte INCONNUE, sources vides, contenu v2 valide', () => {
+  it('[L2-MIG-01][PRD-SEC-02] v1 migré : pièce/budget/nom conservés à l’identique, découverte INCONNUE, sources vides, contenu au schéma courant valide', () => {
     const m = migrateContent(v1, '2026-12-09T00:00:00.000Z');
     expect(m.migrated).toBe(true);
     const c = m.content as ProjectContent;
@@ -174,7 +176,7 @@ describe('migration v1 → v2', () => {
     expect(parseProjectContent(c).ok).toBe(true);
   });
 
-  it('[L2-MIG-02] migration déterministe, idempotente ; v1 non migré refusé par le validateur v2 (pas de migration silencieuse)', async () => {
+  it('[L2-MIG-02] migration déterministe, idempotente ; v1 non migré refusé par le validateur (pas de migration silencieuse)', async () => {
     const a = migrateContent(v1, AT);
     const b = migrateContent(v1, AT);
     expect(await contentChecksum(a.content)).toBe(await contentChecksum(b.content));
@@ -195,5 +197,49 @@ describe('révision des préférences', () => {
     expect(r2.discovery.preferences.map((p) => [p.id, p.revision])).toEqual([['a', 1], ['b', 2]]);
     // L'ancienne révision conserve l'ancienne valeur (historisation).
     expect(r1.discovery.preferences[1]!.priority).toBe('must_have');
+  });
+});
+
+describe('migration v2 → v3 (implantation)', () => {
+  const v2 = (() => {
+    const { layout: _l, ...rest } = base();
+    return { ...rest, schemaVersion: 2 as const };
+  })();
+
+  it('[L3-MIG-01][PRD-SEC-02] v2 migré : tout conservé à l’identique, implantation vide, débord du plan INCONNU (jamais 0), contenu valide', () => {
+    const m = migrateContent(v2, AT);
+    expect(m).toMatchObject({ migrated: true, from: 2, to: 3 });
+    const c = m.content as ProjectContent;
+    for (const k of ['name', 'room', 'budget', 'discovery', 'sources'] as const) expect(canonicalJson(c[k])).toBe(canonicalJson(v2[k]));
+    expect(c.layout.modules).toEqual([]);
+    expect(c.layout.worktopOverhangMm).toMatchObject({ kind: 'unknown', provenance: { enteredBy: 'system' } });
+    expect(parseProjectContent(c).ok).toBe(true);
+    expect(migrateContent(c, AT).migrated).toBe(false);
+    const r = parseProjectContent(v2);
+    expect(r.ok).toBe(false);
+  });
+
+  it('[L3-DATA-01][PRD-AI-02] un module portant un champ commercial (prix, SKU, statut de vente) est refusé par le validateur', () => {
+    const at = AT;
+    const mod = {
+      id: 'm1', label: 'Bas 600', catalogRef: { catalogId: 'kitchenos-generic', catalogVersion: '0.1.0', variantId: 'gen-base-600' },
+      family: 'base', tags: ['storage'], widthMm: 600, depthMm: 580, heightMm: 870, elevationMm: 0, xMm: 0, yMm: 0, rotationDeg: 0,
+      front: { kind: 'door', clearanceMm: known(600, P), spanFromMm: 0, spanToMm: 600 }, hasWorktop: true, state: 'projected', mobility: 'movable', provenance: P,
+    };
+    const ok = { ...base(), layout: { ...emptyLayout(at), modules: [mod] } };
+    expect(parseProjectContent(ok).ok).toBe(true);
+    for (const extra of [{ priceCents: 1000 }, { sku: 'ABC-123' }, { saleStatus: 'sold' }]) {
+      const r = parseProjectContent({ ...ok, layout: { ...ok.layout, modules: [{ ...mod, ...extra }] } });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.issues.map((i) => i.code)).toContain('forbidden_field');
+    }
+    const r = parseProjectContent({ ...ok, layout: { ...ok.layout, modules: [{ ...mod, xMm: 10.5, rotationDeg: 12.345 }] } });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.issues.map((i) => i.code).sort()).toEqual(['angle', 'integer_mm']);
+    // Centième exact au sens décimal malgré l'arrondi flottant (0.07 × 100 = 7.000000000000001).
+    expect(parseProjectContent({ ...ok, layout: { ...ok.layout, modules: [{ ...mod, rotationDeg: 0.07 }] } }).ok).toBe(true);
+    const bad = parseProjectContent({ ...ok, layout: { ...ok.layout, modules: [{ ...mod, front: { ...mod.front, spanToMm: 700 } }] } });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.issues.map((i) => i.code)).toEqual(['span']);
   });
 });

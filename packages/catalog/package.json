@@ -1,0 +1,10 @@
+{
+  "name": "@kitchenos/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@kitchenos/domain": "0.1.0"
+  }
+}

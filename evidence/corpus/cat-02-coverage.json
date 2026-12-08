@@ -1,0 +1,647 @@
+{
+  "format": "kitchenos.corpus-coverage/1",
+  "corpusVersion": "kitchenos.layout-corpus/1",
+  "catalog": {
+    "id": "kitchenos-generic",
+    "version": "0.1.0"
+  },
+  "target": {
+    "rate": 0.8,
+    "status": "HYPOTHÈSE H-36 (PRD CAT-02) — corpus synthétique, non représentatif de clients réels"
+  },
+  "total": 20,
+  "covered": 19,
+  "rate": 0.95,
+  "cases": [
+    {
+      "id": "C01",
+      "description": "Rectangle 3000×2500, porte mur 3, fenêtre mur 1",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-91f73cf2dc8b3627bf50644b63755055",
+          "moduleCount": 5,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-03a685c27f3af3bf6a4da6edeb12d60d",
+          "moduleCount": 7,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-4b1ed7d5ea10454b036e27cc59812924",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C02",
+      "description": "Rectangle 3600×3000, porte mur 4",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-15fe5104a048ae2e4a3367a7ecff84cc",
+          "moduleCount": 6,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-0f62cc995f94d6f1f3417012dd684cf1",
+          "moduleCount": 10,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-d382635ff7f2cb67ebedfc66bc12a4e5",
+          "moduleCount": 12,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C03",
+      "description": "Rectangle 4000×3000, porte mur 3, fenêtre mur 1",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-9e77c35e59309f8f156e1d76670292e2",
+          "moduleCount": 7,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-633b54c52f2670b161d1b8724b9d12a9",
+          "moduleCount": 11,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-dfbdb630ac7dbc8facf1512d5a18e4f6",
+          "moduleCount": 12,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C04",
+      "description": "Rectangle 2400×3200, porte mur 3",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-a9c02a8fc7f34f7f9bf8ee7fdcfe713e",
+          "moduleCount": 5,
+          "missing": [
+            "hob"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-e36a837eced65aac06837ae2354ec051",
+          "moduleCount": 8,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-6437d8c75adb173d37cfb9e89414f841",
+          "moduleCount": 11,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C05",
+      "description": "Couloir 4500×2000, porte sur petit mur",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-3d78adec865fb1880984bb4c7939df97",
+          "moduleCount": 6,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-a1fc6b20fff725ed8a25d4205dd638e5",
+          "moduleCount": 10,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-5ef66492ed901cf314e192efd1347b92",
+          "moduleCount": 6,
+          "missing": [
+            "sink"
+          ],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C06",
+      "description": "Grande pièce 5000×4000, porte mur 4, fenêtre mur 2",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-abb54a4369967a7808acd847843f2597",
+          "moduleCount": 8,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-c5f882609e53c5be9c155f2f4a0f23f9",
+          "moduleCount": 14,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-3cd8fb8a12933fe14f74729c945bf4d2",
+          "moduleCount": 17,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C07",
+      "description": "Carré 3000×3000, porte mur 1 près de l’angle, fenêtre mur 2",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-8830549775eca7ababe7133e0fd47679",
+          "moduleCount": 5,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-c2e431ed57bf7f410932bc11b84e2097",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-fd36fcefe2acac461a8fa6c3a440d325",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C08",
+      "description": "Rectangle 3500×2800, radiateur fixe mur 1, porte mur 3",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-05e0822b52394fabf15d1288eb7aa58a",
+          "moduleCount": 4,
+          "missing": [
+            "dishwasher",
+            "hob"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-7a2fddd155021bb1561bfe7825a8132f",
+          "moduleCount": 8,
+          "missing": [
+            "dishwasher"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-2157672e91a79552c8d5ec225bbe2df2",
+          "moduleCount": 8,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C09",
+      "description": "Pièce en L (4000/1500/2000/1500/2000/3000), porte mur 6",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-9e77c35e59309f8f156e1d76670292e2",
+          "moduleCount": 7,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-51cc5d66e8a1137081e2e25ba70dd86b",
+          "moduleCount": 9,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-cd1af9f2412c56d06476b4615366f532",
+          "moduleCount": 11,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C10",
+      "description": "Petite pièce 2800×2200 sans fenêtre, porte au milieu du mur 3",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-88cb13bcd299f42dd55c89d8130ce375",
+          "moduleCount": 5,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-37efd728400d00a129cff92fb943025c",
+          "moduleCount": 8,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-876ac33b09f5661bec1b1907020e5598",
+          "moduleCount": 8,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C11",
+      "description": "Rectangle 3200×2600, porte mur 2, fenêtre basse mur 4",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-0f1db70692de4f522613c4c4cb9129d8",
+          "moduleCount": 5,
+          "missing": [
+            "hob",
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-82b77bbdda081edadad75dc997683940",
+          "moduleCount": 9,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-dfb6e0237c440559ee7a4aaf5371a18e",
+          "moduleCount": 11,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C12",
+      "description": "Rectangle 4000×2400, porte au milieu du mur 3, fenêtre mur 1",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-9b4af3257a124467ffec221c49443173",
+          "moduleCount": 5,
+          "missing": [
+            "hob"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-76a40eabbc705c5af1b7cee620d1ba2c",
+          "moduleCount": 10,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-2212e221d75a1f54639be9ffd5be55d7",
+          "moduleCount": 11,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C13",
+      "description": "Rectangle 3800×3400, deux portes (murs 2 et 4)",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-caee6a3118f261eb0b5b1678a3aed09b",
+          "moduleCount": 6,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-71154b8560a8acdd9501319c9f36b485",
+          "moduleCount": 8,
+          "missing": [
+            "sink",
+            "dishwasher"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-5facfcda87be3062cd1d9c71a4b97141",
+          "moduleCount": 13,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C14",
+      "description": "Rectangle 3000×2000, four demandé en plus",
+      "covered": false,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-91f73cf2dc8b3627bf50644b63755055",
+          "moduleCount": 5,
+          "missing": [
+            "oven"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-7491fd6589085be1d2bded8e7013b03e",
+          "moduleCount": 7,
+          "missing": [
+            "hob",
+            "fridge",
+            "oven"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-cfdd53e4ad90089b599689564ae9fb24",
+          "moduleCount": 7,
+          "missing": [
+            "dishwasher"
+          ],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C15",
+      "description": "Rectangle 4200×3000, porte-fenêtre mur 1",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-f40ba87d23a4bbb5bb0bdb9c0057fce6",
+          "moduleCount": 5,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-7218b6e283e9507ce58c856070e9d301",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-07fbe6f43844f0d80f7f91d98998680a",
+          "moduleCount": 10,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C16",
+      "description": "Carré 2600×2600, porte mur 4, fenêtre mur 2",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-3486ef5c68f4a46198e79ad6eccb1fe8",
+          "moduleCount": 4,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-5c272494d7554cee7e2e069a9495e7d4",
+          "moduleCount": 8,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-b0218f0287d7f3a5621460d8002cd95b",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C17",
+      "description": "Rectangle 4600×3200, chaudière murale mur 2",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-965f2daa7444b7536150ae99dbf21b47",
+          "moduleCount": 8,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-63d809d4d3895318c1c4a06ec71f9398",
+          "moduleCount": 10,
+          "missing": [
+            "sink"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-df13f1a5725a1645d1619ad7bd8bbb4b",
+          "moduleCount": 16,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C18",
+      "description": "Rectangle 3000×2400 sans lave-vaisselle",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-a076dfee689a529fd55fe9415751e986",
+          "moduleCount": 5,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-9c0e06c186bed1f36057d9a05ada3a43",
+          "moduleCount": 8,
+          "missing": [
+            "fridge"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-55202ee9369240e0cd1179947d86ec36",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C19",
+      "description": "Cuisine étroite 1800×3000, porte sur petit mur",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-2bf0c84e5a1e394aeee4089f7bb2ddec",
+          "moduleCount": 5,
+          "missing": [
+            "hob"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-b08126f075c13929ff59534966ce9f71",
+          "moduleCount": 6,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-29e4885102e8790ac5a4a079d0dbd100",
+          "moduleCount": 4,
+          "missing": [
+            "sink",
+            "dishwasher"
+          ],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    },
+    {
+      "id": "C20",
+      "description": "Carré 3400×3400, radiateur sous fenêtre mur 1, porte mur 3",
+      "covered": true,
+      "proposals": [
+        {
+          "strategy": "linear",
+          "signature": "prop-ecf2308cbc17ebe12c4b3cb3ada494fe",
+          "moduleCount": 5,
+          "missing": [
+            "hob"
+          ],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "l_shape",
+          "signature": "prop-e3bdaf596dbfdfa2fd6fe37efaca9908",
+          "moduleCount": 9,
+          "missing": [],
+          "conflictFails": 0
+        },
+        {
+          "strategy": "parallel",
+          "signature": "prop-77e2f792cec74218da9070c886a304db",
+          "moduleCount": 7,
+          "missing": [
+            "dishwasher"
+          ],
+          "conflictFails": 0
+        }
+      ],
+      "skipped": []
+    }
+  ]
+}

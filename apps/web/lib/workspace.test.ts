@@ -52,11 +52,11 @@ describe('espace de travail local', () => {
   });
 });
 
-describe('espace de travail local — migration v1 → v2', () => {
+describe('espace de travail local — migration vers le schéma courant', () => {
   it('[L2-MIG-03][PRD-ARC-02] un projet local L1 (schéma 1) est relu, migré EN MÉMOIRE et signalé ; découverte inconnue, rien d’inventé', async () => {
     const st = new MemStorage();
-    const v2 = content('F01', ROOM_FIXTURES.F01_RECT);
-    const { discovery: _d, sources: _s, ...rest } = v2;
+    const v3 = content('F01', ROOM_FIXTURES.F01_RECT);
+    const { discovery: _d, sources: _s, layout: _l, ...rest } = v3;
     const v1 = { ...rest, schemaVersion: 1 };
     const stored = { format: 'kitchenos.workspace/1', projectId: 'p1', draft: v1, revisions: [{ revision: 1, createdAt: AT, checksum: 'sha256:origine', content: v1 }] };
     st.setItem(STORAGE_KEY, JSON.stringify(stored));
@@ -64,8 +64,9 @@ describe('espace de travail local — migration v1 → v2', () => {
     const r = loadWorkspace(st, AT);
     expect(r.status).toBe('ok');
     if (r.status !== 'ok') return;
-    expect(r.migration).toEqual({ from: 1, to: 2 });
-    expect(r.workspace.draft.schemaVersion).toBe(2);
+    expect(r.migration).toEqual({ from: 1, to: 3 });
+    expect(r.workspace.draft.schemaVersion).toBe(3);
+    expect(r.workspace.draft.layout.modules).toEqual([]);
     expect(r.workspace.draft.room).toEqual(v1.room);
     expect(r.workspace.draft.discovery.motivation).toMatchObject({ kind: 'unknown', unknownReason: 'not_yet_asked' });
     expect(r.workspace.revisions[0]).toMatchObject({ checksum: 'sha256:origine', migratedFromSchema: 1 });
@@ -73,9 +74,10 @@ describe('espace de travail local — migration v1 → v2', () => {
     expect(st.getItem(STORAGE_KEY)).toBe(before);
   });
 
-  it('[L2-MIG-04] un nouveau projet local porte découverte et sources vides (schéma 2)', () => {
+  it('[L2-MIG-04][L3-MIG-02] un nouveau projet local porte découverte, sources et implantation vides (schéma 3)', () => {
     const ws = newWorkspace('p', AT);
-    expect(ws.draft.schemaVersion).toBe(2);
+    expect(ws.draft.schemaVersion).toBe(3);
+    expect(ws.draft.layout).toMatchObject({ modules: [], refusedProposals: [], worktopOverhangMm: { kind: 'unknown' } });
     expect(ws.draft.sources).toEqual({ files: [], inspirations: [] });
     expect(ws.draft.discovery.preferences).toEqual([]);
   });

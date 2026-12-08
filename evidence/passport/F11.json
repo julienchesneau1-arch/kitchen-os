@@ -1,0 +1,1713 @@
+{
+  "format": "kitchenos.passport-export/0.3",
+  "snapshot": {
+    "schema": "kitchenos.passport/0.3",
+    "generator": {
+      "name": "kitchenos-passport",
+      "version": "0.3.0"
+    },
+    "projectId": "demo-F11",
+    "projectName": "Projet fictif F01",
+    "revision": 1,
+    "revisionChecksum": "sha256:2923433a5babd9ac1050e52287a85f6cd5b179ea7a1e2b437df8fb7c75eccb19",
+    "contentChecksum": "sha256:2923433a5babd9ac1050e52287a85f6cd5b179ea7a1e2b437df8fb7c75eccb19",
+    "withheld": {
+      "files": 0,
+      "inspirations": 0
+    },
+    "history": [],
+    "generatedAt": "2026-12-08T12:00:00.000Z",
+    "ruleset": {
+      "id": "kitchenos",
+      "version": "0.2.0-L3",
+      "params": {
+        "closureToleranceMm": 1,
+        "angleSumToleranceDeg": 0.01,
+        "unitSuspicionMaxWallMm": 1000,
+        "unitOutlierRatio": 0.125,
+        "layoutToleranceMm": 1,
+        "passageComfortTargetMm": 900
+      }
+    },
+    "sourceSchemaVersion": 3,
+    "layout": {
+      "moduleCount": 7,
+      "sceneDigest": "sha256:be75f8b6859022da9dc7207bdc0b5150a4f0a84d7be1c2090e70f166230ed67b",
+      "catalog": {
+        "id": "kitchenos-generic",
+        "version": "0.1.0"
+      },
+      "rulesets": [
+        {
+          "id": "kitchenos-room",
+          "version": "0.1.1-L1"
+        },
+        {
+          "id": "kitchenos-layout",
+          "version": "0.1.0-L3"
+        }
+      ]
+    },
+    "derived": {
+      "traceStatus": "closed",
+      "areaMm2": 12000000,
+      "areaRefusal": null,
+      "perimeterMm": 14000,
+      "closureErrorMm": 0
+    },
+    "counts": {
+      "PASS": 37,
+      "FAIL": 0,
+      "UNKNOWN": 19,
+      "NOT_APPLICABLE": 0
+    },
+    "technicalExportBlocked": false,
+    "results": [
+      {
+        "ruleId": "R-ROOM-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Toutes les cotes de murs sont renseignées.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-ROOM-002",
+        "ruleVersion": "1.0.1",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Le relevé ferme (écart 0 mm ≤ 1 mm).",
+        "measure": {
+          "value": 0,
+          "unit": "mm"
+        },
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-ROOM-003",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Somme des angles cohérente.",
+        "measure": {
+          "value": 0,
+          "unit": "deg"
+        },
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-ROOM-004",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucun angle supposé par gabarit.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-ROOM-005",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Contour simple (aucun croisement).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-ROOM-006",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Hauteur sous plafond : 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-UNIT-001",
+        "ruleVersion": "1.0.1",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucune incohérence d’unité détectée par l’heuristique.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "door1"
+        },
+        "message": "Ouverture contenue dans son mur.",
+        "measure": null,
+        "evidence": [
+          "room.openings[0]",
+          "room.walls[2].lengthMm"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "win1"
+        },
+        "message": "Ouverture contenue dans son mur.",
+        "measure": null,
+        "evidence": [
+          "room.openings[1]",
+          "room.walls[0].lengthMm"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-003",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "door1"
+        },
+        "message": "Données d’ouverture complètes.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-003",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "win1"
+        },
+        "message": "Données d’ouverture complètes.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-004",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "door1"
+        },
+        "message": "Haut d’ouverture 2040 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-OPEN-004",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "win1"
+        },
+        "message": "Haut d’ouverture 2200 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-UTIL-001",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "utility",
+          "id": "water_supply"
+        },
+        "message": "Arrivée d’eau : position inconnue — esquisse possible, validation technique non acquise.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-UTIL-001",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "utility",
+          "id": "drain"
+        },
+        "message": "Évacuation : position inconnue — esquisse possible, validation technique non acquise.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-UTIL-001",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "utility",
+          "id": "electric"
+        },
+        "message": "Alimentation électrique : position inconnue — esquisse possible, validation technique non acquise.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-1"
+        },
+        "message": "Colonne réfrigérateur intégrable 60 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[0]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Meuble sous-évier 80 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[1]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-3"
+        },
+        "message": "Lave-vaisselle intégrable 60 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[2]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-4"
+        },
+        "message": "Meuble bas 60 cm à tiroirs dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[3]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-5"
+        },
+        "message": "Meuble bas plaque de cuisson 60 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[4]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-6"
+        },
+        "message": "Meuble bas 60 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[5]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-001",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-7"
+        },
+        "message": "Fileur 5 cm dans le contour de la pièce.",
+        "measure": null,
+        "evidence": [
+          "layout.modules[6]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-002",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucun chevauchement entre modules.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-003",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucune collision avec un élément fixe connu.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-004",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucune baie de porte ou de passage obstruée.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-005",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "door1"
+        },
+        "message": "Débattement de door1 libre de tout module.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-005",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "opening",
+          "id": "win1"
+        },
+        "message": "Débattement de win1 libre de tout module.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-006",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "room",
+          "id": "room-F01"
+        },
+        "message": "Aucune fenêtre masquée par un module.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-1"
+        },
+        "message": "Colonne réfrigérateur intégrable 60 cm : débattement de façade inconnu — ouverture non vérifiable (aucun faux PASS).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[0].front.clearanceMm"
+        ],
+        "alternatives": [
+          "Renseigner le débattement de l’appareil choisi"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Meuble sous-évier 80 cm : façade dégagée sur 400 mm (débattement de variante, à valider).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[1]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-3"
+        },
+        "message": "Lave-vaisselle intégrable 60 cm : débattement de façade inconnu — ouverture non vérifiable (aucun faux PASS).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[2].front.clearanceMm"
+        ],
+        "alternatives": [
+          "Renseigner le débattement de l’appareil choisi"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-4"
+        },
+        "message": "Meuble bas 60 cm à tiroirs : façade dégagée sur 500 mm (débattement de variante, à valider).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[3]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-5"
+        },
+        "message": "Meuble bas plaque de cuisson 60 cm : façade dégagée sur 500 mm (débattement de variante, à valider).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[4]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-007",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-6"
+        },
+        "message": "Meuble bas 60 cm : façade dégagée sur 600 mm (débattement de variante, à valider).",
+        "measure": null,
+        "evidence": [
+          "layout.modules[5]"
+        ],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-1"
+        },
+        "message": "Passage devant Colonne réfrigérateur intégrable 60 cm : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[0]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Passage devant Meuble sous-évier 80 cm : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[1]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-3"
+        },
+        "message": "Passage devant Lave-vaisselle intégrable 60 cm : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[2]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-4"
+        },
+        "message": "Passage devant Meuble bas 60 cm à tiroirs : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[3]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-5"
+        },
+        "message": "Passage devant Meuble bas plaque de cuisson 60 cm : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[4]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-008",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "warning",
+        "subject": {
+          "kind": "module",
+          "id": "mod-6"
+        },
+        "message": "Passage devant Meuble bas 60 cm : 2 400 mm entre façades, mais débord du plan de travail inconnu — passage non certifié (cible de confort 900 mm (déclarée, H-20) — ce n’est pas une norme d’accessibilité PMR).",
+        "measure": {
+          "value": 2400,
+          "unit": "mm"
+        },
+        "evidence": [
+          "layout.modules[5]",
+          "layout.worktopOverhangMm"
+        ],
+        "alternatives": [
+          "Renseigner le débord du plan de travail"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-1"
+        },
+        "message": "Colonne réfrigérateur intégrable 60 cm : variante gen-tall-fridge-600 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Meuble sous-évier 80 cm : variante gen-sink-800 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-3"
+        },
+        "message": "Lave-vaisselle intégrable 60 cm : variante gen-dishwasher-600 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-4"
+        },
+        "message": "Meuble bas 60 cm à tiroirs : variante gen-base-600-drawers trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-5"
+        },
+        "message": "Meuble bas plaque de cuisson 60 cm : variante gen-hob-base-600 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-6"
+        },
+        "message": "Meuble bas 60 cm : variante gen-base-600 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-009",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-7"
+        },
+        "message": "Fileur 5 cm : variante gen-filler-50 trouvée ; dimensions génériques non encore validées (CAT-01).",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-010",
+        "ruleVersion": "1.0.0",
+        "status": "UNKNOWN",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Meuble sous-évier 80 cm : position des réseaux inconnue — déplacement de l’évier non vérifiable techniquement.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": [
+          "Localiser l’arrivée d’eau et l’évacuation",
+          "Faire valider par le concepteur ou le plombier"
+        ]
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-1"
+        },
+        "message": "Colonne réfrigérateur intégrable 60 cm : haut 2150 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-2"
+        },
+        "message": "Meuble sous-évier 80 cm : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-3"
+        },
+        "message": "Lave-vaisselle intégrable 60 cm : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-4"
+        },
+        "message": "Meuble bas 60 cm à tiroirs : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-5"
+        },
+        "message": "Meuble bas plaque de cuisson 60 cm : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-6"
+        },
+        "message": "Meuble bas 60 cm : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      },
+      {
+        "ruleId": "R-LAY-011",
+        "ruleVersion": "1.0.0",
+        "status": "PASS",
+        "severity": "info",
+        "subject": {
+          "kind": "module",
+          "id": "mod-7"
+        },
+        "message": "Fileur 5 cm : haut 870 mm ≤ plafond 2500 mm.",
+        "measure": null,
+        "evidence": [],
+        "alternatives": []
+      }
+    ],
+    "unknowns": [
+      {
+        "path": "$.budget.envelope",
+        "reason": "client_does_not_know"
+      },
+      {
+        "path": "$.discovery.backKitchen",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.horizon",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.household",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.motivation",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.projectKind",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.storage",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.usages",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.layout.modules[0].front.clearanceMm",
+        "reason": "not_measured"
+      },
+      {
+        "path": "$.layout.modules[2].front.clearanceMm",
+        "reason": "not_measured"
+      },
+      {
+        "path": "$.layout.modules[6].front.clearanceMm",
+        "reason": "not_measured"
+      },
+      {
+        "path": "$.layout.worktopOverhangMm",
+        "reason": "not_yet_asked"
+      }
+    ],
+    "budget": {
+      "envelope": {
+        "kind": "unknown",
+        "unknownReason": "client_does_not_know",
+        "provenance": {
+          "sourceType": "fixture_synthetic",
+          "sourceRef": "fixture:F01",
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "scopeIncluded": []
+    },
+    "disclaimers": [
+      "Dossier de préparation établi à partir de données déclarées. Ce n’est ni un métré certifié, ni un devis, ni une validation de faisabilité.",
+      "Les cotes affichées sont les valeurs saisies ; ne pas mesurer sur le plan. Le métré professionnel reste obligatoire avant toute exécution.",
+      "Aucun prix n’est calculé par KitchenOS : le prix est exclusivement établi par le professionnel (décision D01).",
+      "Données de démonstration fictives lorsque la provenance indique « fixture_synthetic »."
+    ]
+  },
+  "content": {
+    "schemaVersion": 3,
+    "name": "Projet fictif F01",
+    "room": {
+      "id": "room-F01",
+      "name": "Cuisine fictive F01",
+      "walls": [
+        {
+          "id": "w1",
+          "label": "Mur 1",
+          "lengthMm": {
+            "kind": "known",
+            "value": 4000,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "interiorAngleDeg": {
+            "kind": "known",
+            "value": 90,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          }
+        },
+        {
+          "id": "w2",
+          "label": "Mur 2",
+          "lengthMm": {
+            "kind": "known",
+            "value": 3000,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "interiorAngleDeg": {
+            "kind": "known",
+            "value": 90,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          }
+        },
+        {
+          "id": "w3",
+          "label": "Mur 3",
+          "lengthMm": {
+            "kind": "known",
+            "value": 4000,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "interiorAngleDeg": {
+            "kind": "known",
+            "value": 90,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          }
+        },
+        {
+          "id": "w4",
+          "label": "Mur 4",
+          "lengthMm": {
+            "kind": "known",
+            "value": 3000,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "interiorAngleDeg": {
+            "kind": "known",
+            "value": 90,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          }
+        }
+      ],
+      "ceilingHeightMm": {
+        "kind": "known",
+        "value": 2500,
+        "provenance": {
+          "sourceType": "fixture_synthetic",
+          "sourceRef": "fixture:F01",
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "openings": [
+        {
+          "offsetMm": {
+            "kind": "known",
+            "value": 300,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "widthMm": {
+            "kind": "known",
+            "value": 830,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "heightMm": {
+            "kind": "known",
+            "value": 2040,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "sillHeightMm": {
+            "kind": "known",
+            "value": 0,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "swing": {
+            "kind": "known",
+            "value": {
+              "side": "into_room",
+              "hinge": "wall_start"
+            },
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "id": "door1",
+          "type": "door",
+          "wallId": "w3"
+        },
+        {
+          "offsetMm": {
+            "kind": "known",
+            "value": 1500,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "widthMm": {
+            "kind": "known",
+            "value": 1200,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "heightMm": {
+            "kind": "known",
+            "value": 1150,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "sillHeightMm": {
+            "kind": "known",
+            "value": 1050,
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "swing": {
+            "kind": "known",
+            "value": {
+              "side": "into_room",
+              "hinge": "wall_end"
+            },
+            "provenance": {
+              "sourceType": "fixture_synthetic",
+              "sourceRef": "fixture:F01",
+              "enteredBy": "fixture",
+              "enteredAt": "2026-12-08T00:00:00.000Z",
+              "verificationStatus": "declared"
+            }
+          },
+          "id": "win1",
+          "type": "window",
+          "wallId": "w1"
+        }
+      ],
+      "obstacles": [],
+      "utilities": [],
+      "levelChanges": []
+    },
+    "budget": {
+      "envelope": {
+        "kind": "unknown",
+        "unknownReason": "client_does_not_know",
+        "provenance": {
+          "sourceType": "fixture_synthetic",
+          "sourceRef": "fixture:F01",
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "scopeIncluded": []
+    },
+    "discovery": {
+      "motivation": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "household": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "usages": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "projectKind": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "horizon": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "storage": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "backKitchen": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "preferences": [],
+      "tradeoffs": []
+    },
+    "sources": {
+      "files": [],
+      "inspirations": []
+    },
+    "layout": {
+      "modules": [
+        {
+          "id": "mod-1",
+          "label": "Colonne réfrigérateur intégrable 60 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-tall-fridge-600"
+          },
+          "family": "tall",
+          "tags": [
+            "fridge",
+            "appliance"
+          ],
+          "widthMm": 600,
+          "depthMm": 600,
+          "heightMm": 2150,
+          "elevationMm": 0,
+          "xMm": 0,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "appliance_door",
+            "clearanceMm": {
+              "kind": "unknown",
+              "unknownReason": "not_measured",
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-tall-fridge-600",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 600
+          },
+          "hasWorktop": false,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-tall-fridge-600",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-2",
+          "label": "Meuble sous-évier 80 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-sink-800"
+          },
+          "family": "base",
+          "tags": [
+            "sink"
+          ],
+          "widthMm": 800,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 600,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "door",
+            "clearanceMm": {
+              "kind": "known",
+              "value": 400,
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-sink-800",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 800
+          },
+          "hasWorktop": true,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-sink-800",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-3",
+          "label": "Lave-vaisselle intégrable 60 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-dishwasher-600"
+          },
+          "family": "base",
+          "tags": [
+            "dishwasher",
+            "appliance"
+          ],
+          "widthMm": 600,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 1400,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "appliance_door",
+            "clearanceMm": {
+              "kind": "unknown",
+              "unknownReason": "not_measured",
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-dishwasher-600",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 600
+          },
+          "hasWorktop": true,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-dishwasher-600",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-4",
+          "label": "Meuble bas 60 cm à tiroirs",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-base-600-drawers"
+          },
+          "family": "base",
+          "tags": [
+            "storage",
+            "drawers"
+          ],
+          "widthMm": 600,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 2000,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "drawers",
+            "clearanceMm": {
+              "kind": "known",
+              "value": 500,
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-base-600-drawers",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 600
+          },
+          "hasWorktop": true,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-base-600-drawers",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-5",
+          "label": "Meuble bas plaque de cuisson 60 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-hob-base-600"
+          },
+          "family": "base",
+          "tags": [
+            "hob",
+            "drawers"
+          ],
+          "widthMm": 600,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 2600,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "drawers",
+            "clearanceMm": {
+              "kind": "known",
+              "value": 500,
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-hob-base-600",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 600
+          },
+          "hasWorktop": true,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-hob-base-600",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-6",
+          "label": "Meuble bas 60 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-base-600"
+          },
+          "family": "base",
+          "tags": [
+            "storage"
+          ],
+          "widthMm": 600,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 3200,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "door",
+            "clearanceMm": {
+              "kind": "known",
+              "value": 600,
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-base-600",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 600
+          },
+          "hasWorktop": true,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-base-600",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        },
+        {
+          "id": "mod-7",
+          "label": "Fileur 5 cm",
+          "catalogRef": {
+            "catalogId": "kitchenos-generic",
+            "catalogVersion": "0.1.0",
+            "variantId": "gen-filler-50"
+          },
+          "family": "filler",
+          "tags": [
+            "filler"
+          ],
+          "widthMm": 50,
+          "depthMm": 600,
+          "heightMm": 870,
+          "elevationMm": 0,
+          "xMm": 3800,
+          "yMm": 0,
+          "rotationDeg": 0,
+          "front": {
+            "kind": "none",
+            "clearanceMm": {
+              "kind": "unknown",
+              "unknownReason": "not_measured",
+              "provenance": {
+                "sourceType": "catalog_generic",
+                "sourceRef": "kitchenos-generic@0.1.0#gen-filler-50",
+                "enteredBy": "system",
+                "enteredAt": "2026-12-08T11:00:00.000Z",
+                "verificationStatus": "declared"
+              }
+            },
+            "spanFromMm": 0,
+            "spanToMm": 50
+          },
+          "hasWorktop": false,
+          "state": "projected",
+          "mobility": "movable",
+          "provenance": {
+            "sourceType": "assistant_proposal",
+            "sourceRef": "prop-9e77c35e59309f8f156e1d76670292e2|kitchenos-generic@0.1.0#gen-filler-50",
+            "enteredBy": "client",
+            "enteredAt": "2026-12-08T11:00:00.000Z",
+            "verificationStatus": "declared"
+          }
+        }
+      ],
+      "worktopOverhangMm": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "refusedProposals": []
+    }
+  },
+  "exportChecksum": "sha256:3f5c11b525c889ee0b249336155e678fbcc191b51c2a65d2fbdbb8705019d937"
+}

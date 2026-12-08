@@ -104,7 +104,7 @@ describe('Fiche de ressaisie — CSV', () => {
   it('[L1-RS-07] CSV : BOM UTF-8, séparateur « ; », CRLF, révision et empreinte en tête', async () => {
     const { snapshot, sheet } = await sheetOf(content('F01', ROOM_FIXTURES.F01_RECT));
     const csv = reentryCsv(sheet);
-    expect(csv.startsWith('﻿# Format;kitchenos.reentry-sheet/0.1\r\n')).toBe(true);
+    expect(csv.startsWith('﻿# Format;kitchenos.reentry-sheet/0.2\r\n')).toBe(true);
     expect(csv).toContain(`\r\n# Révision;2\r\n# Empreinte du contenu;${snapshot.contentChecksum}\r\n`);
     expect(csv.endsWith('\r\n')).toBe(true);
     expect(csv.replace(/\r\n/g, '')).not.toMatch(/\n/);

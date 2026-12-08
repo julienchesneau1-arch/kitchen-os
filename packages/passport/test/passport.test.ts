@@ -27,7 +27,9 @@ async function passport(c: ProjectContent, revision = 3) {
  * Toute modification du rendu change ces octets : mise à jour = revue humaine du PDF
  * (evidence/passport/F01.pdf) puis remplacement de la constante.
  */
-const GOLDEN_F01_SHA256 = '4e471d11625bffb9a57b45bc6457a190ab30ad3aa7ad000f21ac96248510aad8';
+// L3 (2026-12-08) : schéma Passport 0.3 (pages d'implantation, empreinte de scène, version de schéma source) ;
+// déterminisme vérifié (2 rendus identiques) et pages revues visuellement (F01 + F08 avec proposition appliquée).
+const GOLDEN_F01_SHA256 = '7b3f1ceda08c28ce4e6dc22081dfbcd969eb1c74cb4e16135652ca26b9d72371';
 
 describe('Passport — instantané', () => {
   it('[T27] budget inconnu : listé comme inconnu, jamais 0', async () => {
@@ -76,7 +78,7 @@ describe('Passport — instantané', () => {
     const c = content('F03', ROOM_FIXTURES.F03_L_GAP);
     const { snapshot } = await passport(c);
     const exp = await buildJsonExport(snapshot, c);
-    expect(exp.format).toBe('kitchenos.passport-export/0.2');
+    expect(exp.format).toBe('kitchenos.passport-export/0.3');
     expect(await verifyJsonExport(exp)).toEqual({ ok: true });
     const tampered = structuredClone(exp) as typeof exp & { content: { name: string } };
     (tampered.content as { name: string }).name = 'altéré';

@@ -4,7 +4,7 @@
  * Aucune donnée ne quitte le navigateur.
  */
 import type { ProjectContent } from '@kitchenos/domain';
-import { contentChecksum, emptyDiscovery, emptyRoom, emptySources, migrateContent, parseProjectContent, SCHEMA_VERSION, unknownBudget } from '@kitchenos/domain';
+import { contentChecksum, emptyDiscovery, emptyLayout, emptyRoom, emptySources, migrateContent, parseProjectContent, SCHEMA_VERSION, unknownBudget } from '@kitchenos/domain';
 import type { Issue } from '@kitchenos/domain';
 
 export const STORAGE_KEY = 'kitchenos.l1.workspace';
@@ -45,6 +45,7 @@ export function newContent(at: string): ProjectContent {
     budget: unknownBudget(at),
     discovery: emptyDiscovery(at),
     sources: emptySources(),
+    layout: emptyLayout(at),
   };
 }
 

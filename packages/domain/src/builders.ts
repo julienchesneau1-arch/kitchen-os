@@ -1,4 +1,5 @@
 import type {
+  Layout,
   BudgetDeclaration,
   Discovery,
   Sources,
@@ -101,3 +102,12 @@ export function emptyDiscovery(at: IsoDateTime, enteredBy: EnteredBy = 'client')
 }
 
 export const emptySources = (): Sources => ({ files: [], inspirations: [] });
+
+/** Implantation vide : aucun module, débord du plan inconnu (jamais supposé nul). */
+export function emptyLayout(at: IsoDateTime, enteredBy: EnteredBy = 'client'): Layout {
+  return {
+    modules: [],
+    worktopOverhangMm: unknown('not_yet_asked', provenance({ sourceType: 'user_input', enteredBy, enteredAt: at })),
+    refusedProposals: [],
+  };
+}

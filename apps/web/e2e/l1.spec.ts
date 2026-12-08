@@ -221,7 +221,7 @@ test('[L1-RS-12] fiche de ressaisie CSV : téléchargée localement, révision e
   const d = await dl;
   expect(d.suggestedFilename()).toBe('kitchenos-fiche-ressaisie-r1.csv');
   const csv = readFileSync((await d.path())!, 'utf8');
-  expect(csv.startsWith('\uFEFF# Format;kitchenos.reentry-sheet/0.1\r\n')).toBe(true);
+  expect(csv.startsWith('\uFEFF# Format;kitchenos.reentry-sheet/0.2\r\n')).toBe(true);
   expect(csv).toContain('\r\n# Révision;1\r\n');
   expect(csv).toMatch(/\r\n2;Mur;[^;]*;w1;Mur;;4000;;;;90;;/);
   expect(csv).not.toMatch(/winner/i);

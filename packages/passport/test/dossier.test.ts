@@ -69,9 +69,11 @@ describe('Passport v2 — dossier revendeur', () => {
   it('[L2-PASS-04][A11] aucun profilage : l’instantané ne contient que des champs déclarés ou calculés listés (pas de score, pas de profil)', async () => {
     const { snapshot } = await f10();
     expect(Object.keys(snapshot).sort()).toEqual(
-      ['budget', 'contentChecksum', 'counts', 'derived', 'disclaimers', 'generatedAt', 'generator', 'history', 'projectId', 'projectName', 'results', 'revision', 'revisionChecksum', 'ruleset', 'schema', 'technicalExportBlocked', 'unknowns', 'withheld'].sort(),
+      ['budget', 'contentChecksum', 'counts', 'derived', 'disclaimers', 'generatedAt', 'generator', 'history', 'layout', 'projectId', 'projectName', 'results', 'revision', 'revisionChecksum', 'ruleset', 'schema', 'sourceSchemaVersion', 'technicalExportBlocked', 'unknowns', 'withheld'].sort(),
     );
     expect(JSON.stringify(snapshot)).not.toMatch(/score|profil|persona|segment/i);
+    // L3 : `layout` = comptes et empreintes techniques (scène, catalogue, versions de règles), aucun attribut de personne.
+    expect(Object.keys(snapshot.layout).sort()).toEqual(['catalog', 'moduleCount', 'rulesets', 'sceneDigest']);
   });
 
   it('[L2-PASS-05] sans source retenue : contenu publié canoniquement identique à la révision (compatibilité L1)', async () => {

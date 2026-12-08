@@ -1,12 +1,16 @@
 /**
- * Migration du contenu projet v1 (L1) → v2 (L2). Pure, déterministe, idempotente.
- * Ajoute une découverte entièrement INCONNUE (`not_yet_asked`, provenance `system`) et des sources vides :
- * aucune réponse n'est inventée. Les données v1 (pièce, budget, nom) sont conservées octet pour octet.
+ * Migrations du contenu projet. Pures, déterministes, idempotentes, chaînées (v1 → v2 → v3).
+ * - v1 → v2 : découverte entièrement INCONNUE (`not_yet_asked`, provenance `system`) et sources vides.
+ * - v2 → v3 : implantation vide (aucun module, débord du plan inconnu).
+ * Aucune réponse n'est inventée ; les données existantes sont conservées octet pour octet.
  */
-import { emptyDiscovery, emptySources } from './builders';
+import { emptyDiscovery, emptyLayout, emptySources } from './builders';
 import type { IsoDateTime } from './model';
 
-export const MIGRATIONS = Object.freeze([{ from: 1, to: 2, id: 'content-v1-to-v2-discovery-sources' }]);
+export const MIGRATIONS = Object.freeze([
+  { from: 1, to: 2, id: 'content-v1-to-v2-discovery-sources' },
+  { from: 2, to: 3, id: 'content-v2-to-v3-layout' },
+]);
 
 export type MigrationResult =
   | { readonly migrated: false; readonly content: unknown }
@@ -16,12 +20,10 @@ export type MigrationResult =
 export function migrateContent(input: unknown, at: IsoDateTime): MigrationResult {
   if (typeof input !== 'object' || input === null || Array.isArray(input)) return { migrated: false, content: input };
   const o = input as Record<string, unknown>;
-  if (o['schemaVersion'] !== 1) return { migrated: false, content: input };
-  const migrated = {
-    ...structuredClone(o),
-    schemaVersion: 2,
-    discovery: emptyDiscovery(at, 'system'),
-    sources: emptySources(),
-  };
-  return { migrated: true, from: 1, to: 2, content: migrated };
+  const from = o['schemaVersion'];
+  if (from !== 1 && from !== 2) return { migrated: false, content: input };
+  let c: Record<string, unknown> = structuredClone(o);
+  if (c['schemaVersion'] === 1) c = { ...c, schemaVersion: 2, discovery: emptyDiscovery(at, 'system'), sources: emptySources() };
+  if (c['schemaVersion'] === 2) c = { ...c, schemaVersion: 3, layout: emptyLayout(at, 'system') };
+  return { migrated: true, from, to: 3, content: c };
 }

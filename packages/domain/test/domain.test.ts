@@ -3,6 +3,7 @@ import {
   canonicalJson,
   contentChecksum,
   emptyDiscovery,
+  emptyLayout,
   emptyRoom,
   emptySources,
   InMemoryProjectStore,
@@ -31,6 +32,7 @@ function sample(): ProjectContent {
     budget: unknownBudget(AT),
     discovery: emptyDiscovery(AT),
     sources: emptySources(),
+    layout: emptyLayout(AT),
   };
 }
 

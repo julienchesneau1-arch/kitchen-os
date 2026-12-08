@@ -1,16 +1,16 @@
 {
-  "format": "kitchenos.passport-export/0.2",
+  "format": "kitchenos.passport-export/0.3",
   "snapshot": {
-    "schema": "kitchenos.passport/0.2",
+    "schema": "kitchenos.passport/0.3",
     "generator": {
       "name": "kitchenos-passport",
-      "version": "0.2.0"
+      "version": "0.3.0"
     },
     "projectId": "demo-F05",
     "projectName": "Projet fictif F05",
     "revision": 1,
-    "revisionChecksum": "sha256:f00e4c414459a7981335e366b0a8a28ff1a4b19a9f54b169f69270d6ca4c70e7",
-    "contentChecksum": "sha256:f00e4c414459a7981335e366b0a8a28ff1a4b19a9f54b169f69270d6ca4c70e7",
+    "revisionChecksum": "sha256:7350aa16db54475a43b21e6cdd659a8718eb8e31f5ab49ef2140dc5f4a668db2",
+    "contentChecksum": "sha256:7350aa16db54475a43b21e6cdd659a8718eb8e31f5ab49ef2140dc5f4a668db2",
     "withheld": {
       "files": 0,
       "inspirations": 0
@@ -18,14 +18,35 @@
     "history": [],
     "generatedAt": "2026-12-08T12:00:00.000Z",
     "ruleset": {
-      "id": "kitchenos-room",
-      "version": "0.1.1-L1",
+      "id": "kitchenos",
+      "version": "0.2.0-L3",
       "params": {
         "closureToleranceMm": 1,
         "angleSumToleranceDeg": 0.01,
         "unitSuspicionMaxWallMm": 1000,
-        "unitOutlierRatio": 0.125
+        "unitOutlierRatio": 0.125,
+        "layoutToleranceMm": 1,
+        "passageComfortTargetMm": 900
       }
+    },
+    "sourceSchemaVersion": 3,
+    "layout": {
+      "moduleCount": 0,
+      "sceneDigest": "sha256:653f3df996d22df3aa00a8e92c4aa8041c9bdef61626140b59d5381885b3b74f",
+      "catalog": {
+        "id": "kitchenos-generic",
+        "version": "0.1.0"
+      },
+      "rulesets": [
+        {
+          "id": "kitchenos-room",
+          "version": "0.1.1-L1"
+        },
+        {
+          "id": "kitchenos-layout",
+          "version": "0.1.0-L3"
+        }
+      ]
     },
     "derived": {
       "traceStatus": "closed",
@@ -229,6 +250,10 @@
       {
         "path": "$.discovery.usages",
         "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.layout.worktopOverhangMm",
+        "reason": "not_yet_asked"
       }
     ],
     "budget": {
@@ -253,7 +278,7 @@
     ]
   },
   "content": {
-    "schemaVersion": 2,
+    "schemaVersion": 3,
     "name": "Projet fictif F05",
     "room": {
       "id": "room-F05",
@@ -478,7 +503,22 @@
     "sources": {
       "files": [],
       "inspirations": []
+    },
+    "layout": {
+      "modules": [],
+      "worktopOverhangMm": {
+        "kind": "unknown",
+        "unknownReason": "not_yet_asked",
+        "provenance": {
+          "sourceType": "user_input",
+          "sourceRef": null,
+          "enteredBy": "fixture",
+          "enteredAt": "2026-12-08T00:00:00.000Z",
+          "verificationStatus": "declared"
+        }
+      },
+      "refusedProposals": []
     }
   },
-  "exportChecksum": "sha256:e6794e7d0878769a240b36a371ab16fd73d6ae7b337eb4fe4389ac6b88a6cf1c"
+  "exportChecksum": "sha256:c4981a5cbd595281f2009a905d9b29dc9c0a3d17a4b182ade45d1fb236b3e108"
 }

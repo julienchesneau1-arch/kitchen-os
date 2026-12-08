@@ -13,7 +13,7 @@ import type {
   SwingSpec,
   Wall,
 } from '@kitchenos/domain';
-import { emptyDiscovery, emptySources, known, provenance, SCHEMA_VERSION, unknown } from '@kitchenos/domain';
+import { emptyDiscovery, emptyLayout, emptySources, known, provenance, SCHEMA_VERSION, unknown } from '@kitchenos/domain';
 import { surveyFromPolygon, vec } from '@kitchenos/geometry';
 import type { Vec2 } from '@kitchenos/geometry';
 
@@ -84,6 +84,7 @@ export function content(id: string, r: Room, budget: BudgetDeclaration = budgetU
     budget,
     discovery: emptyDiscovery(FIXTURE_TIME, 'fixture'),
     sources: emptySources(),
+    layout: emptyLayout(FIXTURE_TIME, 'fixture'),
   };
 }
 
@@ -160,6 +161,9 @@ export const ROOM_FIXTURES = {
 
 export type FixtureId = keyof typeof ROOM_FIXTURES;
 
+/** Constructeurs internes exposés au corpus synthétique L3 (mêmes provenances `fixture_synthetic`). */
+export const fixtureBuilders = { walls, room, opening, known: k, unknown: u, provenance: fp } as const;
+
 /* ------------------------------ Dossier complet (L2) ------------------------------ */
 
 /**
@@ -213,3 +217,6 @@ export function dossierContent(): ProjectContent {
     },
   };
 }
+
+export * from './corpus';
+export * from './layout';

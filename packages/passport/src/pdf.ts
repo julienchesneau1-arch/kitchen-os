@@ -11,6 +11,8 @@ import { add, placeSpanOnWall, scale as vscale, wallRectangle } from '@kitchenos
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
+import { buildScene, wallAttachment } from '@kitchenos/layout';
+import type { Scene } from '@kitchenos/layout';
 import type { PassportSnapshot } from './snapshot';
 import { buildReentrySheet, rowCells } from './reentry';
 import { budgetText, discoveryAnswers, dossierOverview, preferenceLines } from './dossier';
@@ -27,6 +29,10 @@ const MUTED = rgb(0.4, 0.4, 0.4);
 const RED = rgb(0.75, 0.1, 0.1);
 const BLUE = rgb(0.1, 0.3, 0.7);
 const AMBER = rgb(0.65, 0.4, 0.0);
+const OAK = rgb(0.55, 0.37, 0.19);
+const FAMILY_FILL: Readonly<Record<string, RGB>> = {
+  base: rgb(0.94, 0.89, 0.82), wall: rgb(0.97, 0.95, 0.91), tall: rgb(0.86, 0.78, 0.66), island: rgb(0.91, 0.84, 0.74), filler: rgb(0.9, 0.9, 0.9),
+};
 
 /** Remplace les caractères hors WinAnsi (polices standard PDF) ; jamais d'exception de rendu. */
 function makeSanitizer(font: PDFFont): (s: string) => string {
@@ -199,6 +205,111 @@ function drawPlan(ctx: Ctx, page: PDFPage, room: Room) {
   text(ctx, page, `Hauteur sous plafond : ${ceil === null ? 'inconnue' : `${fmtInt(ceil)} mm`}`, MARGIN, 74, 8);
 }
 
+/* --------------------------- Implantation (L3) --------------------------- */
+
+/** Vue de dessus de l'implantation, dérivée de la SCÈNE unique (mêmes coordonnées que 2D/3D). */
+function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
+  const box = { x: MARGIN + 20, y: 90, w: PAGE[0] - 2 * MARGIN - 40, h: PAGE[1] - 90 - 110 };
+  const pts = scene.walls.flatMap((w) => [w.a, w.b]).concat(scene.modules.flatMap((m) => m.footprint));
+  if (pts.length < 2) {
+    text(ctx, page, 'Implantation non traçable : relevé incomplet.', box.x, box.y + box.h / 2, 12, { color: RED });
+    return;
+  }
+  const minX = Math.min(...pts.map((p) => p.x));
+  const minY = Math.min(...pts.map((p) => p.y));
+  const w = Math.max(1, Math.max(...pts.map((p) => p.x)) - minX);
+  const h = Math.max(1, Math.max(...pts.map((p) => p.y)) - minY);
+  const sc = chooseScale(w, h, { w: box.w, h: box.h });
+  const k = PT_PER_MM / sc.denominator;
+  const ox = box.x + (box.w - w * k) / 2;
+  const oy = box.y + (box.h - h * k) / 2;
+  const P = (v: Vec2) => ({ x: ox + (v.x - minX) * k, y: oy + (v.y - minY) * k });
+  for (const wl of scene.walls) page.drawLine({ start: P(wl.a), end: P(wl.b), thickness: 2.2, color: INK, lineCap: LineCapStyle.Round });
+  for (const o of scene.openings) {
+    page.drawLine({ start: P(o.a), end: P(o.b), thickness: 5, color: rgb(1, 1, 1) });
+    page.drawLine({ start: P(o.a), end: P(o.b), thickness: 1.6, color: BLUE });
+  }
+  for (const ob of scene.obstacles) {
+    const poly = ob.footprint.map(P);
+    poly.forEach((q, i) => page.drawLine({ start: q, end: poly[(i + 1) % poly.length]!, thickness: 0.8, color: AMBER }));
+  }
+  // Meubles au sol d'abord, puis meubles hauts (contour pointillé, au-dessus).
+  const order = [...scene.modules].sort((a, b) => (a.zMin > 0 ? 1 : 0) - (b.zMin > 0 ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const m of order) {
+    const poly = m.footprint.map(P);
+    const high = m.zMin > 0;
+    const path = `M ${poly.map((q) => `${q.x} ${PAGE[1] - q.y}`).join(' L ')} Z`;
+    if (high) page.drawSvgPath(path, { x: 0, y: PAGE[1], borderColor: OAK, borderWidth: 0.6, borderDashArray: [2, 2] });
+    else page.drawSvgPath(path, { x: 0, y: PAGE[1], color: FAMILY_FILL[m.family ?? 'base'] ?? OAK, borderColor: OAK, borderWidth: 0.9 });
+    page.drawLine({ start: P(m.front.a), end: P(m.front.b), thickness: 1.8, color: OAK });
+    const c = poly.reduce((acc, q) => ({ x: acc.x + q.x / poly.length, y: acc.y + q.y / poly.length }), { x: 0, y: 0 });
+    // Étiquette posée seulement si elle tient dans l'emprise (sinon : voir la liste des modules).
+    const bw = Math.max(...poly.map((q) => q.x)) - Math.min(...poly.map((q) => q.x));
+    const bh = Math.max(...poly.map((q) => q.y)) - Math.min(...poly.map((q) => q.y));
+    const tw = ctx.font.widthOfTextAtSize(m.id, 6);
+    if (tw + 2 <= bw) text(ctx, page, m.id, c.x - tw / 2, c.y - 2, 6, { color: INK });
+    else if (tw + 2 <= bh) text(ctx, page, m.id, c.x + 2, c.y - tw / 2, 6, { color: INK, rotate: 90 });
+  }
+  const scaleLabel = sc.standard
+    ? `Échelle 1:${sc.denominator} sur A4 — implantation préliminaire, ne pas mesurer sur le plan.`
+    : `Échelle ajustée (~1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
+  text(ctx, page, scaleLabel, MARGIN, 62, 8, { color: MUTED });
+  text(ctx, page, 'Trait épais = façade. Pointillé = meuble haut. Bleu = ouvertures, ambre = éléments fixes. Modules génériques : dimensions à valider, aucun prix ni référence fabricant.', MARGIN, 50, 7, { color: MUTED });
+  if (scene.unplaced.length) text(ctx, page, `Non représentés faute de données : ${scene.unplaced.map((u) => u.id).join(', ')}.`, MARGIN, 74, 8, { color: RED });
+}
+
+/** Vue axonométrique filaire (indicative, non cotée), même scène. Projection isométrique 30°. */
+function drawLayoutAxo(ctx: Ctx, page: PDFPage, scene: Scene) {
+  const c30 = Math.cos(Math.PI / 6);
+  const s30 = 0.5;
+  const proj = (x: number, y: number, z: number) => ({ x: (x - y) * c30, y: (x + y) * s30 + z });
+  type Edge = readonly [{ x: number; y: number }, { x: number; y: number }, RGB, number];
+  const edges: Edge[] = [];
+  const box = (fp: readonly Vec2[], z0: number, z1: number, color: RGB, t: number) => {
+    const lo = fp.map((p) => proj(p.x, p.y, z0));
+    const hi = fp.map((p) => proj(p.x, p.y, z1));
+    for (let i = 0; i < fp.length; i++) {
+      const j = (i + 1) % fp.length;
+      edges.push([lo[i]!, lo[j]!, color, t], [hi[i]!, hi[j]!, color, t], [lo[i]!, hi[i]!, color, t]);
+    }
+  };
+  for (const w of scene.walls) edges.push([proj(w.a.x, w.a.y, 0), proj(w.b.x, w.b.y, 0), INK, 1.2]);
+  for (const ob of scene.obstacles) box(ob.footprint, ob.zMin, ob.zMax, AMBER, 0.6);
+  for (const m of scene.modules) box(m.footprint, m.zMin, m.zMax, OAK, 0.7);
+  const area = { x: MARGIN + 20, y: 90, w: PAGE[0] - 2 * MARGIN - 40, h: PAGE[1] - 90 - 110 };
+  if (edges.length === 0) {
+    text(ctx, page, 'Aucun élément à représenter.', area.x, area.y + area.h / 2, 12, { color: MUTED });
+    return;
+  }
+  const all = edges.flatMap((e) => [e[0], e[1]]);
+  const minX = Math.min(...all.map((p) => p.x));
+  const minY = Math.min(...all.map((p) => p.y));
+  const W = Math.max(1, Math.max(...all.map((p) => p.x)) - minX);
+  const H = Math.max(1, Math.max(...all.map((p) => p.y)) - minY);
+  const k = Math.min(area.w / W, area.h / H);
+  const T = (p: { x: number; y: number }) => ({ x: area.x + (area.w - W * k) / 2 + (p.x - minX) * k, y: area.y + (area.h - H * k) / 2 + (p.y - minY) * k });
+  for (const [a, b, color, t] of edges) page.drawLine({ start: T(a), end: T(b), thickness: t, color });
+  text(ctx, page, 'Vue axonométrique filaire, indicative et non cotée — générée depuis la même scène que le plan et la vue 3D.', MARGIN, 62, 8, { color: MUTED });
+  const ceil = scene.walls[0]?.heightMm ?? null;
+  text(ctx, page, ceil === null ? 'Hauteur des murs inconnue : murs représentés au sol uniquement.' : 'Murs représentés au sol (hauteur sous plafond : voir plan coté).', MARGIN, 50, 7, { color: MUTED });
+}
+
+function moduleLines(content: ProjectContent, frames: ReturnType<typeof analyzeRoom>['frames']): string[] {
+  if (content.layout.modules.length === 0) return ['Aucun module dans cette révision : implantation non commencée.'];
+  return content.layout.modules.map((m) => {
+    const att = wallAttachment(m, frames);
+    const where = att ? `${content.room.walls[att.wallIndex]!.label} à ${fmtInt(att.offsetMm)} mm` : 'non adossé (îlot ou position libre)';
+    const ref = m.catalogRef ? `variante ${m.catalogRef.variantId}` : 'sans référence catalogue';
+    const clr =
+      m.front.kind === 'none' || m.front.kind === 'open'
+        ? 'sans ouvrant'
+        : m.front.clearanceMm.kind === 'known'
+          ? `${fmtInt(m.front.clearanceMm.value)} mm`
+          : 'INCONNU';
+    return `${m.id} — ${m.label} (${ref}) — L ${fmtInt(m.widthMm)} × P ${fmtInt(m.depthMm)} × H ${fmtInt(m.heightMm)}, élévation ${fmtInt(m.elevationMm)} — x ${fmtInt(m.xMm)}, y ${fmtInt(m.yMm)}, rotation ${String(m.rotationDeg).replace('.', ',')}° — ${where} — débattement façade ${clr} — provenance ${m.provenance.sourceType}`;
+  });
+}
+
 /* --------------------------- Fiche de ressaisie --------------------------- */
 
 const RS_HEAD = ['N°', 'Élément', 'Mur', 'Repère', 'Type', 'Début mur', 'Long./larg.', 'Haut.', 'Allège/élév.', 'Prof.', 'Angle fin', 'Vantail', 'Remarques'] as const;
@@ -317,7 +428,7 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, fullContent:
   const fixed = new Date(snapshot.generatedAt);
   doc.setTitle(ctx.clean(`Passport ${snapshot.projectName} — révision ${snapshot.revision}`));
   doc.setSubject(snapshot.contentChecksum);
-  doc.setKeywords([`revision:${snapshot.revision}`, `project:${snapshot.projectId}`, `schema:${snapshot.schema}`]);
+  doc.setKeywords([`revision:${snapshot.revision}`, `project:${snapshot.projectId}`, `schema:${snapshot.schema}`, `scene:${snapshot.layout.sceneDigest}`]);
   doc.setProducer(`${snapshot.generator.name} ${snapshot.generator.version}`);
   doc.setCreator(`${snapshot.generator.name} ${snapshot.generator.version}`);
   doc.setCreationDate(fixed);
@@ -372,6 +483,33 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, fullContent:
   pages.push(p2);
   header(ctx, p2, 'Plan coté (préliminaire)', snapshot);
   drawPlan(ctx, p2, content.room);
+
+  // Implantation (L3) — une seule scène pour la vue de dessus, l'axonométrie et la liste (PRD T09, DATA-03).
+  const analysis = analyzeRoom(content.room);
+  const scene = buildScene(content, analysis);
+  const pl = doc.addPage(PAGE);
+  pages.push(pl);
+  header(ctx, pl, 'Implantation (préliminaire) — vue de dessus', snapshot);
+  drawLayoutPlan(ctx, pl, scene);
+  const pa = doc.addPage(PAGE);
+  pages.push(pa);
+  header(ctx, pa, 'Implantation — vue axonométrique indicative', snapshot);
+  drawLayoutAxo(ctx, pa, scene);
+  pages.push(
+    ...drawSections(ctx, 'Implantation — modules', snapshot, [
+      { title: `Modules (repère pièce, mm) · scène ${snapshot.layout.sceneDigest}`, lines: moduleLines(content, analysis.frames) },
+      {
+        title: 'Conventions',
+        lines: [
+          'Position = coin arrière gauche du module ; rotation dans le sens trigonométrique ; x le long du Mur 1, y vers l’intérieur.',
+          `Catalogue ${snapshot.layout.catalog.id} ${snapshot.layout.catalog.version} : variantes génériques, dimensions à valider, aucun prix ni référence fabricant.`,
+          `Débord du plan de travail : ${content.layout.worktopOverhangMm.kind === 'known' ? `${fmtInt(content.layout.worktopOverhangMm.value)} mm` : 'INCONNU (passages non certifiés)'}.`,
+          'Passages : cible de confort 900 mm déclarée (H-20) — ce n’est pas une norme d’accessibilité PMR.',
+          `Propositions refusées par le client (non reproposées) : ${content.layout.refusedProposals.length}.`,
+        ],
+      },
+    ]),
+  );
 
   // Découverte et préférences (S02)
   const disc = content.discovery;

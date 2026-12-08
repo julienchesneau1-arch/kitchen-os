@@ -18,10 +18,12 @@ import type {
   UnknownReason,
   UtilityKind,
 } from '@kitchenos/domain';
-import { RULESET } from '@kitchenos/rules';
+import { analyzeRoom, LAYOUT_RULESET, RULESET } from '@kitchenos/rules';
+import { wallAttachment } from '@kitchenos/layout';
 import type { PassportSnapshot } from './snapshot';
 
-export const REENTRY_FORMAT = 'kitchenos.reentry-sheet/0.1' as const;
+/** 0.2 (L3) : section « Module » (implantation) ajoutée en fin de fiche. */
+export const REENTRY_FORMAT = 'kitchenos.reentry-sheet/0.2' as const;
 
 /** Une cellule : nombre saisi, texte, inconnu (avec motif) ou sans objet. */
 export type ReentryCell =
@@ -30,7 +32,7 @@ export type ReentryCell =
   | { readonly t: 'num'; readonly v: number }
   | { readonly t: 'text'; readonly v: string };
 
-export type ReentrySection = 'room' | 'wall' | 'opening' | 'obstacle' | 'utility' | 'level_change';
+export type ReentrySection = 'room' | 'wall' | 'opening' | 'obstacle' | 'utility' | 'level_change' | 'module';
 
 export interface ReentryRow {
   readonly step: number;
@@ -67,6 +69,7 @@ export const SECTION_FR: Readonly<Record<ReentrySection, string>> = Object.freez
   obstacle: 'Élément fixe',
   utility: 'Réseau',
   level_change: 'Dénivelé',
+  module: 'Module',
 });
 
 const OPENING_FR: Readonly<Record<OpeningType, string>> = {
@@ -122,7 +125,7 @@ export const UNKNOWN_REASON_FR: Readonly<Record<UnknownReason, string>> = Object
   contested: 'contesté',
 });
 
-const RULE_TITLE: ReadonlyMap<string, string> = new Map(RULESET.rules.map((r) => [r.id, r.title] as const));
+const RULE_TITLE: ReadonlyMap<string, string> = new Map([...RULESET.rules, ...LAYOUT_RULESET.rules].map((r) => [r.id, r.title] as const));
 
 const NA: ReentryCell = { t: 'na' };
 const num = (v: number): ReentryCell => ({ t: 'num', v });
@@ -236,6 +239,32 @@ export function buildReentrySheet(snapshot: PassportSnapshot, content: ProjectCo
 
   for (const lc of [...room.levelChanges].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     rows.push({ ...base, section: 'level_change', ref: lc.id, kind: lc.description, heightMm: cell(lc.heightDifferenceMm), notes: ruleNotes('level_change', lc.id) });
+  }
+
+  // Implantation (L3) : modules dans l'ordre du modèle ; position exacte rappelée en remarque (repère pièce).
+  const frames = analyzeRoom(room).frames;
+  for (const m of content.layout.modules) {
+    const att = wallAttachment(m, frames);
+    const wl = att ? room.walls[att.wallIndex]!.label : '';
+    rows.push({
+      ...base,
+      section: 'module',
+      wall: wl,
+      ref: m.id,
+      kind: m.catalogRef ? `${m.label} (${m.catalogRef.variantId})` : m.label,
+      fromWallStartMm: att ? num(att.offsetMm) : NA,
+      lengthOrWidthMm: num(m.widthMm),
+      heightMm: num(m.heightMm),
+      sillOrElevationMm: num(m.elevationMm),
+      depthMm: num(m.depthMm),
+      notes: [
+        `Position x=${m.xMm} y=${m.yMm} mm, rotation ${formatNumberFr(m.rotationDeg)}° (repère pièce)`,
+        att ? 'Adossé au mur' : 'Non adossé à un mur (îlot ou position libre)',
+        m.catalogRef ? `Variante générique ${m.catalogRef.catalogId}@${m.catalogRef.catalogVersion}#${m.catalogRef.variantId} — dimensions à valider, aucune référence fabricant` : 'Sans référence catalogue : correspondance à établir',
+        `État : ${m.state === 'existing' ? 'existant' : 'projeté'}`,
+        ...ruleNotes('module', m.id),
+      ],
+    });
   }
 
   // Avertissements de tête : rien n'est corrigé, tout est signalé.

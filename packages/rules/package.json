@@ -7,7 +7,9 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@kitchenos/catalog": "0.1.0",
     "@kitchenos/domain": "0.1.0",
-    "@kitchenos/geometry": "0.1.0"
+    "@kitchenos/geometry": "0.1.0",
+    "@kitchenos/layout": "0.1.0"
   }
 }

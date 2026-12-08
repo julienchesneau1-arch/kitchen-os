@@ -1,5 +1,5 @@
 /** Outils de test du serveur : application en mémoire, horloge pilotable, journal capturé. Aucun réseau. */
-import { emptyDiscovery, emptyRoom, emptySources, unknownBudget } from '@kitchenos/domain';
+import { emptyDiscovery, emptyLayout, emptyRoom, emptySources, unknownBudget } from '@kitchenos/domain';
 import type { ProjectContent } from '@kitchenos/domain';
 import { content as fixtureContent, ROOM_FIXTURES } from '@kitchenos/fixtures';
 import { createApp, createLogger, SERVER_QUOTAS } from '../src/index';
@@ -25,7 +25,7 @@ export function sampleContent(): ProjectContent {
 
 export function blankContent(): ProjectContent {
   const at = T0.toISOString();
-  return { schemaVersion: 2, name: 'Projet fictif vierge', room: emptyRoom('room-1', 'Cuisine', at), budget: unknownBudget(at), discovery: emptyDiscovery(at), sources: emptySources() };
+  return { schemaVersion: 3, name: 'Projet fictif vierge', room: emptyRoom('room-1', 'Cuisine', at), budget: unknownBudget(at), discovery: emptyDiscovery(at), sources: emptySources(), layout: emptyLayout(at) };
 }
 
 export async function harness(opts: { quotas?: Quotas } = {}): Promise<Harness> {

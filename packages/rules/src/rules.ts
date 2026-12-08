@@ -13,7 +13,7 @@ import type { RoomAnalysis, RuleParams } from './analyze';
 
 export type RuleStatus = 'PASS' | 'FAIL' | 'UNKNOWN' | 'NOT_APPLICABLE';
 export type Severity = 'info' | 'warning' | 'blocks_technical_export';
-export type SubjectKind = 'room' | 'wall' | 'opening' | 'obstacle' | 'level_change' | 'utility';
+export type SubjectKind = 'room' | 'wall' | 'opening' | 'obstacle' | 'level_change' | 'utility' | 'module';
 
 export interface RuleResult {
   readonly ruleId: string;
