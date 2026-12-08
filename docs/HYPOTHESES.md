@@ -53,4 +53,4 @@ Règle : une hypothèse ne devient VERIFIED qu'avec une preuve (source datée ou
 | ID | Énoncé | Statut | Propriétaire | Validation |
 |---|---|---|---|---|
 | H-26 | Next 16.5.1 en export statique est acceptable à la place de « Next 14 » par défaut (CVE critiques sur 14.x) | HYPOTHESIS (décision CTO réversible) | CTO ; information de Julien | `evidence/runs/npm-audit.log` |
-| H-27 | KitchenOS vit dans un dépôt privé dédié, et non dans CAO-LEGO | **DECLARED** (décision Julien le 2026-12-08) | Julien | Dépôt `kitchenos` ; historique conservé |
+| H-27 | KitchenOS vit dans un dépôt privé dédié, et non dans CAO-LEGO | **DECLARED** (décision Julien le 2026-12-08) | Julien | Dépôt privé `julienchesneau1-arch/kitchen-os` ; historique conservé (`git subtree split`) |

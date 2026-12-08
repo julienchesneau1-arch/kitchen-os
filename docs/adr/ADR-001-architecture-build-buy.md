@@ -113,4 +113,4 @@ Ils ne sont **pas** livrés dans l'export statique : `images.unoptimized: true`,
 | Périmètre budgétaire | Non éditable dans l'UI |
 | Mesure de performance | Conteneur headless, pas le desktop de référence |
 
-**Dépôt** : d'abord hébergé dans `kitchenos/` d'un dépôt sans rapport (CAO-LEGO), puis déplacé avec son historique vers un dépôt privé dédié, sur décision de Julien le 2026-12-08.
+**Dépôt** : d'abord hébergé dans `kitchenos/` d'un dépôt sans rapport (CAO-LEGO), puis déplacé avec son historique vers le dépôt privé dédié `julienchesneau1-arch/kitchen-os`, sur décision de Julien le 2026-12-08.

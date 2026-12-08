@@ -14,7 +14,7 @@
 
 | Étape | Livrable | Sortie |
 |---|---|---|
-| L0.1 | Isolation dans `kitchenos/`, puis déplacement vers un dépôt privé dédié avec son historique (décision de Julien) | Dépôt CAO-LEGO restauré à l'identique |
+| L0.1 | Isolation dans `kitchenos/` de CAO-LEGO, puis déplacement vers le dépôt privé dédié `kitchen-os` avec son historique (décision de Julien) | CAO-LEGO restauré à l'identique |
 | L0.2 | ADR-001 architecture et build/buy | `docs/adr/ADR-001-architecture-build-buy.md` |
 | L0.3 | Vérification des sources officielles Winner | `docs/G0_WINNER_REPORT.md` → **BLOCKED**, fallback PDF / JSON |
 | L0.4 | Contrats géométriques et modèle canonique (`Measured<T>`, provenance, révisions) | `packages/geometry`, `packages/domain` |

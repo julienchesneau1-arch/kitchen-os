@@ -22,15 +22,19 @@
 
 ## 2. Commits
 
+Empreintes dans `julienchesneau1-arch/kitchen-os`. L'historique a été extrait de CAO-LEGO par `git subtree split` ; les empreintes d'origine sont entre parenthèses.
+
 | Commit | Contenu |
 |---|---|
-| `d6055e0` | KitchenOS L0/L1 : code, tests, documents, preuves (107 fichiers, sous `kitchenos/` + 1 ligne dans `.dockerignore`) |
-| (ce commit) | Ce rapport |
+| `40838d8` (`d6055e0`) | KitchenOS L0/L1 : code, tests, documents, preuves |
+| `9a95e56` (`d3c04c4`) | Rapport de lot L1 |
+| `68dec21` (`fa9631f`) | Décisions de Julien : H-10/H-12/H-14 validés, G0 HOLD prolongé |
+| `b8fe11c` (`e4a5503`) | Réponses de Julien consignées dans ce rapport |
+| (suivant) | Déplacement vers le dépôt dédié, preuves régénérées depuis un clone neuf |
 
 ## 3. Commandes exactes
 
 ```bash
-cd kitchenos
 npm ci                     # 155 paquets, versions figées (package-lock.json)
 npm run verify             # = node scripts/verify.mjs
 # Étapes individuelles :
@@ -98,7 +102,7 @@ Résultats bruts dans `evidence/runs/`.
 | 7 | Budget | Le périmètre (mobilier, électroménager, plan de travail) n'est pas éditable dans l'UI. Il reste vide (non déclaré) pour un projet créé dans l'UI |
 | 8 | Débattement de porte | Non modélisé en 2D (règles M03-04 en L3) |
 | 9 | Plan | Cotes des murs verticaux tournées à 90°, lisibles en penchant la tête : convention à valider |
-| 10 | Dépôt | KitchenOS hébergé dans un dépôt sans rapport (CAO-LEGO) |
+| 10 | Dépôt | Résolu : déplacé dans le dépôt privé dédié `kitchen-os` (historique conservé) |
 
 ## 7. UNKNOWN
 
@@ -119,8 +123,8 @@ Résultats bruts dans `evidence/runs/`.
 
 | Question | Décision | Suite |
 |---|---|---|
-| Q1 Dépôt | Dépôt privé dédié | Historique extrait (`git subtree split`). La création du dépôt est refusée au jeton de la session (HTTP 403) : Julien crée le dépôt vide, puis le transfert est fait |
-| Q2 Seuils | H-10, H-12, H-14 validés | Statut DECLARED ; R-ROOM-002 et R-UNIT-001 en 1.0.1 ; jeu de règles 0.1.1-L1 ; golden PDF mis à jour (commit `fa9631f`) |
+| Q1 Dépôt | Dépôt privé dédié | Julien a créé `kitchen-os` (le jeton de la session ne pouvait pas, HTTP 403) ; historique poussé sur `main`, vérifié depuis un clone neuf ; `kitchenos/` retiré de CAO-LEGO |
+| Q2 Seuils | H-10, H-12, H-14 validés | Statut DECLARED ; R-ROOM-002 et R-UNIT-001 en 1.0.1 ; jeu de règles 0.1.1-L1 ; golden PDF mis à jour (commit `68dec21`) |
 | Q3 Winner | HOLD prolongé | Aucune demande à l'éditeur ; démonstrations G2 sur le PDF / JSON générique |
 
 ## 9. Prochaine décision (Julien)
