@@ -1,11 +1,12 @@
 # Rapport G0 — Intégration Winner
 
-**Statut : BLOCKED.** Fallback actif : dossier Passport PDF + JSON générique (livré en L1). Intégration : **HOLD**.
+**Statut : BLOCKED** (aucun accès autorisé à ce jour). Fallback actif : Passport PDF + JSON générique + **fiche de ressaisie** (PDF + CSV). Intégration : **demande à l'éditeur levée de HOLD**, envoi par Julien.
 
-> **Décision de Julien, 2026-12-08 : HOLD prolongé.**
-> - La demande à l'éditeur (§5) n'est pas lancée.
-> - Les démonstrations G2 se font avec le dossier PDF / JSON générique.
-> - Le protocole du §4 reste prêt et ne sera exécuté qu'avec un accès autorisé.
+> **Décision de Julien, 2026-12-08 (2ᵉ arbitrage) : A + B en parallèle.** Elle remplace le « HOLD prolongé » du même jour.
+> - **A** : Julien envoie la demande de partenariat à l'éditeur (brouillon §5.1). Envoi par Julien uniquement ; la session ne contacte personne.
+> - **B** : fiche de ressaisie générique livrée : page du Passport PDF + export CSV (`packages/passport/src/reentry.ts`, tests [L1-RS-01] à [L1-RS-12]). Aucun nom de logiciel tiers.
+> - **Pas de compte Winner** chez Julien : l'environnement de test doit être demandé à l'éditeur (point 5 du brouillon).
+> - Le protocole du §4 reste prêt ; il ne sera exécuté qu'avec le schéma officiel et un accès autorisé.
 
 - Date : 2026-12-08.
 - Auteur : CTO (Claude).
@@ -211,6 +212,7 @@ Limites de ces preuves :
 | Image / fond de plan (S8) | — | Matériaux seulement ; aucun calque de plan documenté | Non retenue |
 | API Flex Enterprise (S9) | Extension ou contrat Enterprise | Événements sortants ; aucune écriture de pièce documentée | Non retenue sans confirmation écrite |
 | Dossier PDF / JSON générique | Aucun | **Livré (L1)**. Même repli que celui de l'éditeur (S10) | Fallback actif |
+| Fiche de ressaisie (PDF + CSV, voie B) | Aucun | **Livrée** : relevé rangé dans un ordre de saisie générique ; gain de temps = H-29, non mesuré | Fallback actif |
 
 ## 4. Protocole G0, prêt à exécuter dès accès autorisé
 
@@ -228,7 +230,7 @@ Limites de ces preuves :
 7. **Robustesse.** Tester le doublon, l'import d'une révision, les unités et l'orientation miroir.
 8. **Règle de blocage.** Toute perte inconnue bloque l'export. Aucun libellé « compatible Winner » avant un PASS sur tout le corpus.
 
-## 5. Demande à adresser à l'éditeur (non lancée : HOLD prolongé)
+## 5. Demande à adresser à l'éditeur (levée de HOLD le 2026-12-08 ; envoi par Julien)
 
 Cette démarche revient à Julien : le CTO ne contacte pas de tiers. Éléments à obtenir :
 1. le schéma officiel du JSON « Room definition(s) », versionné, avec exemples autorisés ;

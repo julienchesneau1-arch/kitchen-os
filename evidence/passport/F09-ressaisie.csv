@@ -1,0 +1,20 @@
+﻿# Format;kitchenos.reentry-sheet/0.1
+# Projet;Projet fictif F09
+# Révision;1
+# Empreinte du contenu;sha256:880a5ae8038531f33fecdef1746c1687e3df375fe51644a5d9c5c59bf0ffd39c
+# Généré le;2026-12-08T12:00:00.000Z
+# Convention;"Vue de dessus ; murs parcourus dans le sens trigonométrique (intérieur de la pièce à gauche), dans l’ordre des lignes."
+# Convention;Angle fin = angle intérieur entre ce mur et le mur suivant (90 = angle droit, > 180 = angle rentrant).
+# Convention;Depuis début du mur = distance le long du mur, depuis son point de départ, jusqu’au premier bord de l’élément.
+# Convention;"Toutes les cotes sont en millimètres, telles que saisies ; aucune n’est recalculée ni arrondie, sauf mention « affichage arrondi »."
+# Convention;INCONNU = valeur non fournie (jamais zéro). Case vide = sans objet.
+# ATTENTION;Relevé non exploitable tel quel (tracé interrompu par une cote ou un angle inconnu). Ne pas ressaisir sans vérification sur place.
+# ATTENTION;2 valeur(s) inconnue(s) : marquées INCONNU, à relever sur place.
+# Avertissement;Fiche de ressaisie établie à partir de données déclarées : ni métré certifié, ni devis. Le métré professionnel reste obligatoire.
+
+Étape;Élément;Mur;Repère;Type;Depuis début du mur (mm);Longueur / largeur (mm);Hauteur (mm);Allège / élévation (mm);Profondeur (mm);Angle fin (°);Ouverture du vantail;Remarques
+1;Pièce;;room-F09;Hauteur sous plafond;;;INCONNU;;;;;"INCONNU : non mesuré ; À vérifier : Toutes les longueurs et angles de murs sont renseignés (R-ROOM-001) ; À vérifier : Le relevé ferme (arrivée du dernier mur = départ) (R-ROOM-002) ; À vérifier : Le contour ne se recoupe pas (R-ROOM-005) ; À vérifier : Hauteur sous plafond renseignée (R-ROOM-006)"
+2;Mur;Mur 1;w1;Mur;;4000;;;;90;;
+3;Mur;Mur 2;w2;Mur;;INCONNU;;;;90;;INCONNU : non mesuré
+4;Mur;Mur 3;w3;Mur;;4000;;;;90;;
+5;Mur;Mur 4;w4;Mur;;3000;;;;90;;

@@ -1,22 +1,26 @@
 $ npx vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json
-# exit=0 durée=1264 ms
+# exit=0 durée=1593 ms
 
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/kitchen-os[39m
 
- [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 40[2mms[22m[39m
- [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 118[2mms[22m[39m
- [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 35[2mms[22m[39m
- [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 22[2mms[22m[39m
- [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 299[2mms[22m[39m
- [32m✓[39m tests/architecture.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 157[2mms[22m[39m
+ [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 209[2mms[22m[39m
+ [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 494[2mms[22m[39m
+ [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/architecture.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m8 passed[39m[22m[90m (8)[39m
-[2m      Tests [22m [1m[32m72 passed[39m[22m[90m (72)[39m
-[2m   Start at [22m 16:10:24
-[2m   Duration [22m 697ms[2m (tests 61%, import 27%, transform 9%, worker 3%)[22m
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m83 passed[39m[22m[90m (83)[39m
+[2m   Start at [22m 16:25:04
+[2m   Duration [22m 1.02s[2m (tests 60%, import 30%, transform 7%, worker 3%)[22m
+
+[2m    Isolate [22m [33m9 workers spawned[39m[2m · ~130ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~261ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 JSON report written to /home/user/kitchen-os/evidence/runs/vitest.json
 

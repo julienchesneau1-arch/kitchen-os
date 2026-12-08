@@ -43,7 +43,7 @@
 | Dépôt dédié vs sous-dossier CAO-LEGO | Julien | **Tranché le 2026-12-08 : dépôt privé dédié** |
 | Validation H-10, H-12, H-14 (convention d'ouverture, tolérance 1 mm, heuristique cm) | Julien | **Validés le 2026-12-08** (règles en v1.0.1, jeu de règles 0.1.1-L1) |
 | Persistance serveur (Supabase / PostgreSQL), hébergement, RGPD (ADR-002) | Julien | L2 partage |
-| Démarche éditeur Winner (G0 §5) | Julien | **HOLD prolongé le 2026-12-08** : démonstrations G2 sur le PDF / JSON générique |
+| Démarche éditeur Winner (G0 §5) | Julien | **Relancée le 2026-12-08 (A + B)** : Julien envoie la demande (brouillon G0 §5.1) ; fiche de ressaisie PDF + CSV livrée en attendant |
 
 ## Hors périmètre de cette session (NOT_RUN, motif dans la matrice)
 

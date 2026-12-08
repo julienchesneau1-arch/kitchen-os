@@ -1,0 +1,18 @@
+﻿# Format;kitchenos.reentry-sheet/0.1
+# Projet;Projet fictif F04
+# Révision;1
+# Empreinte du contenu;sha256:6b937cf9b94265a432174c14d972693912aa7b375adbf0233f573b16649b6761
+# Généré le;2026-12-08T12:00:00.000Z
+# Convention;"Vue de dessus ; murs parcourus dans le sens trigonométrique (intérieur de la pièce à gauche), dans l’ordre des lignes."
+# Convention;Angle fin = angle intérieur entre ce mur et le mur suivant (90 = angle droit, > 180 = angle rentrant).
+# Convention;Depuis début du mur = distance le long du mur, depuis son point de départ, jusqu’au premier bord de l’élément.
+# Convention;"Toutes les cotes sont en millimètres, telles que saisies ; aucune n’est recalculée ni arrondie, sauf mention « affichage arrondi »."
+# Convention;INCONNU = valeur non fournie (jamais zéro). Case vide = sans objet.
+# Avertissement;Fiche de ressaisie établie à partir de données déclarées : ni métré certifié, ni devis. Le métré professionnel reste obligatoire.
+
+Étape;Élément;Mur;Repère;Type;Depuis début du mur (mm);Longueur / largeur (mm);Hauteur (mm);Allège / élévation (mm);Profondeur (mm);Angle fin (°);Ouverture du vantail;Remarques
+1;Pièce;;room-F04;Hauteur sous plafond;;;2500;;;;;
+2;Mur;Mur 1;w1;Mur;;4000;;;;90;;
+3;Mur;Mur 2;w2;Mur;;2400;;;;90;;
+4;Mur;Mur 3;w3;Mur;;3300;;;;106,26;;Angle : affichage arrondi (saisi : 106,26020470831196)
+5;Mur;Mur 4;w4;Mur;;2500;;;;73,74;;Angle : affichage arrondi (saisi : 73,73979529168804)

@@ -64,7 +64,7 @@
 | PDF | Impression Chrome headless ; jsPDF ; **pdf-lib** | **Buy : pdf-lib** | Déterministe, sans navigateur ni serveur, MIT. |
 | 3D | Three.js (MIT) ; moteur sous licence | **Différé (L3)** | Comparatif coût, licence et fidélité à produire en L3 (PRD §5). |
 | Persistance | localStorage ; Supabase ; PostgreSQL autogéré | **localStorage (L1)** | Pas de données hors du poste, aucun coût. Le contrat d'API est déjà testé. |
-| Intégration Winner | JSON + extension ; IFC (Revit) ; EGI ; PRW/DRW | **HOLD** | G0 BLOCKED. Fallback : PDF / JSON générique. |
+| Intégration Winner | JSON + extension ; IFC (Revit) ; EGI ; PRW/DRW | **Demande éditeur (Julien)** | G0 BLOCKED. Fallback : PDF / JSON générique + fiche de ressaisie PDF / CSV (format KitchenOS neutre). |
 | UI | Bibliothèque de composants ; **Tailwind + composants maison** | Tailwind 3.4 | Pile par défaut ; aucune dépendance UI supplémentaire. |
 
 ## Dépendances (versions figées, `save-exact`)

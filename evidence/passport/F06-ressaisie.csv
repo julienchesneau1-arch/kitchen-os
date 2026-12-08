@@ -1,0 +1,25 @@
+﻿# Format;kitchenos.reentry-sheet/0.1
+# Projet;Projet fictif F06
+# Révision;1
+# Empreinte du contenu;sha256:870eff36724a15589c372f9345ea1e3e290e57805718243058756227d9b0bd0b
+# Généré le;2026-12-08T12:00:00.000Z
+# Convention;"Vue de dessus ; murs parcourus dans le sens trigonométrique (intérieur de la pièce à gauche), dans l’ordre des lignes."
+# Convention;Angle fin = angle intérieur entre ce mur et le mur suivant (90 = angle droit, > 180 = angle rentrant).
+# Convention;Depuis début du mur = distance le long du mur, depuis son point de départ, jusqu’au premier bord de l’élément.
+# Convention;"Toutes les cotes sont en millimètres, telles que saisies ; aucune n’est recalculée ni arrondie, sauf mention « affichage arrondi »."
+# Convention;INCONNU = valeur non fournie (jamais zéro). Case vide = sans objet.
+# ATTENTION;Des contrôles locaux sont en échec (« À corriger ») : voir la page « Éléments à vérifier » du Passport.
+# ATTENTION;2 valeur(s) inconnue(s) : marquées INCONNU, à relever sur place.
+# Avertissement;Fiche de ressaisie établie à partir de données déclarées : ni métré certifié, ni devis. Le métré professionnel reste obligatoire.
+
+Étape;Élément;Mur;Repère;Type;Depuis début du mur (mm);Longueur / largeur (mm);Hauteur (mm);Allège / élévation (mm);Profondeur (mm);Angle fin (°);Ouverture du vantail;Remarques
+1;Pièce;;room-F06;Hauteur sous plafond;;;2500;;;;;
+2;Mur;Mur 1;w1;Mur;;4000;;;;90;;
+3;Mur;Mur 2;w2;Mur;;3000;;;;90;;
+4;Mur;Mur 3;w3;Mur;;4000;;;;90;;
+5;Mur;Mur 4;w4;Mur;;3000;;;;90;;
+6;Ouverture;Mur 1;swingU;Porte;100;800;2040;0;;;INCONNU;"INCONNU : non mesuré ; À vérifier : Données d’ouverture complètes (hauteur, allège, sens) (R-OPEN-003)"
+7;Ouverture;Mur 1;sillU;Fenêtre;2000;1000;2040;INCONNU;;;vers la pièce, charnière côté début du mur;"INCONNU : non mesuré ; À vérifier : Données d’ouverture complètes (hauteur, allège, sens) (R-OPEN-003) ; À vérifier : Allège + hauteur ≤ hauteur sous plafond (R-OPEN-004)"
+8;Ouverture;Mur 2;out1;Fenêtre;2500;800;2040;0;;;vers la pièce, charnière côté début du mur;À corriger : L’ouverture tient dans son mur (R-OPEN-001)
+9;Ouverture;Mur 3;ovl1;Fenêtre;500;1000;2040;0;;;vers la pièce, charnière côté début du mur;
+10;Ouverture;Mur 3;ovl2;Fenêtre;1200;600;2040;0;;;vers la pièce, charnière côté début du mur;À corriger : Pas de chevauchement d’ouvertures sur un même mur (R-OPEN-002)

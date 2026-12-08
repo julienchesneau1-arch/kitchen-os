@@ -210,3 +210,20 @@ test('[L1-PERF-01] latence saisie → plan redessiné (mesure, conteneur headles
   // Pas d'assertion de seuil : l'environnement n'est pas le desktop de référence. La valeur est consignée.
   expect(result.p95).toBeGreaterThan(0);
 });
+
+test('[L1-RS-12] fiche de ressaisie CSV : téléchargée localement, révision et cotes saisies, aucun nom de logiciel tiers', async ({ page }) => {
+  await freshRoom(page);
+  await fillRectangle(page);
+  await page.getByRole('button', { name: 'Enregistrer la révision' }).click();
+  await expect(page.getByTestId('revision-badge')).toContainText('Révision 1');
+  const dl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Fiche de ressaisie (CSV)' }).click();
+  const d = await dl;
+  expect(d.suggestedFilename()).toBe('kitchenos-fiche-ressaisie-r1.csv');
+  const csv = readFileSync((await d.path())!, 'utf8');
+  expect(csv.startsWith('\uFEFF# Format;kitchenos.reentry-sheet/0.1\r\n')).toBe(true);
+  expect(csv).toContain('\r\n# Révision;1\r\n');
+  expect(csv).toMatch(/\r\n2;Mur;[^;]*;w1;Mur;;4000;;;;90;;/);
+  expect(csv).not.toMatch(/winner/i);
+  await expect(page.getByTestId('status')).toContainText('Fiche de ressaisie CSV générée pour la révision 1.');
+});

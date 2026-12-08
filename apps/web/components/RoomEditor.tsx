@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import Link from 'next/link';
 import type { ProjectContent } from '@kitchenos/domain';
 import { canonicalJson, parseProjectContent } from '@kitchenos/domain';
-import { buildJsonExport, buildSnapshot, renderPassportPdf, verifyJsonExport, EXPORT_FORMAT } from '@kitchenos/passport';
+import { buildJsonExport, buildReentrySheet, buildSnapshot, reentryCsv, renderPassportPdf, verifyJsonExport, EXPORT_FORMAT } from '@kitchenos/passport';
 import type { PassportExport } from '@kitchenos/passport';
 import { content as fixtureContent, ROOM_FIXTURES } from '@kitchenos/fixtures';
 import { initialState, reducer } from '../lib/editor-state';
@@ -92,7 +92,7 @@ export function RoomEditor() {
     return r.workspace;
   }, [ws, state.content]);
 
-  const exportPassport = useCallback(async (kind: 'pdf' | 'json') => {
+  const exportPassport = useCallback(async (kind: 'pdf' | 'json' | 'csv') => {
     setBusy(true);
     try {
       let w = ws;
@@ -102,10 +102,14 @@ export function RoomEditor() {
       const snapshot = await buildSnapshot({ projectId: w.projectId, revision: h.revision, content: h.content, generatedAt: now() });
       if (kind === 'pdf') {
         downloadBytes(await renderPassportPdf(snapshot, h.content), `kitchenos-passport-r${h.revision}.pdf`, 'application/pdf');
-      } else {
+      } else if (kind === 'json') {
         downloadBytes(JSON.stringify(await buildJsonExport(snapshot, h.content), null, 2), `kitchenos-passport-r${h.revision}.json`, 'application/json');
+      } else {
+        downloadBytes(reentryCsv(buildReentrySheet(snapshot, h.content)), `kitchenos-fiche-ressaisie-r${h.revision}.csv`, 'text/csv;charset=utf-8');
       }
-      setStatus(`Passport ${kind.toUpperCase()} généré pour la révision ${h.revision}.`);
+      setStatus(kind === 'csv'
+        ? `Fiche de ressaisie CSV générée pour la révision ${h.revision}.`
+        : `Passport ${kind.toUpperCase()} généré pour la révision ${h.revision}.`);
     } catch (e) {
       setStatus(`Échec de génération : ${e instanceof Error ? e.message : String(e)}`);
     } finally {
@@ -194,6 +198,10 @@ export function RoomEditor() {
               Export vers un logiciel de conception professionnel : <strong>non disponible</strong> (intégration non qualifiée).
               Le Passport PDF et l’export JSON générique restent utilisables.
             </p>
+            <div className="space-y-1">
+              <button type="button" className="btn" onClick={() => void exportPassport('csv')} disabled={busy}>Fiche de ressaisie (CSV)</button>
+              <p className="text-xs text-stone-600">Le relevé rangé dans l’ordre de saisie (murs, ouvertures, éléments fixes, réseaux), pour le recopier dans un logiciel de conception. Aussi incluse dans le Passport PDF.</p>
+            </div>
             <label className="block text-xs">Importer un dossier JSON (KitchenOS)
               <input type="file" accept=".json,application/json" className="mt-1 block text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importJson(f); e.target.value = ''; }} />
             </label>

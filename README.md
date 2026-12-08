@@ -1,6 +1,6 @@
 # KitchenOS — laboratoire L0/L1
 
-Prototype local **Room + Passport** : le client relève sa pièce en millimètres et télécharge un dossier PDF daté et versionné. Le professionnel garde le métré, la conception et le devis.
+Prototype local **Room + Passport** : le client relève sa pièce en millimètres et télécharge un dossier PDF daté et versionné. Le dossier contient une **fiche de ressaisie** (aussi en CSV) : le relevé rangé dans l'ordre de saisie d'un logiciel de conception. Le professionnel garde le métré, la conception et le devis.
 
 **Ce que l'application ne fait pas**
 - Aucun prix.
@@ -40,11 +40,11 @@ La commande enchaîne ces étapes, et journalise chacune dans `evidence/runs/*.l
 |---|---|
 | `PLAN.md` | Plan L0 → L1 et gates |
 | `docs/adr/ADR-001-architecture-build-buy.md` | Architecture, build/buy, dépendances, écart Next 16 |
-| `docs/G0_WINNER_REPORT.md` | G0 Winner **BLOCKED** : sources officielles, protocole, demandes à l'éditeur |
+| `docs/G0_WINNER_REPORT.md` | G0 Winner **BLOCKED** : sources officielles, voies d'import, protocole, brouillon de demande à l'éditeur (non envoyé) |
 | `docs/HYPOTHESES.md` | Registre des hypothèses |
 | `docs/requirements.csv` → `docs/TEST_MATRIX.md` | Exigences ; matrice **générée** depuis les rapports d'exécution |
 | `docs/L1_REPORT.md` | Rapport de lot L1 |
-| `evidence/` | Passports PDF / JSON des fixtures, captures, journaux bruts, mesure de latence |
+| `evidence/` | Passports PDF / JSON et fiches de ressaisie CSV des fixtures, captures, journaux bruts, mesure de latence |
 
 ## Structure
 

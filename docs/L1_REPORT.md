@@ -127,6 +127,19 @@ Résultats bruts dans `evidence/runs/`.
 | Q2 Seuils | H-10, H-12, H-14 validés | Statut DECLARED ; R-ROOM-002 et R-UNIT-001 en 1.0.1 ; jeu de règles 0.1.1-L1 ; golden PDF mis à jour (commit `68dec21`) |
 | Q3 Winner | HOLD prolongé | Aucune demande à l'éditeur ; démonstrations G2 sur le PDF / JSON générique |
 
+### Second arbitrage de Julien (2026-12-08) : import dans Winner
+
+| Question | Décision | Suite |
+|---|---|---|
+| Voie d'import | **A + B en parallèle** (remplace « HOLD prolongé ») | A : Julien envoie la demande (brouillon `docs/G0_WINNER_REPORT.md` §5.1). B : fiche de ressaisie livrée |
+| Compte Winner | Aucun | Environnement de test à demander à l'éditeur |
+
+**Livré pour B (extension du périmètre L1, demandée par Julien)**
+- `packages/passport/src/reentry.ts` : fiche pure et déterministe (ordre : pièce, murs, ouvertures, éléments fixes, réseaux, dénivelés), CSV UTF-8 avec BOM, séparateur « ; », formules tableur neutralisées.
+- Page « Fiche de ressaisie » ajoutée au Passport PDF ; bouton « Fiche de ressaisie (CSV) » dans l'éditeur.
+- Tests : [L1-RS-01] à [L1-RS-11] (vitest), [L1-RS-12] (Playwright). Empreinte golden du PDF F01 mise à jour après relecture visuelle (page ajoutée).
+- Ce qui n'est **pas** prouvé : le gain de temps chez un pro (H-29). Aucun chiffre avant chronométrage.
+
 ## 9. Prochaine décision (Julien)
 
 **Revue L1 → GO / NO-GO.**

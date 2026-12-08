@@ -12,6 +12,7 @@ import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
 import type { PassportSnapshot } from './snapshot';
+import { buildReentrySheet, rowCells } from './reentry';
 
 const PAGE: [number, number] = [841.89, 595.28]; // A4 paysage
 const MARGIN = 40;
@@ -204,6 +205,63 @@ function drawPlan(ctx: Ctx, page: PDFPage, room: Room) {
   text(ctx, page, `Hauteur sous plafond : ${ceil === null ? 'inconnue' : `${fmtInt(ceil)} mm`}`, MARGIN, 74, 8);
 }
 
+/* --------------------------- Fiche de ressaisie --------------------------- */
+
+const RS_HEAD = ['N°', 'Élément', 'Mur', 'Repère', 'Type', 'Début mur', 'Long./larg.', 'Haut.', 'Allège/élév.', 'Prof.', 'Angle fin', 'Vantail', 'Remarques'] as const;
+const RS_W = [24, 50, 44, 40, 92, 48, 50, 40, 52, 38, 40, 80] as const;
+
+/** Tableau paginé de la fiche de ressaisie ; renvoie les pages créées. O(lignes × colonnes). */
+function drawReentryPages(ctx: Ctx, snapshot: PassportSnapshot, content: ProjectContent): PDFPage[] {
+  const sheet = buildReentrySheet(snapshot, content);
+  const usable = PAGE[0] - 2 * MARGIN;
+  const widths = [...RS_W, usable - RS_W.reduce((a, b) => a + b, 0)];
+  const out: PDFPage[] = [];
+  let page!: PDFPage;
+  let y = 0;
+  const SIZE = 7;
+  const LH = SIZE + 2;
+  const newPage = (cont: boolean) => {
+    page = ctx.doc.addPage(PAGE);
+    out.push(page);
+    header(ctx, page, cont ? 'Fiche de ressaisie (suite)' : 'Fiche de ressaisie', snapshot);
+    y = PAGE[1] - MARGIN - 60;
+  };
+  const para = (s: string, size: number, color: RGB = INK, bold = false) => {
+    for (const l of wrap(ctx, s, size, usable)) {
+      text(ctx, page, l, MARGIN, y, size, { color, bold });
+      y -= size + 3;
+    }
+  };
+  const drawRow = (cells: readonly string[], bold: boolean, fill: boolean) => {
+    const lines = cells.map((c, i) => (c ? wrap(ctx, c, SIZE, widths[i]! - 4) : ['']));
+    const h = Math.max(...lines.map((l) => l.length)) * LH + 3;
+    if (y - h < 40) {
+      newPage(true);
+      drawRow(RS_HEAD, true, true);
+    }
+    if (fill) page.drawRectangle({ x: MARGIN, y: y - h + LH - 1, width: usable, height: h, color: rgb(0.93, 0.93, 0.93) });
+    let x = MARGIN;
+    lines.forEach((ls, i) => {
+      ls.forEach((l, j) => {
+        const unknown = l === 'INCONNU';
+        text(ctx, page, l, x + 2, y - j * LH, SIZE, { bold: bold || unknown, color: unknown ? RED : INK });
+      });
+      x += widths[i]!;
+    });
+    page.drawLine({ start: { x: MARGIN, y: y - h + LH - 1 }, end: { x: MARGIN + usable, y: y - h + LH - 1 }, thickness: 0.3, color: MUTED });
+    y -= h;
+  };
+
+  newPage(false);
+  para('Relevé rangé dans un ordre de saisie générique : pièce, murs, ouvertures, éléments fixes, réseaux, dénivelés. Cotes en mm, angles en degrés, valeurs saisies.', 8, MUTED);
+  for (const c of sheet.conventions) para(`• ${c}`, 7, MUTED);
+  for (const w of sheet.warnings) para(`ATTENTION — ${w}`, 8, RED, true);
+  y -= 4;
+  drawRow(RS_HEAD, true, true);
+  for (const r of sheet.rows) drawRow(rowCells(r), false, false);
+  return out;
+}
+
 /* ------------------------------- Document ------------------------------- */
 
 const STATUS_FR: Record<RuleResult['status'], string> = { PASS: 'PASS', FAIL: 'FAIL', UNKNOWN: 'INCONNU', NOT_APPLICABLE: 'N/A' };
@@ -269,7 +327,10 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, content: Pro
   header(ctx, p2, 'Plan coté (préliminaire)', snapshot);
   drawPlan(ctx, p2, content.room);
 
-  // Pages 3+ — Éléments à vérifier
+  // Pages 3+ — Fiche de ressaisie
+  pages.push(...drawReentryPages(ctx, snapshot, content));
+
+  // Pages suivantes — Éléments à vérifier
   let p = doc.addPage(PAGE);
   pages.push(p);
   header(ctx, p, 'Éléments à vérifier', snapshot);

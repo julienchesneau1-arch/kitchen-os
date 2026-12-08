@@ -3,10 +3,10 @@
 > Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.
 > Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. Aucun pourcentage d’avancement.
 
-Exécution vitest : 72/72 passés, 0 échec(s) — 2026-12-08T16:10:24.941Z.
-Exécution Playwright : 15 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T16:10:30.223Z.
+Exécution vitest : 83/83 passés, 0 échec(s) — 2026-12-08T16:25:04.058Z.
+Exécution Playwright : 16 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T16:25:10.303Z.
 
-Exigences : 151 — PASS 76 · FAIL 0 · NOT_RUN 73 · BLOCKED 2.
+Exigences : 163 — PASS 88 · FAIL 0 · NOT_RUN 73 · BLOCKED 2.
 
 | ID | Source | Lot | Exigence | Statut exigence | Propriétaire | Résultat | Tests | Preuve | Note |
 |---|---|---|---|---|---|---|---|---|---|
@@ -146,6 +146,18 @@ Exigences : 151 — PASS 76 · FAIL 0 · NOT_RUN 73 · BLOCKED 2.
 | L1-PROP-03 | CTO (dérivée L1) | L1 | rectangle W×H quelconque : aire exacte W·H, fermeture exacte | HYPOTHESIS | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
 | L1-PROP-04 | CTO (dérivée L1) | L1 | polygone convexe jamais signalé auto-intersectant | HYPOTHESIS | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
 | L1-PROP-05 | CTO (dérivée L1) | L1 | SAT symétrique et nulle après éloignement | HYPOTHESIS | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
+| L1-RS-01 | CTO (dérivée L1) | L1 | ordre de saisie : pièce, murs dans l’ordre du relevé, puis ouvertures triées par mur et position | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-02 | CTO (dérivée L1) | L1 | tri total des ouvertures (F06) : mur 1 par position, puis mur 2, puis mur 3 | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-03 | CTO (dérivée L1) | L1 | inconnu ≠ 0 : cote, sens et allège inconnus rendus « INCONNU », motif en remarque | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-04 | CTO (dérivée L1) | L1 | aucun ajustement silencieux : relevé non fermé (F03) et tracé incomplet (F09) signalés en tête | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-05 | CTO (dérivée L1) | L1 | angle non entier : affichage arrondi déclaré, valeur saisie conservée en remarque | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-06 | CTO (dérivée L1) | L1 | éléments fixes, dénivelé et contrôles en échec reportés sur la ligne concernée (F08, F06) | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-07 | CTO (dérivée L1) | L1 | CSV : BOM UTF-8, séparateur « ; », CRLF, révision et empreinte en tête | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-08 | CTO (dérivée L1) | L1 | déterminisme : mêmes entrées → même CSV, octet pour octet | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-09 | CTO (dérivée L1) | L1 | textes saisis neutralisés (formules tableur) et guillemets échappés | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-10 | CTO (dérivée L1) | L1 | format neutre : aucun nom de logiciel tiers, aucun prix | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-11 | CTO (dérivée L1) | L1 | le Passport PDF contient la fiche de ressaisie avec les cotes saisies et les inconnus | HYPOTHESIS | CTO | **PASS** | 1 | packages/passport/test/reentry.test.ts (vitest) |  |
+| L1-RS-12 | CTO (dérivée L1) | L1 | fiche de ressaisie CSV : téléchargée localement, révision et cotes saisies, aucun nom de logiciel tiers | HYPOTHESIS | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | L1-RUL-01 | CTO (dérivée L1) | L1 | F06 : chevauchement de 300 mm entre ovl1 et ovl2 détecté | HYPOTHESIS | CTO | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | L1-RUL-02 | CTO (dérivée L1) | L1 | F08 : radiateur sous fenêtre sans conflit de hauteur → PASS (pas de faux FAIL) | HYPOTHESIS | CTO | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | L1-RUL-03 | CTO (dérivée L1) | L1 | F09 incomplet : UNKNOWN (jamais PASS) pour fermeture, aire non calculée | HYPOTHESIS | CTO | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
