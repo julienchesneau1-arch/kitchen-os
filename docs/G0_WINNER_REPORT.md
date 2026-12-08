@@ -124,15 +124,93 @@ Limites de ces preuves :
 - Une fois l'accès obtenu, l'export **.DXF du plan** depuis Winner permet une comparaison **automatisée** des coordonnées : import KitchenOS → Winner → DXF → diff avec la source.
 - C'est la méthode retenue pour le protocole du §4.
 
+## 2 bis. Recherche complémentaire (2026-12-08, 16:14Z–16:16Z)
+
+**Méthode**
+- API publique du centre d'aide (Zendesk Help Center), en lecture seule :
+  - recherche : `/api/v2/help_center/articles/search.json?query=…&locale=en-gb` ;
+  - article : `/api/v2/help_center/en-gb/articles/<id>.json`.
+- Requêtes lancées : `dxf import`, `import room definition`, `imapper`, `json`, `room survey`, `simpliplan`, `underlay`, `dwg import`, `import plan image`, `integrator extension`, `api`, `measurement provider`, `edigraph`.
+- Les SHA-256 portent sur le champ `body` de l'API. Ce champ est stable tant que l'article n'est pas modifié ; l'empreinte est donc reproductible à `updated_at` égal.
+- Note sur S1 : l'API indique `updated_at` 2026-03-24T16:39:43Z. La date affichée en §2 (2026-03-12) venait du HTML. Les citations de S1 sont inchangées.
+
+### S6 — L'import JSON de relevé de pièce est une extension « Room Survey » alimentée par des partenaires
+
+| Article | `updated_at` | SHA-256 `body` | Citation verbatim |
+|---|---|---|---|
+| [Release Notes v12.1a5](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/4407335946897) | 2024-02-21 | `309e94007c237128fc126d35189f09d4a59665450a5294e02de5d4e8262c15b0` | « New extension to import Room Survey from SimpliPlan » |
+| [Release Notes v12.2](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/4410473063825) | 2024-02-21 | `796c1c5fb08c651d6b76f217d3709531f8c4ceabfde7be8446cfbb6f132edb0c` | « New possibility to import room survey (JSON files) from SimpliPlan » |
+| [Release Notes v12.2a4](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/6812785002769) | 2024-08-29 | `ce3852551d594f0d2d72fbb74d75a68ad4c0c5f666630ffd156c6966c44d3b2c` | « Enhanced JSON handling for Room Survey » |
+| [Release Notes v12.2a8](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/12453962248209) | 2025-07-21 | `b903cbb678953cb3801735d2b53c34be32a00b28bea62d2b9fe3252010e42733` | « Improved JSON room import functionality regarding different topics » |
+
+**Constat**
+- Trois producteurs du JSON de pièce sont cités officiellement :
+  - iMapper (S1) ;
+  - SimpliPlan (S6) ;
+  - le complément Revit de l'éditeur (S2).
+- Chaque fois, l'import passe par une **extension** activée sur le compte.
+- Le format évolue d'une version à l'autre (v12.2, v12.2a4, v12.2a8). Un adaptateur bâti sans schéma versionné casserait sans préavis.
+- **Conclusion : le « format spécifique » existe, mais il s'obtient par un partenariat avec l'éditeur, comme pour SimpliPlan.** Il ne se devine pas.
+
+### S7 — Import SketchUp : objets 3D uniquement
+
+- Source : [How to import a Sketchup™ model](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/28097003437969), `updated_at` 2026-09-12. SHA-256 `b4ab4448137537dd465282a109191e96d8b79ddffb3f07d4c0588330d74deaf1`.
+- Citations :
+  - « This feature is only available to Winner Flex subscriptions » ;
+  - « Import 3d object > Import 3D object from file ».
+- Constat : cela importe un **objet** placé dans le plan, pas une définition de pièce. **Hors sujet** pour le relevé.
+
+### S8 — Images importées : matériaux uniquement, pas de calque de plan
+
+- Sources :
+  - [How can I add my own image files](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/360010221398), `updated_at` 2026-04-01. SHA-256 `e79825042868b67ae37de614c54137017d9e7a27c59ef8ad42c1505a4f504f0b`.
+  - [How to add a background to a window](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/4411989483921), `updated_at` 2024-12-17. SHA-256 `200f2013aa8ae8ed5fad69055c72e437f591f8f264ee118746fffcb489fb1477`.
+- Citations :
+  - « These can be used as a material to use as a background, such as scenery, or on an object » ;
+  - formats acceptés : « .jpg, .jpeg, .tga, .dds, .png ».
+- Constat :
+  - aucun article ne documente un calque de plan (image ou DXF) à décalquer ;
+  - la recherche `underlay` renvoie **0 résultat**.
+- Voie « fond de plan » : **non documentée → non retenue**.
+
+### S9 — API Flex Enterprise : événements sortants, pas d'écriture de pièce documentée
+
+- Sources :
+  - [Flex Cloud: Create an API key](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/17478758538257), `updated_at` 2026-09-11. SHA-256 `228d277870aab8a30000693f0ce4b25abf22901b1b4ef7debb6a327b6dd09144`.
+  - [How to setup Flex Cloud to integrate with Anthill](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/25001619317137), `updated_at` 2026-08-03. SHA-256 `78f56c1f7943652ae048fd2ce807cfc1f610a03be97f333ad51661926ecae312`.
+- Citations :
+  - « unless you are an Enterprise customer you will need an extension adding to your account » ;
+  - webhooks disponibles : « Design created », « Design updated », « Document created ».
+- Constat :
+  - l'API documentée **émet** des événements vers un tiers (exemple : Anthill) ;
+  - aucune opération documentée ne **crée** une définition de pièce ou un meuble ;
+  - le PRD interdit de supposer le contraire. **Non retenue** sans confirmation écrite de l'éditeur.
+
+### S10 — Design@Web / Showcase 360 : canal client propre à l'éditeur
+
+- Sources :
+  - [Import a Design@Web file into Winner Design](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/360010468418), `updated_at` 2026-08-17. SHA-256 `8b6b8956d67e3b69a129144759f9e0e650a086ea50794844a6605c4ed8d0d1aa`.
+  - [Collaborate: Manage Plans](https://winnerdesign.support.compusoftgroup.com/hc/en-gb/articles/4409344727953), `updated_at` 2026-03-18. SHA-256 `7738e8c6a8af85e59906fefa8722dac41d5eea1ad88d2402876eedf1216c3dbd`.
+- Citations :
+  - « You will also require access to the Showcase 360 extension » ;
+  - « If you do not have access to Showcase 360 you will need to recreate the design in Winner using the PDF files of the plan view ».
+- Constat :
+  - l'éditeur a son propre canal « client → plan → Winner », fermé aux tiers ;
+  - **sans** l'extension, sa propre procédure de repli est la **ressaisie depuis un PDF**. C'est exactement le fallback KitchenOS actuel ;
+  - c'est aussi un **concurrent fonctionnel** de KitchenOS. Il faut l'intégrer au positionnement (décision de Julien).
+
 ## 3. Voies d'intégration — état
 
 | Voie | Accès requis | Faisabilité KitchenOS | Décision |
 |---|---|---|---|
-| JSON « Room definition(s) » | Extension de compte + schéma | Possible **si** schéma et droit fournis | **HOLD**, voie prioritaire à qualifier |
-| IFC | Activation support + IFC issu de Revit | Non (contrainte Revit) | Exclue |
-| PRW / DRW | Fichier issu de Winner | Non (ne pas fabriquer) | Exclue |
-| EGI (Edigraph) | Extension (frais possibles) + format prestataire | Non documenté publiquement | Exclue sauf accord |
-| Dossier PDF / JSON générique | Aucun | **Livré (L1)** | Fallback actif |
+| JSON « Room definition(s) » / extension Room Survey (S1, S6) | Partenariat avec l'éditeur + schéma versionné + extension sur le compte du pro | **Seule voie « format spécifique » réelle.** Précédents : iMapper, SimpliPlan | **HOLD**. Voie prioritaire, demande prête (§5) |
+| IFC (S2) | Activation support + IFC issu de Revit | Non (contrainte Revit) | Exclue |
+| PRW / DRW (S3) | Fichier issu de Winner | Non (ne pas fabriquer) | Exclue |
+| EGI / Edigraph (S4) | Extension (frais possibles) + format prestataire | Non documenté publiquement | Exclue sauf accord |
+| SketchUp .skp (S7) | Abonnement Flex | Objets 3D seulement, pas de pièce | Hors sujet |
+| Image / fond de plan (S8) | — | Matériaux seulement ; aucun calque de plan documenté | Non retenue |
+| API Flex Enterprise (S9) | Extension ou contrat Enterprise | Événements sortants ; aucune écriture de pièce documentée | Non retenue sans confirmation écrite |
+| Dossier PDF / JSON générique | Aucun | **Livré (L1)**. Même repli que celui de l'éditeur (S10) | Fallback actif |
 
 ## 4. Protocole G0, prêt à exécuter dès accès autorisé
 
@@ -160,12 +238,38 @@ Cette démarche revient à Julien : le CTO ne contacte pas de tiers. Éléments 
 5. la liste des attributs conservés ou perdus à l'import : portes, fenêtres, allège, sens, obstacles, hauteurs, niveaux ;
 6. la confirmation qu'aucune API ne permet d'écrire des meubles. Le PRD interdit de supposer le contraire.
 
+### 5.1 Brouillon prêt à envoyer (NON ENVOYÉ)
+
+Envoi par Julien uniquement, via le canal partenaires ou le support de l'éditeur. Les champs entre crochets sont à compléter. Le brouillon n'invoque aucun client ni aucune traction : il n'y en a pas de validés (règle PRD).
+
+> **Objet :** Demande de partenariat technique — import de relevés de pièce (Room Survey / Room definition JSON)
+>
+> Bonjour,
+>
+> Je développe [SOCIÉTÉ], un outil qui aide les particuliers à préparer le relevé de leur pièce avant un rendez-vous chez un cuisiniste : murs, angles, ouvertures, arrivées d'eau et d'électricité, hauteur sous plafond. Le professionnel garde la main sur le métré et le devis ; notre outil ne calcule aucun prix.
+>
+> Vos notes de version mentionnent l'import de relevés JSON (« Room definition(s) », extension Room Survey), déjà proposé avec iMapper et SimpliPlan. Nous souhaiterions que les cuisinistes utilisant Winner puissent importer nos relevés de la même manière, plutôt que de les ressaisir.
+>
+> Pourriez-vous nous indiquer :
+> 1. si un programme partenaire existe pour les producteurs de relevés JSON, et ses conditions (droits d'intégration commerciale, mention de marque, durée) ;
+> 2. le schéma officiel versionné du format, avec des fichiers d'exemple autorisés ;
+> 3. l'extension requise côté cuisiniste, son prix et les versions de Winner / Winner Flex compatibles ;
+> 4. la liste des attributs conservés à l'import (portes, fenêtres, allège, sens d'ouverture, obstacles, hauteurs) ;
+> 5. la possibilité d'obtenir un environnement de test.
+>
+> Nous ne produirons aucun fichier destiné à Winner sans votre schéma officiel et votre accord.
+>
+> Cordialement,
+> [NOM] — [FONCTION] — [SOCIÉTÉ] — [CONTACT]
+
 ## 6. Ce qui n'a PAS été fait, volontairement
 
 - Aucun import ni test Winner.
 - Aucune rétroconception, aucun fichier « Winner » fabriqué.
 - Aucun contact avec l'éditeur.
-- Aucune lecture des formats iMapper ou Edigraph.
+- Aucune lecture des formats iMapper, SimpliPlan ou Edigraph.
+- Aucun appel à l'API Flex (aucune clé, aucun compte).
+- Brouillon §5.1 rédigé, **non envoyé**.
 - Aucun libellé « compatible Winner » dans l'application.
   - Garde-fou testé par `tests/architecture.test.ts`, test [L1-ARCH-05].
   - L'interface affiche « Export vers un logiciel de conception professionnel : non disponible (intégration non qualifiée) », couvert par [M05-14][M03-15][M04-14].
