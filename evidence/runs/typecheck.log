@@ -1,5 +1,5 @@
 $ npm run typecheck
-# exit=0 durée=3570 ms
+# exit=0 durée=4288 ms
 
 
 > kitchenos@0.1.0 typecheck

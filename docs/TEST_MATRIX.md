@@ -3,12 +3,12 @@
 > Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.
 > Un test non exécuté = NOT_RUN. BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.
 
-Exécution vitest : 83/83 passés, 0 échec(s) — 2026-12-08T16:25:04.058Z.
-Exécution Playwright : 16 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T16:25:10.303Z.
+Exécution vitest : 84/84 passés, 0 échec(s) — 2026-12-08T16:35:57.268Z.
+Exécution Playwright : 16 passés, 0 échec(s), 0 ignoré(s) — 2026-12-08T16:36:04.440Z.
 
-Exigences : 286 — PASS 88 · FAIL 0 · NOT_RUN 186 · BLOCKED 11 · NOT_APPLICABLE 1.
+Exigences : 286 — PASS 95 · FAIL 0 · NOT_RUN 179 · BLOCKED 11 · NOT_APPLICABLE 1.
 
-Par lot : G0 0/2 PASS · L1 86/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0/61 PASS · L2+ 0/1 PASS · L3 0/41 PASS · L3+ 0/1 PASS · L4 0/9 PASS · L5 0/33 PASS · L5+ 0/1 PASS · L6 0/22 PASS · L7 0/7 PASS · L8 0/3 PASS · L9 0/7 PASS.
+Par lot : G0 0/2 PASS · L1 93/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0/61 PASS · L2+ 0/1 PASS · L3 0/41 PASS · L3+ 0/1 PASS · L4 0/9 PASS · L5 0/33 PASS · L5+ 0/1 PASS · L6 0/22 PASS · L7 0/7 PASS · L8 0/3 PASS · L9 0/7 PASS.
 
 | ID | Source | Lot | Exigence | Statut exigence | Propriétaire | Résultat | Tests | Preuve | Note |
 |---|---|---|---|---|---|---|---|---|---|
@@ -128,10 +128,10 @@ Par lot : G0 0/2 PASS · L1 86/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-S01 | V3 §3 | L2 | Accueil : démarrer, reprendre, inspiration, lien partenaire — pas de mur d'inscription | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S02 | V3 §3 | L2 | Découverte : motif, foyer, usages, neuf/rénovation, horizon, liste de Noël, budget facultatif, appareils, rangement — réponses éditables, inconnues distinctes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S03 | V3 §3 | L2 | Sources : photos, PDF, croquis, liens d'inspiration, permissions — pas d'OCR silencieux, erreurs d'upload explicites | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-S04 | V3 §3 | L1 | Room : contour, saisie mm, portes/fenêtres, allèges, plafond, obstacles — fermeture contrôlée, annuler/refaire, cotes imprimables | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-S04 | V3 §3 | L1 | Room : contour, saisie mm, portes/fenêtres, allèges, plafond, obstacles — fermeture contrôlée, annuler/refaire, cotes imprimables | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | PRD-S05 | V3 §3 | L3 | Studio : vue 2D/3D persistante, palette modules, glisser + alternative clavier, rotation, dimensions, variantes — une seule source géométrique, aucune collision cachée | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S06 | V3 §3 | L4 | Matières : façades, plans, poignées, couleurs, préférences — échantillons génériques identifiés, couleur écran indicative | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-S07 | V3 §3 | L1 | Revue : contrôles, inconnues, conseils, actions — aucun PASS global, aucun blocage injustifié de l'exploration | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-S07 | V3 §3 | L1 | Revue : contrôles, inconnues, conseils, actions — aucun PASS global, aucun blocage injustifié de l'exploration | DECLARED | CTO | **PASS** | 1 | apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) |  |
 | PRD-S08 | V3 §3 | L2 | Passport : résumé, plan, vues, inspirations, budget déclaré, choix, à vérifier — figé à une révision, aperçu de partage | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S09 | V3 §3 | L5 | Partenaires : profils compatibles, zone, services, choix, absence de partenaire — pas d'enchère ni de classement payant caché | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-S10 | V3 §3 | L5 | RDV : demande, confirmation, report, annulation — aucun créneau confirmé fictivement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
@@ -142,15 +142,15 @@ Par lot : G0 0/2 PASS · L1 86/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-UX-02 | V3 §3 + V2 §6 | L2 | Accessibilité : clavier, focus, contrastes, zoom, alternatives texte, contrôle sans glisser | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-UX-03 | V3 §3 | L2 | Mobile : découverte, photos, inspirations et suivi utilisables — saisie du plan possible | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-UX-04 | V3 §3 + V2 §6 | L2 | Interface premium originale, sans copie (HomeByMe ou autre) | DECLARED | Julien (revue) | **NOT_RUN** | 0 |  | Revue visuelle humaine par Julien |
-| PRD-ARC-01 | V3 §4 | L1 | Monolithe modulaire TypeScript — noyau géométrique pur, indépendant du framework | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-ARC-01 | V3 §4 | L1 | Monolithe modulaire TypeScript — noyau géométrique pur, indépendant du framework | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | PRD-ARC-02 | V3 §4 | L2 | PostgreSQL après prototype local — migrations versionnées | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-ARC-03 | V3 §4 | L2 | Stockage privé de fichiers — jobs asynchrones simples pour exports et e-mails | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-ARC-04 | V3 §4 | L2 | Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-ARC-05 | V3 §4 | L2 | Contrats stricts, formatage, CI, scripts reproductibles | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-ARC-06 | V3 §4 | L1 | Dépendances épinglées, scan licences et vulnérabilités | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-ARC-06 | V3 §4 | L1 | Dépendances épinglées, scan licences et vulnérabilités | DECLARED | CTO | **PASS** | 1 | tests/architecture.test.ts (vitest) |  |
 | PRD-ARC-07 | V3 §4 + V2 §5 | L3 | Rendu 3D WebGL comparé à une solution sous licence (ADR : coût, licence, export, fidélité, accessibilité) | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-DATA-01 | V3 §5 | L2 | Entités canoniques avec identifiant stable, tenant, created/updated, revision, provenance | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-DATA-02 | V3 §5 | L1 | Dimensions entières mm, angles explicites, repère cartésien documenté et testé | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-DATA-02 | V3 §5 | L1 | Dimensions entières mm, angles explicites, repère cartésien documenté et testé | DECLARED | CTO | **PASS** | 1 | packages/geometry/test/geometry.test.ts (vitest) |  |
 | PRD-DATA-03 | V3 §5 | L3 | Géométrie et enveloppes 3D partagent le même repère | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-01 | V3 §5 | L2 | POST projects | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-02 | V3 §5 | L2 | GET projects/:id | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
@@ -170,12 +170,12 @@ Par lot : G0 0/2 PASS · L1 86/95 PASS · L1/L3 2/2 PASS · L10 0/1 PASS · L2 0
 | PRD-API-16 | V3 §5 | L2 | E-mail : lien expirant et révocable, pas de fichier privé joint inutilement | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-API-17 | V3 §5 | L4 | Exports PDF / CSV / JSON versionnés avec empreinte | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-01 | V3 §5 | L2 | Projet draft → ready_to_share (dossier, pas faisabilité) → shared | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-TR-02 | V3 §5 | L1 | Révisions immuables | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-TR-02 | V3 §5 | L1 | Révisions immuables | DECLARED | CTO | **PASS** | 1 | packages/domain/test/domain.test.ts (vitest) |  |
 | PRD-TR-03 | V3 §5 | L2 | Partage révocable | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-04 | V3 §5 | L5 | RDV requested → confirmed → attended / cancelled / no_show → quote / signed / lost / unknown selon observation | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-05 | V3 §5 | L5 | Un état inconnu n'est pas une perte | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-TR-06 | V3 §5 | L5 | Réservation et ventes indépendantes | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
-| PRD-RU-01 | V3 §6 | L1 | Règles versionnées : id, catégorie, source, paramètres, données nécessaires, résultat PASS/FAIL/UNKNOWN/NOT_APPLICABLE, mesure, preuve, alternatives | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
+| PRD-RU-01 | V3 §6 | L1 | Règles versionnées : id, catégorie, source, paramètres, données nécessaires, résultat PASS/FAIL/UNKNOWN/NOT_APPLICABLE, mesure, preuve, alternatives | DECLARED | CTO | **PASS** | 1 | packages/rules/test/rules.test.ts (vitest) |  |
 | PRD-RU-02 | V3 §6 | L3 | Règles : obstacles, limites de pièce, chevauchements, débattements connus, circulation, zones techniques | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-RU-03 | V3 §6 | L3 | Aucune recommandation technique non sourcée — seuils métier marqués à valider | DECLARED | CTO | **NOT_RUN** | 0 |  |  |
 | PRD-AI-01 | V3 §6 | L3 | IA facultative : sortie structurée validée, confirmation utilisateur, citations exactes des champs | DECLARED | CTO | **NOT_RUN** | 0 |  |  |

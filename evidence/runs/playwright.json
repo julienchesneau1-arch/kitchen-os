@@ -78,7 +78,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "[T01][T29] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier",
+          "title": "[T01][T29][PRD-S04] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier",
           "ok": true,
           "tags": [],
           "tests": [
@@ -93,12 +93,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 871,
+                  "duration": 993,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:10.889Z",
+                  "startTime": "2026-12-08T16:36:05.126Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -106,7 +106,7 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-57332c7748b917a263ad",
+          "id": "b4024c192699b280d3bf-8e8c56d8756165618dbd",
           "file": "l1.spec.ts",
           "line": 10,
           "column": 5
@@ -127,12 +127,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 282,
+                  "duration": 304,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:11.869Z",
+                  "startTime": "2026-12-08T16:36:06.347Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -161,12 +161,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 446,
+                  "duration": 414,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:12.158Z",
+                  "startTime": "2026-12-08T16:36:06.666Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -195,12 +195,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 551,
+                  "duration": 510,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:12.612Z",
+                  "startTime": "2026-12-08T16:36:07.087Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -229,12 +229,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 469,
+                  "duration": 458,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:13.174Z",
+                  "startTime": "2026-12-08T16:36:07.606Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -263,12 +263,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 528,
+                  "duration": 500,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:13.653Z",
+                  "startTime": "2026-12-08T16:36:08.075Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -282,7 +282,7 @@
           "column": 5
         },
         {
-          "title": "[T05] ouverture hors mur signalée et non dessinée",
+          "title": "[T05][PRD-S07] ouverture hors mur signalée et non dessinée",
           "ok": true,
           "tags": [],
           "tests": [
@@ -297,12 +297,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 362,
+                  "duration": 338,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:14.190Z",
+                  "startTime": "2026-12-08T16:36:08.583Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -310,7 +310,7 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-9cddcf90cd16d77af2f6",
+          "id": "b4024c192699b280d3bf-43f498eda4757f3ce863",
           "file": "l1.spec.ts",
           "line": 94,
           "column": 5
@@ -331,12 +331,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 723,
+                  "duration": 690,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:14.560Z",
+                  "startTime": "2026-12-08T16:36:08.934Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -365,12 +365,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 316,
+                  "duration": 286,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:15.291Z",
+                  "startTime": "2026-12-08T16:36:09.632Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -399,12 +399,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 469,
+                  "duration": 468,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:15.614Z",
+                  "startTime": "2026-12-08T16:36:09.926Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -433,12 +433,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 491,
+                  "duration": 462,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:16.090Z",
+                  "startTime": "2026-12-08T16:36:10.402Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -467,12 +467,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 824,
+                  "duration": 800,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:16.588Z",
+                  "startTime": "2026-12-08T16:36:10.874Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -501,12 +501,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 550,
+                  "duration": 488,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:17.423Z",
+                  "startTime": "2026-12-08T16:36:11.680Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -535,12 +535,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1521,
+                  "duration": 1559,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:17.981Z",
+                  "startTime": "2026-12-08T16:36:12.178Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -569,12 +569,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 496,
+                  "duration": 551,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:19.514Z",
+                  "startTime": "2026-12-08T16:36:13.748Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -611,12 +611,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1070,
+                  "duration": 1139,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-08T16:25:20.021Z",
+                  "startTime": "2026-12-08T16:36:14.313Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -634,8 +634,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-08T16:25:10.303Z",
-    "duration": 10875.510999999999,
+    "startTime": "2026-12-08T16:36:04.440Z",
+    "duration": 11079.61,
     "expected": 16,
     "skipped": 0,
     "unexpected": 0,

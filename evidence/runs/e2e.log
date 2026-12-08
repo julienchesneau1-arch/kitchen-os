@@ -1,25 +1,25 @@
 $ npx playwright test --trace off
-# exit=0 durée=11649 ms
+# exit=0 durée=11970 ms
 
 
 Running 16 tests using 1 worker
 
-  ✓   1 [desktop-chromium] › apps/web/e2e/l1.spec.ts:10:5 › [T01][T29] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier (871ms)
-  ✓   2 [desktop-chromium] › apps/web/e2e/l1.spec.ts:39:5 › [L1-UI-04] saisie invalide signalée sur place, aucune valeur transmise (282ms)
-  ✓   3 [desktop-chromium] › apps/web/e2e/l1.spec.ts:48:5 › [L1-UI-01] annuler / rétablir une saisie (446ms)
-  ✓   4 [desktop-chromium] › apps/web/e2e/l1.spec.ts:57:5 › [L1-UI-02] révision enregistrée puis reprise après rechargement (551ms)
-  ✓   5 [desktop-chromium] › apps/web/e2e/l1.spec.ts:68:5 › [T14][A02] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle (469ms)
-  ✓   6 [desktop-chromium] › apps/web/e2e/l1.spec.ts:84:5 › [T04] écart de fermeture 150 mm affiché, mur 6 non corrigé (528ms)
-  ✓   7 [desktop-chromium] › apps/web/e2e/l1.spec.ts:94:5 › [T05] ouverture hors mur signalée et non dessinée (362ms)
-  ✓   8 [desktop-chromium] › apps/web/e2e/l1.spec.ts:102:5 › [L1-UI-05] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé (723ms)
-  ✓   9 [desktop-chromium] › apps/web/e2e/l1.spec.ts:119:5 › [L1-UI-06] stockage local corrompu : écran de récupération, aucune écriture (316ms)
-  ✓  10 [desktop-chromium] › apps/web/e2e/l1.spec.ts:128:5 › [L1-UI-07] import JSON : export intègre accepté, export altéré refusé (469ms)
-  ✓  11 [desktop-chromium] › apps/web/e2e/l1.spec.ts:144:5 › [M05-14][M03-15][M04-14] export logiciel pro indisponible : statut honnête, dossier PDF disponible (491ms)
-  ✓  12 [desktop-chromium] › apps/web/e2e/l1.spec.ts:157:5 › [M03-14] photo de référence : affichée localement, ni enregistrée ni transmise (824ms)
-  ✓  13 [desktop-chromium] › apps/web/e2e/l1.spec.ts:170:5 › [L1-NET-01] aucune requête hors de l’origine locale pendant un parcours complet (550ms)
-  ✓  14 [desktop-chromium] › apps/web/e2e/l1.spec.ts:185:5 › [L1-PERF-01] latence saisie → plan redessiné (mesure, conteneur headless) (1.5s)
-  ✓  15 [desktop-chromium] › apps/web/e2e/l1.spec.ts:214:5 › [L1-RS-12] fiche de ressaisie CSV : téléchargée localement, révision et cotes saisies, aucun nom de logiciel tiers (496ms)
+  ✓   1 [desktop-chromium] › apps/web/e2e/l1.spec.ts:10:5 › [T01][T29][PRD-S04] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier (993ms)
+  ✓   2 [desktop-chromium] › apps/web/e2e/l1.spec.ts:39:5 › [L1-UI-04] saisie invalide signalée sur place, aucune valeur transmise (304ms)
+  ✓   3 [desktop-chromium] › apps/web/e2e/l1.spec.ts:48:5 › [L1-UI-01] annuler / rétablir une saisie (414ms)
+  ✓   4 [desktop-chromium] › apps/web/e2e/l1.spec.ts:57:5 › [L1-UI-02] révision enregistrée puis reprise après rechargement (510ms)
+  ✓   5 [desktop-chromium] › apps/web/e2e/l1.spec.ts:68:5 › [T14][A02] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle (458ms)
+  ✓   6 [desktop-chromium] › apps/web/e2e/l1.spec.ts:84:5 › [T04] écart de fermeture 150 mm affiché, mur 6 non corrigé (500ms)
+  ✓   7 [desktop-chromium] › apps/web/e2e/l1.spec.ts:94:5 › [T05][PRD-S07] ouverture hors mur signalée et non dessinée (338ms)
+  ✓   8 [desktop-chromium] › apps/web/e2e/l1.spec.ts:102:5 › [L1-UI-05] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé (690ms)
+  ✓   9 [desktop-chromium] › apps/web/e2e/l1.spec.ts:119:5 › [L1-UI-06] stockage local corrompu : écran de récupération, aucune écriture (286ms)
+  ✓  10 [desktop-chromium] › apps/web/e2e/l1.spec.ts:128:5 › [L1-UI-07] import JSON : export intègre accepté, export altéré refusé (468ms)
+  ✓  11 [desktop-chromium] › apps/web/e2e/l1.spec.ts:144:5 › [M05-14][M03-15][M04-14] export logiciel pro indisponible : statut honnête, dossier PDF disponible (462ms)
+  ✓  12 [desktop-chromium] › apps/web/e2e/l1.spec.ts:157:5 › [M03-14] photo de référence : affichée localement, ni enregistrée ni transmise (800ms)
+  ✓  13 [desktop-chromium] › apps/web/e2e/l1.spec.ts:170:5 › [L1-NET-01] aucune requête hors de l’origine locale pendant un parcours complet (488ms)
+  ✓  14 [desktop-chromium] › apps/web/e2e/l1.spec.ts:185:5 › [L1-PERF-01] latence saisie → plan redessiné (mesure, conteneur headless) (1.6s)
+  ✓  15 [desktop-chromium] › apps/web/e2e/l1.spec.ts:214:5 › [L1-RS-12] fiche de ressaisie CSV : téléchargée localement, révision et cotes saisies, aucun nom de logiciel tiers (551ms)
   ✓  16 [desktop-chromium] › apps/web/e2e/mobile.spec.ts:10:5 › [T28] mobile : accueil et relevé sans débordement horizontal, surface calculée (1.1s)
 
-  16 passed (10.9s)
+  16 passed (11.1s)
 
