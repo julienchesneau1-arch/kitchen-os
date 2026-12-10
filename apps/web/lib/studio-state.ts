@@ -8,8 +8,8 @@ import { known, LIMITS, provenance, unknown } from '@kitchenos/domain';
 import type { Catalog, CatalogVariant } from '@kitchenos/catalog';
 import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/catalog';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
-import { dot, rigid, sub, vec } from '@kitchenos/geometry';
-import { localToRoom, placeOnWall } from '@kitchenos/layout';
+import { rigid, sub, vec } from '@kitchenos/geometry';
+import { localToRoom, placeOnWall, wallCandidates } from '@kitchenos/layout';
 
 export type Edit = { readonly ok: true; readonly content: ProjectContent; readonly id?: string } | { readonly ok: false; readonly error: string };
 
@@ -126,18 +126,9 @@ export function setOverhang(c: ProjectContent, value: number | null, at: string)
  * `maxMm` de sa position adossée. Les îlots ne sont jamais aimantés. O(murs).
  */
 export function snapToWall(frames: readonly (WallFrame | null)[], m: Pick<PlacedModule, 'widthMm' | 'depthMm' | 'family'>, centre: Vec2, maxMm = 200): Pose | null {
-  if (m.family === 'island') return null;
-  let best: { pose: Pose; d: number } | null = null;
-  for (const f of frames) {
-    if (!f) continue;
-    const rel = sub(centre, f.start);
-    const along = dot(rel, f.dir);
-    const d = Math.abs(dot(rel, f.inward) - m.depthMm / 2);
-    if (d > maxMm || along < 0 || along > f.lengthMm || m.widthMm > f.lengthMm) continue;
-    const off = Math.round(Math.min(Math.max(along - m.widthMm / 2, 0), Math.floor(f.lengthMm) - m.widthMm));
-    if (!best || d < best.d) best = { pose: placeOnWall(f, off), d };
-  }
-  return best?.pose ?? null;
+  // Délègue au calcul de candidats « mur » de @kitchenos/layout (mêmes conditions ; ex aequo : premier mur).
+  const c = wallCandidates(frames, { ...m, rotationDeg: 0 }, centre, maxMm).sort((a, b) => a.distanceMm - b.distanceMm || a.order - b.order)[0];
+  return c?.pose ?? null;
 }
 
 /** Centre d'emprise d'une pose. */

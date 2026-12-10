@@ -14,8 +14,8 @@
 
 | Passe | Contenu (Masterbrief R11) | Livrables principaux | Statut |
 |---|---|---|---|
-| P0 Audit | état git, baseline, architecture, licences ; cartographie V5–V11 ; audit OSS ; Replica | baseline 43c28b1, 135 exigences R11, `execution/`, `docs/OSS_REGISTER.csv`, `docs/REPLICA_METHOD.md`, ADR-004 | **en cours de fusion** |
-| Tranche verticale | pièce → meuble → déplacement → validation → 2D/3D → sauvegarde → W0 | enveloppe de commande, annuler/refaire du Studio, aimantation multi-candidats, dossier W0 + manifeste, E2E `vertical-slice` | à faire |
+| P0 Audit | état git, baseline, architecture, licences ; cartographie V5–V11 ; audit OSS ; Replica | baseline 43c28b1, 135 exigences R11, `execution/`, `docs/OSS_REGISTER.csv`, `docs/REPLICA_METHOD.md`, ADR-004 | **fait** (PR #1, 77b371c) |
+| Tranche verticale | pièce → meuble → déplacement → validation → 2D/3D → sauvegarde → W0 | enveloppe de commande, annuler/refaire du Studio, aimantation multi-candidats, dossier W0 + manifeste, E2E `vertical-slice` | **en cours de fusion** (`claude/r11-vertical-slice`) |
 | P1 Vérité | canonique, géométrie, commandes, oracles R5/R7, génériques R9, diagnostics | oracles portés en vitest, modèle `UniversalFamily`/hauteurs/joues, staging R9 privé, scan du bundle | à faire |
 | P2 Studio 2D | pièce manuelle, glisser/aimanter, cotes, annuler, persistance, accessibilité | tiroir contextuel unique, cotes éditables, indicateur de sauvegarde | à faire |
 | P3 3D | projection fidèle, sélection, matières, performance et repli | `geometryHash`, `MaterialBinding` (schéma v4), perte WebGL → 2D | à faire |

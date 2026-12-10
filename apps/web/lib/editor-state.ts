@@ -16,19 +16,13 @@ import type {
 } from '@kitchenos/domain';
 import { known, presetWalls, provenance, unknown } from '@kitchenos/domain';
 import type { PresetKind } from '@kitchenos/domain';
+import type { History } from './history';
+import { historyInit, historyPush, historyRedo, historyUndo } from './history';
 
-export const HISTORY_LIMIT = 100;
+export { COALESCE_MS, HISTORY_LIMIT } from './history';
 
-export interface EditorState {
-  readonly content: ProjectContent;
-  readonly past: readonly ProjectContent[];
-  readonly future: readonly ProjectContent[];
-  /** Regroupement des frappes successives d'un même champ en une seule entrée d'historique. */
-  readonly lastEdit: { readonly key: string; readonly atMs: number } | null;
-}
-
-/** Fenêtre de regroupement des saisies d'un même champ (ms). */
-export const COALESCE_MS = 1500;
+/** État de l'éditeur : historique générique à instantanés (un geste = une entrée, saisies d'un même champ regroupées). */
+export type EditorState = History<ProjectContent>;
 
 /** Clé de regroupement : seules les saisies de valeur d'un même champ sont fusionnées. */
 function coalesceKey(a: EditorAction): string | null {
@@ -199,31 +193,22 @@ export const OBSTACLE_LABELS: Record<ObstacleKind, string> = {
 };
 
 export function initialState(content: ProjectContent): EditorState {
-  return { content, past: [], future: [], lastEdit: null };
+  return historyInit(content);
 }
 
 export function reducer(s: EditorState, a: EditorAction): EditorState {
   switch (a.type) {
     case 'load':
       return initialState(a.content);
-    case 'undo': {
-      const prev = s.past[s.past.length - 1];
-      return prev ? { content: prev, past: s.past.slice(0, -1), future: [s.content, ...s.future], lastEdit: null } : s;
-    }
-    case 'redo': {
-      const [next, ...rest] = s.future;
-      return next ? { content: next, past: [...s.past, s.content].slice(-HISTORY_LIMIT), future: rest, lastEdit: null } : s;
-    }
+    case 'undo':
+      return historyUndo(s);
+    case 'redo':
+      return historyRedo(s);
     default: {
       const next = edit(s.content, a);
       if (next === null) return s;
       const key = coalesceKey(a);
-      const atMs = 'at' in a ? Date.parse(a.at) : Number.NaN;
-      const lastEdit = key !== null && Number.isFinite(atMs) ? { key, atMs } : null;
-      if (lastEdit && s.lastEdit && s.lastEdit.key === key && atMs - s.lastEdit.atMs >= 0 && atMs - s.lastEdit.atMs < COALESCE_MS) {
-        return { content: next, past: s.past, future: [], lastEdit };
-      }
-      return { content: next, past: [...s.past, s.content].slice(-HISTORY_LIMIT), future: [], lastEdit };
+      return historyPush(s, next, key !== null && 'at' in a ? { key, at: a.at } : null);
     }
   }
 }

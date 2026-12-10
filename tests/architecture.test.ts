@@ -7,6 +7,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
+/** Seul fichier de code autorisé à nommer la CAO cible, pour déclarer la non-compatibilité (ADR-004 §7). */
+const COMPAT = join(ROOT, 'packages/passport/src/w0-compat.ts');
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -56,7 +58,15 @@ describe('Architecture', () => {
   it('[L1-ARCH-05][V6-T14][V7-19][V10-C12] aucun export nommé Winner tant que G0 n’est pas qualifié (code applicatif et paquets)', () => {
     const src = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
       ...['geometry', 'domain', 'rules', 'passport', 'fixtures'].flatMap(pkgSrc)];
-    expect(src.filter((f) => /winner/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    // Exception unique et auditée (ADR-004 §7, D-R11-09) : w0-compat.ts déclare la NON-compatibilité exigée par R11.
+    expect(src.filter((f) => /winner/i.test(readFileSync(f, 'utf8')) && f !== COMPAT)).toEqual([]);
+    const lines = readFileSync(COMPAT, 'utf8').split('\n').filter((l) => /winner/i.test(l));
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) {
+      // Chaque mention est négative ou de statut non qualifié ; aucune affirmation de compatibilité.
+      expect(l, l).toMatch(/NON_COMPATIBLE|NOT_VERIFIED|HOLD|BLOCKED|non compatible|nommer la CAO|aucun/i);
+      expect(l, l).not.toMatch(/(?<!non |NON_)compatible avec winner|winner[- ]compatible|export(?:er)? (?:vers|pour) winner|\.winner\b/i);
+    }
   });
 
   it('[PRD-ARC-06] dépendances épinglées à une version exacte, verrou présent, scans licences et vulnérabilités branchés', () => {
@@ -90,7 +100,8 @@ describe('Architecture', () => {
   it('[L2-ARCH-03][PRD-NO-02][V10-C16][V11-UX09] aucune référence propriétaire ni outil de scraping ; le serveur n’émet aucune requête sortante', () => {
     const code = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
       ...readdirSync(join(ROOT, 'packages')).flatMap(pkgSrc)];
-    expect(code.filter((f) => /winner|homebyme|beckermann/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    expect(code.filter((f) => /homebyme|beckermann/i.test(readFileSync(f, 'utf8')))).toEqual([]);
+    expect(code.filter((f) => /winner/i.test(readFileSync(f, 'utf8')) && f !== COMPAT)).toEqual([]);
     for (const f of pkgSrc('server')) {
       const src = readFileSync(f, 'utf8');
       expect(/\bfetch\s*\(|https?\.request|https?\.get\(|net\.connect|tls\.connect|dgram|node:dns/.test(src), `${f} : requête sortante`).toBe(false);

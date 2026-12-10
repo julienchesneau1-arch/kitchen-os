@@ -4,3 +4,6 @@ export * from './reentry';
 export * from './labels';
 export * from './publish';
 export * from './dossier';
+export * from './zip';
+export * from './w0';
+export * from './w0-compat';

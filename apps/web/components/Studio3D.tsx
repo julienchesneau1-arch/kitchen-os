@@ -18,7 +18,21 @@ const colorOf = (s: MeshSpec, flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>) 
 
 type Mode = 'loading' | 'webgl' | 'fallback';
 
-export function Studio3D({ scene, digest, flagged, selected }: { scene: Scene; digest: string; flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null }) {
+/** Capture PNG de la vue 3D telle que rendue (scène dont l'empreinte est `digest`) ; null si WebGL indisponible. */
+export type Capture3D = () => { readonly png: Uint8Array; readonly digest: string } | null;
+
+function dataUrlBytes(url: string): Uint8Array {
+  const b64 = url.slice(url.indexOf(',') + 1);
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function Studio3D({ scene, digest, flagged, selected, captureRef }: {
+  scene: Scene; digest: string; flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null;
+  captureRef?: React.MutableRefObject<Capture3D | null>;
+}) {
   const specs = useMemo(() => meshSpecs(scene), [scene]);
   const host = useRef<HTMLDivElement | null>(null);
   const [mode, setMode] = useState<Mode>('loading');
@@ -119,7 +133,22 @@ export function Studio3D({ scene, digest, flagged, selected }: { scene: Scene; d
       group.add(mesh);
     }
     c.render();
-  }, [specs, mode, flagged, selected]);
+    if (captureRef) {
+      const canvas = c.renderer.domElement;
+      captureRef.current = () => {
+        c.render();
+        const url = canvas.toDataURL('image/png');
+        return url.startsWith('data:image/png') ? { png: dataUrlBytes(url), digest } : null;
+      };
+    }
+  }, [specs, mode, flagged, selected, captureRef, digest]);
+
+  // Sans WebGL (ou démonté) : aucune capture possible, jamais d'image de remplacement.
+  useEffect(() => {
+    if (!captureRef) return;
+    if (mode !== 'webgl') captureRef.current = null;
+    return () => { captureRef.current = null; };
+  }, [mode, captureRef]);
 
   const modules = specs.filter((s) => s.kind === 'module');
   return (

@@ -303,3 +303,4 @@ export function spatialObjects(content: Pick<ProjectContent, 'room' | 'layout'>,
   }
   return out;
 }
+export * from './snap';
