@@ -1,0 +1,8 @@
+{
+  "name": "@kitchenos/catalog-staging",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Staging privé des candidats catalogue (format R9) : provenance par champ, quarantaine, jamais publiable. Interdit dans apps/web.",
+  "exports": { ".": "./src/index.ts" }
+}

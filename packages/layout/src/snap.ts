@@ -10,9 +10,9 @@
  */
 import type { PlacedModule } from '@kitchenos/domain';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
-import { dot, rigid, sub, vec } from '@kitchenos/geometry';
+import { add, dot, rigid, scale, sub, vec } from '@kitchenos/geometry';
 import type { Placement } from './index';
-import { localToRoom, placeOnWall } from './index';
+import { localToRoom, placeOnWall, roundAway } from './index';
 
 export type SnapKind = 'neighbour' | 'wall' | 'axis' | 'grid';
 export const SNAP_RANK: Readonly<Record<SnapKind, number>> = Object.freeze({ neighbour: 0, wall: 1, axis: 2, grid: 3 });
@@ -75,7 +75,7 @@ export function wallCandidates(frames: readonly (WallFrame | null)[], m: Mod, ce
     const d = Math.abs(dot(rel, f.inward) - m.depthMm / 2);
     if (d > maxMm || along < 0 || along > f.lengthMm || m.widthMm > f.lengthMm) return;
     const off = Math.round(Math.min(Math.max(along - m.widthMm / 2, 0), Math.floor(f.lengthMm) - m.widthMm));
-    out.push({ kind: 'wall', ref: `wall:${i}`, pose: placeOnWall(f, off), distanceMm: d, order: start + out.length });
+    out.push({ kind: 'wall', ref: `wall:${i}`, pose: placeOnWall(f, off, 0, m.widthMm), distanceMm: d, order: start + out.length });
   });
   return out;
 }
@@ -84,7 +84,7 @@ export function wallCandidates(frames: readonly (WallFrame | null)[], m: Mod, ce
  * Candidats « voisin » : côté gauche ou droit du module contre le côté opposé d'un module de même cap,
  * dos alignés. Évalué depuis la pose de référence (adossée si un mur aimante, libre sinon).
  */
-export function neighbourCandidates(others: readonly Other[], m: Mod, ref: Placement, maxMm: number, start = 0): SnapCandidate[] {
+export function neighbourCandidates(others: readonly Other[], m: Mod, ref: Placement, maxMm: number, start = 0, wall: WallFrame | null = null): SnapCandidate[] {
   if (m.family === 'island') return [];
   const out: SnapCandidate[] = [];
   for (const n of others) {
@@ -97,7 +97,21 @@ export function neighbourCandidates(others: readonly Other[], m: Mod, ref: Place
       const d = Math.abs(local.x - x);
       if (d > maxMm) continue;
       const p = localToRoom({ xMm: n.xMm, yMm: n.yMm, rotationDeg: n.rotationDeg, widthMm: n.widthMm, depthMm: n.depthMm }, vec(x, 0));
-      out.push({ kind: 'neighbour', ref: `module:${n.id}:${side}`, pose: { xMm: r0(p.x), yMm: r0(p.y), rotationDeg: normRot(n.rotationDeg) }, distanceMm: Math.hypot(d, back), order: start + out.length });
+      // Arrondi sans pénétration : ni dans le voisin (côté choisi), ni derrière la ligne de dos (mur).
+      const ax = rigid(vec(side === 'right' ? 1 : -1, 0), n.rotationDeg, vec(0, 0));
+      const front = rigid(vec(0, 1), n.rotationDeg, vec(0, 0));
+      // Mur d'adossement connu : le dos du module (deux coins) reste du côté pièce malgré l'arrondi de cap.
+      let base = p;
+      const normals = [ax, front];
+      if (wall) {
+        const dirN = rigid(vec(1, 0), n.rotationDeg, vec(0, 0));
+        const depth = (c: Vec2) => dot(sub(c, wall.start), wall.inward);
+        const lack = -Math.min(depth(p), depth(add(p, scale(dirN, m.widthMm))));
+        if (lack > 0) base = add(p, scale(wall.inward, lack));
+        normals.push(wall.inward);
+      }
+      const q = roundAway(base, normals);
+      out.push({ kind: 'neighbour', ref: `module:${n.id}:${side}`, pose: { xMm: q.x, yMm: q.y, rotationDeg: normRot(n.rotationDeg) }, distanceMm: Math.hypot(d, back), order: start + out.length });
     }
   }
   return out;
@@ -138,7 +152,7 @@ export function snapPose(frames: readonly (WallFrame | null)[], others: readonly
   const bestWall = walls.filter((c) => c.distanceMm <= thresholdMm || (opts.previous?.kind === 'wall' && opts.previous.ref === c.ref)).sort(before)[0];
   const ref = bestWall?.pose ?? raw;
   const all = [
-    ...neighbourCandidates(others, m, ref, wide, walls.length),
+    ...neighbourCandidates(others, m, ref, wide, walls.length, bestWall ? (frames[Number(bestWall.ref.slice(5))] ?? null) : null),
     ...walls,
   ];
   all.push(...axisCandidates(others, m, centre, wide, all.length));

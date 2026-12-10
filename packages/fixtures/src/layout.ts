@@ -24,7 +24,7 @@ export function placeModules(frames: readonly (WallFrame | null)[], specs: reado
     else {
       const f = frames[s.wall];
       if (!f) throw new Error(`mur ${s.wall} non traçable`);
-      placement = placeOnWall(f, s.offsetMm, s.gapMm ?? 0);
+      placement = placeOnWall(f, s.offsetMm, s.gapMm ?? 0, variant.widthMm);
     }
     return moduleFromVariant({ catalog, variant, id: s.id, at: LAYOUT_FIXTURE_TIME, placement });
   });

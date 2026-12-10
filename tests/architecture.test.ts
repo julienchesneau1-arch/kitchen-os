@@ -118,6 +118,19 @@ describe('Architecture', () => {
     for (const f of web) expect(imports(readFileSync(f, 'utf8')).filter((s) => /@kitchenos\/server|pglite|node:/.test(s)), f).toEqual([]);
   });
 
+  it('[L5-STG-04][V10-C16] staging catalogue : aucune dépendance, jamais importé par l’application web ni par un paquet métier', () => {
+    for (const f of pkgSrc('catalog-staging')) expect(imports(readFileSync(f, 'utf8')).filter((s) => !s.startsWith('.')), f).toEqual([]);
+    const consumers = [
+      ...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
+      ...readdirSync(join(ROOT, 'packages')).filter((p) => p !== 'catalog-staging').flatMap(pkgSrc),
+    ];
+    for (const f of consumers) expect(imports(readFileSync(f, 'utf8')).filter((s) => /catalog-staging/.test(s)), f).toEqual([]);
+    for (const m of ['apps/web/package.json', ...readdirSync(join(ROOT, 'packages')).map((p) => `packages/${p}/package.json`)]) {
+      const pkg = JSON.parse(readFileSync(join(ROOT, m), 'utf8')) as Record<string, Record<string, string> | undefined>;
+      expect(Object.keys({ ...(pkg['dependencies'] ?? {}), ...(pkg['devDependencies'] ?? {}) }).filter((n) => /catalog-staging/.test(n)), m).toEqual([]);
+    }
+  });
+
   it('[L3-ARCH-01][V6-T18][V7-12][V7-21] le faux assistant n’est importé que par les tests ; aucun SDK de modèle de langage dans le dépôt', () => {
     const app = [
       ...readdirSync(join(ROOT, 'packages')).flatMap((p) => files(join(ROOT, 'packages', p, 'src'))),

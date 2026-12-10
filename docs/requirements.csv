@@ -246,8 +246,8 @@ V5-P03;PRD V5 §pro;P6;Résultats : ventilation Partner/Direct, RDV honorés, ve
 V5-A01;PRD V5 §admin;P6;Administration : partenaires, droits catalogue, règles, incidents, contenu éditorial · RBAC, historique, données minimales;DECLARED;CTO;NOT_RUN;admin sandbox P6
 V6-T01;PRD V6 §recette;P4;Parcours visiteur sans compte jusqu'au passeport · première valeur ≤ 3 min (cible), export exact;DECLARED;CTO;PARTIAL;parcours sans compte et PDF à la révision testés · chronométrage humain BLOCKED (V7)
 V6-T02;PRD V6 §recette;P7;10 tâches UX mobile/tablette/desktop · ≥ 8/10 sans aide;DECLARED;Julien;BLOCKED;test humain non organisé · recrutement et consentement = Julien
-V6-T03;PRD V6 §recette;P1;Cotes manquantes ou contradictoires → UNKNOWN ou alerte, aucune valeur inventée;DECLARED;CTO;;
-V6-T04;PRD V6 §recette;P1;Fixtures V4 + atypiques + corpus humain : zéro faux PASS critique observé, résultat par cas;DECLARED;CTO;PARTIAL;fixtures synthétiques testées · oracles R5 P1 (PR3) · corpus humain BLOCKED
+V6-T03;PRD V6 §recette;P1;Cotes manquantes ou contradictoires → UNKNOWN ou alerte, aucune valeur inventée;DECLARED;CTO;;manquantes : L5-OR-05 · contradictoires : L5-CAT-06 (QUARANTINE, candidats conservés, aucun choix)
+V6-T04;PRD V6 §recette;P1;Fixtures V4 + atypiques + corpus humain : zéro faux PASS critique observé, résultat par cas;DECLARED;CTO;PARTIAL;fixtures synthétiques + oracles R5 portés (L5-OR-01..10, zéro écart) · corpus humain BLOCKED
 V6-T05;PRD V6 §recette;P3;2D/3D/export même révision : dimensions et coordonnées cohérentes;DECLARED;CTO;;
 V6-T06;PRD V6 §recette;P1;Fermeture/réouverture, conflit de révision : aucune perte silencieuse;DECLARED;CTO;;
 V6-T07;PRD V6 §recette;P3;Panne WebGL ou IA : 2D et parcours manuel disponibles;DECLARED;CTO;NOT_RUN;repli textuel présent dans le code mais jamais forcé en test · perte de contexte WebGL — P3 (PR5)
@@ -300,16 +300,16 @@ V8-S5;PRD V8 §5;P7;Recette : tests d'intégration par brique, régression visue
 V8-S6;PRD V8 §6;P0;Livrables : OSS_REGISTER.csv, BASELINE_BENCHMARK.csv, ADR par intégration;DECLARED;CTO;PARTIAL;OSS_REGISTER.csv produit et contrôlé · BASELINE_BENCHMARK — P7
 V9-S01;PRD V9 SCENARIOS;P2;Meuble 600 en approche d'un mur : orientation et ancrage corrects, cote visible;DECLARED;CTO;PARTIAL;adossement testé · cote affichée absente — P2
 V9-S02;PRD V9 SCENARIOS;P2;20 modules contigus : aucune dérive nominale, aucune superposition;DECLARED;CTO;NOT_RUN;P2 (PR4)
-V9-S03;PRD V9 SCENARIOS;P1;Mur à 87° : repère et calcul oblique dans la tolérance déclarée;DECLARED;CTO;PARTIAL;murs biais testés (7-24-25) · fixture 87° et tolérance — P1 (PR3)
-V9-S04;PRD V9 SCENARIOS;P1;Contact puis pénétration de 1 mm : contact et collision distingués;DECLARED;CTO;PARTIAL;contact ≠ collision testé · pénétration 1 mm explicite — P1 (PR3)
-V9-S05;PRD V9 SCENARIOS;P1;Porte ou tiroir contre obstacle : débattement et hauteur contrôlés;DECLARED;CTO;PARTIAL;façade connue qui bute testée · tiroir et hauteur — P1
+V9-S03;PRD V9 SCENARIOS;P1;Mur à 87° : repère et calcul oblique dans la tolérance déclarée;DECLARED;CTO;;L5-OR-07 : fixture 87°, angle recalculé, adossé PASS, poussé → mesure = oracle analytique
+V9-S04;PRD V9 SCENARIOS;P1;Contact puis pénétration de 1 mm : contact et collision distingués;DECLARED;CTO;;L5-OR-04 : contact PASS · 0–1 mm UNKNOWN « à vérifier » (H-12, D-R11-13) · 2 mm FAIL
+V9-S05;PRD V9 SCENARIOS;P1;Porte ou tiroir contre obstacle : débattement et hauteur contrôlés;DECLARED;CTO;;L5-OR-09 : tiroir exact, porte en quarts de disque, charnière inconnue UNKNOWN, hors hauteur PASS (D-R11-14)
 V9-S06;PRD V9 SCENARIOS;P2;Aimantation ambiguë et zoom variable : candidat stable, saisie exacte prioritaire, annulation;DECLARED;CTO;;
 V9-S07;PRD V9 SCENARIOS;P2;100 commandes annuler/refaire : état canonique restauré;DECLARED;CTO;;
 V9-S08;PRD V9 SCENARIOS;P3;2D, 3D, élévation, passeport : IDs, cotes et révision concordent;DECLARED;CTO;PARTIAL;2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09;PRD V9 SCENARIOS;P3;100 changements de matière : geometryHash inchangé hors géométrie explicite;DECLARED;CTO;NOT_RUN;P3 (PR5)
 V9-S10;PRD V9 SCENARIOS;P2;Glisser, clavier, tactile et WebGL perdu : édition alternative, données conservées;DECLARED;CTO;PARTIAL;édition clavier testée · perte WebGL et tactile — P2/P3
 V9-S11;PRD V9 SCENARIOS;P1;Référence inconnue : UNKNOWN, ni SKU ni prix ni compatibilité inventés;DECLARED;CTO;;
-V9-S12;PRD V9 SCENARIOS;P1;Meuble d'angle non documenté : qualification bloquée explicite;DECLARED;CTO;NOT_RUN;P1 (PR3)
+V9-S12;PRD V9 SCENARIOS;P1;Meuble d'angle non documenté : qualification bloquée explicite;DECLARED;CTO;;L5-CAT-11 : R-LAY-012 UNKNOWN blocks_technical_export, exploration libre
 V9-S13;PRD V9 SCENARIOS;P1;Pièce avec obstacle et ouverture : aucune perte critique silencieuse;DECLARED;CTO;;
 V9-S14;PRD V9 SCENARIOS;P6;Export W0 et W1 absent : PDF, CSV, JSON honnêtes, W1 BLOCKED;DECLARED;CTO;;
 V9-S15;PRD V9 SCENARIOS;P4;Première pièce sans compte : chronométrée et testée par des humains (V7);DECLARED;Julien;BLOCKED;test humain non organisé
@@ -335,7 +335,7 @@ V10-C12;PRD V10 §recette;P6;W2 absent → aucune affirmation;DECLARED;CTO;;
 V10-C13;PRD V10 §recette;P6;Le pro accepte, refuse ou propose un créneau sans studio;DECLARED;CTO;NOT_RUN;P6
 V10-C14;PRD V10 §recette;P6;Demande ≠ RDV confirmé;DECLARED;CTO;NOT_RUN;P6
 V10-C15;PRD V10 §recette;P7;Test humain concepteurs et temps total;DECLARED;Julien;BLOCKED;concepteurs non recrutés
-V10-C16;PRD V10 §recette;P1;Catalogue non autorisé filtré, aucune donnée fabricant en public;DECLARED;CTO;PARTIAL;aucune référence propriétaire dans le code (L2-ARCH-03) · scan du bundle web — P1 (PR3)
+V10-C16;PRD V10 §recette;P1;Catalogue non autorisé filtré, aucune donnée fabricant en public;DECLARED;CTO;PARTIAL;bundle scanné (L5-BUNDLE-01/02), staging non importable par le web (L5-STG-04), L2-ARCH-03 · dépôt encore public (D-R11-01)
 V10-C17;PRD V10 §recette;P4;Modèle esthétique inconnu → proposition non contractuelle;DECLARED;CTO;NOT_RUN;StyleIntent — P4
 V11-UX01;PRD V11 §recette;P7;Action suivante identifiée sans recherche (test humain);DECLARED;Julien;BLOCKED;test humain non organisé
 V11-UX02;PRD V11 §recette;P2;Une action primaire et un seul panneau contextuel;DECLARED;CTO;NOT_RUN;tiroir contextuel unique — P2 (PR4)
@@ -345,18 +345,18 @@ V11-UX05;PRD V11 §recette;P4;Diversité esthétique de la galerie;DECLARED;CTO;
 V11-UX06;PRD V11 §recette;P4;Contraste AA, clavier, zoom, tactile;DECLARED;CTO;PARTIAL;écrans L2/L3 contrôlés · nouveaux écrans V11 — P4 · tactile réel non testé
 V11-UX07;PRD V11 §recette;P3;Repli 2D;DECLARED;CTO;NOT_RUN;perte WebGL non simulée — P3
 V11-UX08;PRD V11 §recette;P2;Sauvegarde et états réseau visibles, aucun faux toast;DECLARED;CTO;PARTIAL;hors ligne et rejeu testés · indicateur local/synchronisé/erreur du Studio — P2
-V11-UX09;PRD V11 §recette;P1;Aucun fabricant ni tarif non autorisé côté B2C;DECLARED;CTO;PARTIAL;code et modèle contrôlés · scan du bundle web — P1 (PR3)
+V11-UX09;PRD V11 §recette;P1;Aucun fabricant ni tarif non autorisé côté B2C;DECLARED;CTO;;L5-BUNDLE-01/02 (BUNDLE-02 NOT_RUN si la liste privée hors Git est absente)
 V11-UX10;PRD V11 §recette;P6;Aucun professionnel fictif (hors bac à sable étiqueté);DECLARED;CTO;NOT_RUN;annuaire absent — P6 · règle ADR-004
 V11-UX11;PRD V11 §recette;P6;Consentement et état RDV;DECLARED;CTO;NOT_RUN;P6
 V11-UX12;PRD V11 §recette;P7;Vrai test humain V7, temps et erreurs mesurés;DECLARED;Julien;BLOCKED;test humain non organisé
-R9-CAT01;R9 catalogue §tests;P1;600 mm 1 tiroir + 2 coulissants dans trois profils : fonctions conservées, hauteurs différentes;DECLARED;CTO;NOT_RUN;modèle UniversalFamily — P1 (PR3)
-R9-CAT02;R9 catalogue §tests;P1;Décor intégré → joue 16 mm synthétique : largeur +16 mm si externe, diagnostic si mur trop proche, BOM +1, prix UNKNOWN;DECLARED;CTO;NOT_RUN;P1 (PR3)
-R9-CAT03;R9 catalogue §tests;P1;Deux côtés exposés, îlot, dos visible : aucun double compte;DECLARED;CTO;NOT_RUN;P1
-R9-CAT04;R9 catalogue §tests;P1;Meuble d'angle : largeur de façade ≠ encombrement · sans plan d'angle, UNKNOWN et qualification bloquée;DECLARED;CTO;NOT_RUN;P1
-R9-CAT05;R9 catalogue §tests;P1;Nobilia standard vs XL : 720 ≠ 792, aucun mélange automatique;DECLARED;CTO;NOT_RUN;P1 · données R9 hors Git tant que le dépôt est public
-R9-CAT06;R9 catalogue §tests;P1;Beckermann sans poignées 761 vs nominal 798 : ambiguïté conservée, aucun choix silencieux;DECLARED;Julien;NOT_RUN;P1 · lecture 761/798 à confirmer par Julien
-R9-CAT07;R9 catalogue §tests;P1;Référence de famille Nobilia UA jamais transformée en SKU, largeur hors liste rejetée;DECLARED;CTO;NOT_RUN;P1
-R9-CAT08;R9 catalogue §tests;P1;Schüller code 71 ≠ cote 710, profil C1 715 documenté;DECLARED;CTO;NOT_RUN;P1
-R9-CAT09;R9 catalogue §tests;P1;Changement de marque : révision d'origine intacte, aperçu des différences;DECLARED;CTO;NOT_RUN;P1
-R9-CAT10;R9 catalogue §tests;P1;Tarif absent et droits non confirmés : export non contractuel, aucune diffusion du catalogue;DECLARED;CTO;NOT_RUN;P1
+R9-CAT01;R9 catalogue §tests;P1;600 mm 1 tiroir + 2 coulissants dans trois profils : fonctions conservées, hauteurs différentes;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT02;R9 catalogue §tests;P1;Décor intégré → joue 16 mm synthétique : largeur +16 mm si externe, diagnostic si mur trop proche, BOM +1, prix UNKNOWN;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT03;R9 catalogue §tests;P1;Deux côtés exposés, îlot, dos visible : aucun double compte;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT04;R9 catalogue §tests;P1;Meuble d'angle : largeur de façade ≠ encombrement · sans plan d'angle, UNKNOWN et qualification bloquée;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT05;R9 catalogue §tests;P1;Nobilia standard vs XL : 720 ≠ 792, aucun mélange automatique;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · valeurs fabricants hors Git
+R9-CAT06;R9 catalogue §tests;P1;Beckermann sans poignées 761 vs nominal 798 : ambiguïté conservée, aucun choix silencieux;DECLARED;Julien;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · 761/798 à confirmer (Q-R11-01)
+R9-CAT07;R9 catalogue §tests;P1;Référence de famille Nobilia UA jamais transformée en SKU, largeur hors liste rejetée;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT08;R9 catalogue §tests;P1;Schüller code 71 ≠ cote 710, profil C1 715 documenté;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT09;R9 catalogue §tests;P1;Changement de marque : révision d'origine intacte, aperçu des différences;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
+R9-CAT10;R9 catalogue §tests;P1;Tarif absent et droits non confirmés : export non contractuel, aucune diffusion du catalogue;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT11;R9 catalogue §tests;P7;Contrôle 80/20 sur un échantillon de projets réels consentis;DECLARED;Julien;BLOCKED;projets réels non autorisés

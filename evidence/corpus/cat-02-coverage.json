@@ -182,8 +182,8 @@
         },
         {
           "strategy": "l_shape",
-          "signature": "prop-c5f882609e53c5be9c155f2f4a0f23f9",
-          "moduleCount": 14,
+          "signature": "prop-657ec705609014e020e06a11e0c9a9dc",
+          "moduleCount": 13,
           "missing": [],
           "conflictFails": 0
         },
@@ -312,8 +312,8 @@
         },
         {
           "strategy": "parallel",
-          "signature": "prop-876ac33b09f5661bec1b1907020e5598",
-          "moduleCount": 8,
+          "signature": "prop-4abef55da579e8d81a697195a9c1a2f5",
+          "moduleCount": 7,
           "missing": [
             "fridge"
           ],
@@ -329,21 +329,18 @@
       "proposals": [
         {
           "strategy": "linear",
-          "signature": "prop-0f1db70692de4f522613c4c4cb9129d8",
+          "signature": "prop-f767d7ca453c9c6c3492667dcb72a570",
           "moduleCount": 5,
           "missing": [
-            "hob",
-            "fridge"
+            "hob"
           ],
           "conflictFails": 0
         },
         {
           "strategy": "l_shape",
-          "signature": "prop-82b77bbdda081edadad75dc997683940",
-          "moduleCount": 9,
-          "missing": [
-            "fridge"
-          ],
+          "signature": "prop-616130b404f1aa5945ee981521a3ebec",
+          "moduleCount": 8,
+          "missing": [],
           "conflictFails": 0
         },
         {
@@ -363,8 +360,8 @@
       "proposals": [
         {
           "strategy": "linear",
-          "signature": "prop-9b4af3257a124467ffec221c49443173",
-          "moduleCount": 5,
+          "signature": "prop-731474c778ddd046f2560d924292710a",
+          "moduleCount": 4,
           "missing": [
             "hob"
           ],
@@ -379,8 +376,8 @@
         },
         {
           "strategy": "parallel",
-          "signature": "prop-2212e221d75a1f54639be9ffd5be55d7",
-          "moduleCount": 11,
+          "signature": "prop-16e536dca203bf1d36402515408b3bc9",
+          "moduleCount": 10,
           "missing": [],
           "conflictFails": 0
         }
@@ -599,8 +596,8 @@
         },
         {
           "strategy": "parallel",
-          "signature": "prop-29e4885102e8790ac5a4a079d0dbd100",
-          "moduleCount": 4,
+          "signature": "prop-188e3aa9226db3ec6686111779591aca",
+          "moduleCount": 5,
           "missing": [
             "sink",
             "dishwasher"

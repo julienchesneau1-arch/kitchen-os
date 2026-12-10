@@ -37,7 +37,7 @@ export function addOnWall(c: ProjectContent, frames: readonly (WallFrame | null)
   if (!Number.isInteger(offsetMm) || offsetMm < 0) return { ok: false, error: 'Abscisse : entier en mm, positif ou nul.' };
   if (offsetMm + v.widthMm > Math.round(f.lengthMm)) return { ok: false, error: `Le module (${v.widthMm} mm) dépasse la longueur du mur.` };
   const id = nextModuleId(c);
-  const m = moduleFromVariant({ catalog, variant: v, id, at, placement: placeOnWall(f, offsetMm) });
+  const m = moduleFromVariant({ catalog, variant: v, id, at, placement: placeOnWall(f, offsetMm, 0, v.widthMm) });
   return { ok: true, content: withModules(c, [...c.layout.modules, m]), id };
 }
 

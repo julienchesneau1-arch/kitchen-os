@@ -117,7 +117,7 @@ class Builder {
   /** Tente de poser la variante sur le mur à l'abscisse donnée ; refuse tout conflit certain supplémentaire. */
   tryPlace(variant: CatalogVariant, wallIndex: number, offsetMm: number): boolean {
     const f = this.analysis.frames[wallIndex] as WallFrame;
-    const pose = placeOnWall(f, offsetMm);
+    const pose = placeOnWall(f, offsetMm, 0, variant.widthMm);
     const m = moduleFromVariant({ catalog: this.catalog, variant, id: `cand-${this.placed.length}`, at: '1970-01-01T00:00:00.000Z', placement: pose });
     const next = [...this.modules, m];
     const c = this.conflictCount(next);
