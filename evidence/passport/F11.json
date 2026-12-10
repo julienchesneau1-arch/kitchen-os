@@ -44,7 +44,7 @@
         },
         {
           "id": "kitchenos-layout",
-          "version": "0.1.0-L3"
+          "version": "0.2.0-P1"
         }
       ]
     },
@@ -301,7 +301,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -317,7 +317,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -333,7 +333,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -349,7 +349,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -365,7 +365,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -381,7 +381,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -397,7 +397,7 @@
       },
       {
         "ruleId": "R-LAY-001",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -413,7 +413,7 @@
       },
       {
         "ruleId": "R-LAY-002",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -427,7 +427,7 @@
       },
       {
         "ruleId": "R-LAY-003",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -441,7 +441,7 @@
       },
       {
         "ruleId": "R-LAY-004",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -455,7 +455,7 @@
       },
       {
         "ruleId": "R-LAY-005",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -469,7 +469,7 @@
       },
       {
         "ruleId": "R-LAY-005",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -483,7 +483,7 @@
       },
       {
         "ruleId": "R-LAY-006",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -497,7 +497,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "UNKNOWN",
         "severity": "warning",
         "subject": {
@@ -515,7 +515,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -531,7 +531,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "UNKNOWN",
         "severity": "warning",
         "subject": {
@@ -549,7 +549,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -565,7 +565,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -581,7 +581,7 @@
       },
       {
         "ruleId": "R-LAY-007",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -844,7 +844,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -858,7 +858,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -872,7 +872,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -886,7 +886,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -900,7 +900,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -914,7 +914,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -928,7 +928,7 @@
       },
       {
         "ruleId": "R-LAY-011",
-        "ruleVersion": "1.0.0",
+        "ruleVersion": "1.1.0",
         "status": "PASS",
         "severity": "info",
         "subject": {
@@ -1709,5 +1709,5 @@
       "refusedProposals": []
     }
   },
-  "exportChecksum": "sha256:3f5c11b525c889ee0b249336155e678fbcc191b51c2a65d2fbdbb8705019d937"
+  "exportChecksum": "sha256:28fe95e8bae6bfe957decee46662ec28c4396ef08809f59953337550e1586ff3"
 }

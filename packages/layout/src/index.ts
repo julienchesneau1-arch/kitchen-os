@@ -65,13 +65,49 @@ export interface Placement {
 }
 
 /**
- * Adosse un module au mur : coin arrière gauche à `offsetMm` du début du mur, décalé de `gapMm` vers l'intérieur.
- * Arrondi : x, y au mm entier, rotation au centième (contrat du modèle). L'écart d'arrondi (≤ 0,71 mm) reste
- * sous la tolérance H-12 (1 mm) des règles.
+ * Arrondi au mm entier SANS pénétration (D-R11-13) : parmi les points entiers d'une fenêtre 4 × 4 autour de `p`,
+ * celui qui respecte (q − p)·n ≥ 0 pour chaque normale `n` (côté libre) et minimise |q − p| ; départage stable par
+ * ordre de parcours. Un point déjà entier est conservé tel quel. Repli (aucun candidat) : arrondi simple. O(1).
  */
-export function placeOnWall(frame: WallFrame, offsetMm: number, gapMm = 0): Placement {
-  const o = add(add(frame.start, scale(frame.dir, offsetMm)), scale(frame.inward, gapMm));
-  return { xMm: Math.round(o.x) + 0, yMm: Math.round(o.y) + 0, rotationDeg: headingDeg(frame.dir) };
+export function roundAway(p: Vec2, normals: readonly Vec2[]): Vec2 {
+  const fx = Math.floor(p.x);
+  const fy = Math.floor(p.y);
+  let best: Vec2 | null = null;
+  let bestD = Infinity;
+  for (let i = -1; i <= 2; i++) {
+    for (let j = -1; j <= 2; j++) {
+      const q = vec(fx + i, fy + j);
+      const d = sub(q, p);
+      if (normals.some((n) => dot(d, n) < -1e-9)) continue;
+      const L = d.x * d.x + d.y * d.y;
+      if (L < bestD - 1e-12) { bestD = L; best = q; }
+    }
+  }
+  const q = best ?? vec(Math.round(p.x), Math.round(p.y));
+  return vec(q.x + 0, q.y + 0);
+}
+
+/**
+ * Recul (mm, ≥ 0) qui empêche le coin arrière droit d'un module de largeur `widthMm`, tourné au cap arrondi
+ * `rotationDeg`, d'entrer dans la ligne de mur `frame` quand son coin arrière gauche est sur cette ligne.
+ * L'arrondi au centième de degré décale le coin d'au plus widthMm·sin(0,005°) ≈ 0,09 mm/m (D-R11-13).
+ */
+export function wallTiltSetbackMm(frame: WallFrame, rotationDeg: number, widthMm: number): number {
+  return Math.max(0, -widthMm * dot(rigid(vec(1, 0), rotationDeg, vec(0, 0)), frame.inward));
+}
+
+/**
+ * Adosse un module au mur : coin arrière gauche à `offsetMm` du début du mur, décalé de `gapMm` vers l'intérieur.
+ * Arrondi : x, y au mm entier vers l'intérieur de la pièce, rotation au centième (contrat du modèle). Avec `widthMm`,
+ * le coin arrière droit ne traverse pas non plus le mur malgré l'arrondi de cap : un mur oblique donne un jeu
+ * ≤ 1,5 mm, jamais une pénétration (D-R11-13).
+ */
+export function placeOnWall(frame: WallFrame, offsetMm: number, gapMm = 0, widthMm = 0): Placement {
+  const rotationDeg = headingDeg(frame.dir);
+  const back = gapMm + wallTiltSetbackMm(frame, rotationDeg, widthMm);
+  const o = add(add(frame.start, scale(frame.dir, offsetMm)), scale(frame.inward, back));
+  const q = roundAway(o, [frame.inward]);
+  return { xMm: q.x, yMm: q.y, rotationDeg };
 }
 
 /** Le module est-il adossé à un mur (même orientation, dos sur la face du mur à ≤ 1 mm) ? Renvoie l'abscisse le long du mur. */
@@ -304,3 +340,4 @@ export function spatialObjects(content: Pick<ProjectContent, 'room' | 'layout'>,
   return out;
 }
 export * from './snap';
+export * from './exposure';

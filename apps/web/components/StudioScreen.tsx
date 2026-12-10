@@ -317,7 +317,7 @@ function StudioPlan(props: {
       const f = frames[idx.get(pm.wallId) ?? -1];
       const v = variantById(GENERIC_CATALOG, pm.variantId);
       if (!f || !v) return [];
-      const m = moduleFromVariant({ catalog: GENERIC_CATALOG, variant: v, id: `apercu-${i}`, at: '1970-01-01T00:00:00.000Z', placement: placeOnWall(f, pm.offsetMm) });
+      const m = moduleFromVariant({ catalog: GENERIC_CATALOG, variant: v, id: `apercu-${i}`, at: '1970-01-01T00:00:00.000Z', placement: placeOnWall(f, pm.offsetMm, 0, v.widthMm) });
       return [{ key: m.id, q: footprint(m), wall: m.family === 'wall' }];
     });
   }, [preview, content.room.walls, frames]);

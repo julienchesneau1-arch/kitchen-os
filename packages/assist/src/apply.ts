@@ -38,9 +38,10 @@ export async function applyProposal(
     while (taken.has(`mod-${n}`)) n++;
     const id = `mod-${n}`;
     taken.add(id);
+    const variant = variantById(catalog, pm.variantId)!;
     added.push(moduleFromVariant({
-      catalog, variant: variantById(catalog, pm.variantId)!, id, at: opts.at,
-      placement: placeOnWall(f, pm.offsetMm), origin: 'assistant_proposal', proposalRef: check.value.signature,
+      catalog, variant, id, at: opts.at,
+      placement: placeOnWall(f, pm.offsetMm, 0, variant.widthMm), origin: 'assistant_proposal', proposalRef: check.value.signature,
     }));
   }
   return {

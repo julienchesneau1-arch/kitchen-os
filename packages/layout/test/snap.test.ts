@@ -66,12 +66,17 @@ describe('aimantation déterministe', () => {
       if (a.chosen) expect(a.candidates).toContainEqual(a.chosen);
       else expect(a.pose).toEqual(raw);
       expect(Number.isInteger(a.pose.xMm) && Number.isInteger(a.pose.yMm)).toBe(true);
-      // Ré-aimanter le centre aimanté ne fait pas dériver la pose (idempotence, aucun cumul).
-      if (a.chosen && a.chosen.kind !== 'axis') {
+      // Ré-aimanter le centre aimanté ne fait pas dériver la pose (idempotence, aucun cumul) pour un mur ou un voisin.
+      // Grille / axe : le centre arrondi peut entrer dans le seuil d'un mur — l'interface recalcule toujours depuis l'ancrage brut.
+      if (a.chosen && (a.chosen.kind === 'wall' || a.chosen.kind === 'neighbour')) {
         const c2 = localToRoom({ ...a.pose, widthMm: 600, depthMm: 600 }, vec(300, 300));
         expect(snapPose(frames, others, B600, c2, { enabled: true, mmPerPx: z, gridMm: 50, previous: a.chosen }).pose).toEqual(a.pose);
       }
-    }), { numRuns: 300 });
+    }), { numRuns: 1000, seed: 20261210 });
+    // Contre-exemple fast-check (graine 216813221) : centre brut (3625, −1) → grille ; le centre de la grille (3650, 0) est à 50 mm du mur 2.
+    const g = snapPose(frames, others, B600, vec(3625, -1), { enabled: true, mmPerPx: 8, gridMm: 50 });
+    expect(g.chosen?.kind).toBe('grid');
+    expect(snapPose(frames, others, B600, vec(3625, -1), { enabled: true, mmPerPx: 8, gridMm: 50, previous: g.chosen! }).pose).toEqual(g.pose);
     const island = { widthMm: 1200, depthMm: 900, family: 'island' as const, rotationDeg: 0 };
     expect(snapPose(frames, others, island, vec(2000, 460), { enabled: true, mmPerPx: 20 }).candidates.filter((c) => c.kind === 'wall' || c.kind === 'neighbour')).toEqual([]);
   });

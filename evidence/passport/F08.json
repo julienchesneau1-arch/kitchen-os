@@ -44,7 +44,7 @@
         },
         {
           "id": "kitchenos-layout",
-          "version": "0.1.0-L3"
+          "version": "0.2.0-P1"
         }
       ]
     },
@@ -828,5 +828,5 @@
       "refusedProposals": []
     }
   },
-  "exportChecksum": "sha256:cccc1d88d20cebe6f2399588aa0b79fa941dbda10794ed721a0bb1b638a45f5b"
+  "exportChecksum": "sha256:8b74173bb6e0c5e0e5410d599efea88f47ab8953816d6dea9b94ed9d4a9a8db9"
 }

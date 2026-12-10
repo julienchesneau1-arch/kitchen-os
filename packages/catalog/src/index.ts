@@ -9,6 +9,7 @@
  */
 import type { CatalogRef, FrontKind, ModuleFamily, PlacedModule, Provenance } from '@kitchenos/domain';
 import { known, provenance, unknown } from '@kitchenos/domain';
+import type { CornerPlan } from './universal';
 
 export type VariantStatus = 'to_validate' | 'validated';
 
@@ -33,6 +34,8 @@ export interface CatalogVariant {
     readonly spanToMm: number;
   };
   readonly hasWorktop: boolean;
+  /** Meuble d'angle : plan sur deux axes documenté (R9-CAT04). Absent ou null → angle non qualifiable (R-LAY-012). */
+  readonly cornerPlan?: CornerPlan | null;
   readonly status: VariantStatus;
   /** Validation des dimensions par le propriétaire produit (null tant que non faite). */
   readonly dimensionsValidated: { readonly by: string; readonly at: string } | null;
@@ -262,3 +265,5 @@ export function moduleFromVariant(args: {
     provenance: prov,
   };
 }
+
+export * from './universal';
