@@ -122,4 +122,21 @@ describe('Architecture', () => {
       expect(deps.filter((n) => /anthropic|openai|langchain|mistral|cohere|ollama|llama|transformers/i.test(n)), m).toEqual([]);
     }
   });
+
+  it('[L3-ARCH-02][PRD-ARC-07] 3D : three.js épinglé, licence MIT vérifiée, chargé à la demande par la seule vue 3D ; ADR-003 couvre les 5 critères', () => {
+    const web = JSON.parse(readFileSync(join(ROOT, 'apps/web/package.json'), 'utf8')) as { dependencies: Record<string, string> };
+    expect(web.dependencies['three']).toMatch(/^\d+\.\d+\.\d+$/);
+    const lic = JSON.parse(readFileSync(join(ROOT, 'node_modules/three/package.json'), 'utf8')) as { license: string; version: string };
+    expect(lic.license).toBe('MIT');
+    expect(lic.version).toBe(web.dependencies['three']);
+    const users = [
+      ...readdirSync(join(ROOT, 'packages')).flatMap((p) => files(join(ROOT, 'packages', p, 'src'))),
+      ...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
+    ].filter((f) => /['"]three(\/[^'"]*)?['"]/.test(readFileSync(f, 'utf8')));
+    expect(users.map((f) => f.replace(ROOT, ''))).toEqual(['apps/web/components/Studio3D.tsx']);
+    // Chargement différé uniquement (aucun import statique de three) : le premier écran n'embarque pas le moteur 3D.
+    expect(imports(readFileSync(join(ROOT, 'apps/web/components/Studio3D.tsx'), 'utf8')).filter((s) => /^three/.test(s))).toEqual([]);
+    const adr = readFileSync(join(ROOT, 'docs/adr/ADR-003-studio-3d-scene-unique.md'), 'utf8');
+    for (const k of ['Coût', 'Licence', 'Export', 'Fidélité', 'Accessibilité']) expect(adr, k).toContain(k);
+  });
 });

@@ -57,6 +57,24 @@
 - Test utilisateurs **synthétique** : parcours E2E scriptés uniquement. Les entretiens réels relèvent de G2 (NOT_RUN, Julien).
 - Preuves : `docs/L2_REPORT.md`, `docs/API_L2.md`, `docs/SECURITY.md`, ADR-002.
 
+## L3 — Studio 2D/3D et modules génériques : FAIT, revue de Julien en attente
+
+| Étape | Livrable | Tests clés |
+|---|---|---|
+| L3.1 | Modèle v3 : implantation (modules placés, débord du plan, refus mémorisés) ; migration à la lecture v2 → v3, stockage jamais réécrit | L3-MIG-*, L3-DATA-01, L3-OBJ-01 |
+| L3.2 | Catalogue générique versionné : 22 variantes à valider, quarantaine des entrées ambiguës, aucun champ commercial | L3-CAT-*, T11, M05-08 |
+| L3.3 | Scène unique : repère module, scène, empreinte ; mêmes coordonnées pour 2D, 3D et dossier | L3-GEO-01, L3-SCENE-01, L3-3D-*, L3-COH-01, T09 |
+| L3.4 | 11 règles d’implantation R-LAY (limites, chevauchements, éléments fixes, baies, portes, fenêtres, façades, passage de confort, catalogue, technique, plafond) | L3-RULE-01..11, M02-*, M03-*, M04-12 |
+| L3.5 | Assistant déterministe « générer puis contrôler » : propositions signées et citées, confirmation, refus mémorisé, garde de périmètre, injection neutralisée ; aucun modèle de langage | L3-AI-01..09, PRD-AI-01/02, A06, A13 |
+| L3.6 | Passport 0.3 : plan d’implantation, vue axonométrique, modules, empreinte de scène | L3-COH-01, golden F01 |
+| L3.7 | Studio web : plan éditable (glisser, clavier, inspecteur), palette, contrôles, propositions, vue 3D WebGL chargée à la demande | L3-UI-01..08, L3-E2E-01..03, A08 |
+| L3.8 | ADR-003 (scène unique, 3D, migration) ; mesure CAT-02 sur corpus synthétique | L3-ARCH-02, L3-AI-09 |
+
+**Condition de sortie L3** (PRD §8) : « Synchronisation et collisions vérifiées ».
+- Synchronisation 2D / 3D / dossier : vérifiée par l’empreinte de scène (L3-COH-01, L3-E2E-02).
+- Collisions : vérifiées (L3-RULE-01, L3-E2E-01). Aucune correction automatique.
+- Preuves : `docs/L3_REPORT.md`, ADR-003, `evidence/corpus/cat-02-coverage.json`, `evidence/passport/F11.*`.
+
 ## Gate suivante — décisions requises avant L2 (historique)
 
 | Décision | Propriétaire | Bloque |
@@ -71,8 +89,8 @@
 | Lot | Livrable (PRD V3 §8) | Condition de sortie | Faisable en laboratoire | Statut |
 |---|---|---|---|---|
 | L2 | UX découverte et partage bac à sable | Test utilisateurs synthétique, permissions | Oui : serveur local, PostgreSQL embarqué, e-mails en boîte locale | **Fait**, revue de Julien en attente |
-| L3 | Studio 2D/3D, modules génériques | Synchronisation et collisions vérifiées | Oui : catalogue fictif marqué « à valider par Julien » | En cours |
-| L4 | Matières et variantes | Identité géométrique et droits des assets | Oui : échantillons génériques générés, aucun asset tiers | À faire |
+| L3 | Studio 2D/3D, modules génériques | Synchronisation et collisions vérifiées | Oui : catalogue fictif marqué « à valider par Julien » | **Fait**, revue de Julien en attente |
+| L4 | Matières et variantes | Identité géométrique et droits des assets | Oui : échantillons génériques générés, aucun asset tiers | En cours |
 | L5 | Parcours partenaire et RDV bac à sable | Statuts, dédoublonnage, notifications sans envoi externe | Oui : partenaires fictifs | À faire |
 | L6 | Abonnement test et suivi des métriques | Aucun paiement réel ; isolation | Oui : facturation de test sans moyen de paiement | À faire |
 | L7 | Pilote local autorisé | Dossiers réels consentis | **Non** : partenaires, consentements et paiements réels → BLOCKED, protocole préparé | À préparer |

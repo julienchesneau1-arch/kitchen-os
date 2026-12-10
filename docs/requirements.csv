@@ -6,10 +6,10 @@ T04;PRD §7;L1;mur 3200 vs somme 3350 écart 150, aucune correction;DECLARED;CTO
 T05;PRD §7;L1;ouverture hors mur rejetée;DECLARED;CTO;;
 T06;PRD §7;L1;mm/cm inversés signalés;DECLARED;Julien (seuils H-14);;
 T07;PRD §7;L1;sens d'ouverture inconnu reste inconnu;DECLARED;CTO;;
-T08;PRD §7;L1/L3;collision modules signalée;DECLARED;CTO;PARTIAL;Noyau SAT testé en L1 · collision entre modules placés = L3
-T09;PRD §7;L3;modèle 2D/3D partage coordonnées;DECLARED;CTO;NOT_RUN;Pas de vue 3D en L1 (L3)
+T08;PRD §7;L1/L3;collision modules signalée;DECLARED;CTO;;
+T09;PRD §7;L3;modèle 2D/3D partage coordonnées;DECLARED;CTO;;
 T10;PRD §7;L4;changement façade ne change pas dimensions sauf règle explicite;DECLARED;CTO;NOT_RUN;Matières/façades = L4
-T11;PRD §7;L3;référence absente jamais inventée;DECLARED;CTO;NOT_RUN;Aucun catalogue en L1 (L3)
+T11;PRD §7;L3;référence absente jamais inventée;DECLARED;CTO;;
 T12;PRD §7;L9;catalogue périmé signalé;DECLARED;CTO;NOT_RUN;Catalogue commercial = L9
 T13;PRD §7;L5+;OCR ambigu exige confirmation;DECLARED;CTO;NOT_RUN;Aucun OCR en L1 (image de référence affichée seulement)
 T14;PRD §7;L1;PDF même révision que modèle;DECLARED;CTO;;
@@ -30,46 +30,46 @@ T28;PRD §7;L1;test mobile;DECLARED;CTO;;Émulation Pixel 7 sous Chromium, pas u
 T29;PRD §7;L1;navigation clavier;DECLARED;CTO;;Pas d'audit RGAA/WCAG complet
 T30;PRD §7;L2;suppression/révocation lien;DECLARED;CTO;NOT_RUN;Liens de partage = L2
 T31;PRD §7;L1;aucun secret dans logs;DECLARED;CTO;;
-A01;Atelier 01;L2;liste de Noël avant budget;DECLARED;Julien;NOT_RUN;Découverte = L2
+A01;Atelier 01;L2;liste de Noël avant budget;DECLARED;Julien;;
 A02;Atelier 01;L1;budget inconnu ne bloque pas exploration;DECLARED;Julien;;
-A03;Atelier 01;L3+;choix des appareils modifie estimation uniquement si prix sourcé;DECLARED;Julien;NOT_RUN;Aucun prix en L1 (D01)
+A03;Atelier 01;L4;choix des appareils modifie estimation uniquement si prix sourcé;DECLARED;Julien;NOT_RUN;Estimation par lignes déclaratives = L4 · catalogue générique sans tarif : aucun prix sourcé (D01)
 A04;Atelier 01;L4;choix de façade conserve géométrie sauf règle vérifiée;DECLARED;Julien;NOT_RUN;L4
 A05;Atelier 01;L1;ouverture avec allège inconnue = UNKNOWN;DECLARED;Julien;;
-A06;Atelier 01;L3;obstacle fixe non supprimé par assistant sans accord;DECLARED;Julien;NOT_RUN;Aucun assistant en L1
+A06;Atelier 01;L3;obstacle fixe non supprimé par assistant sans accord;DECLARED;Julien;;
 A07;Atelier 01;L1;marche non supportée signalée et non exportée silencieusement;DECLARED;Julien;;
-A08;Atelier 01;L3;édition 2D mise à jour 3D;DECLARED;Julien;NOT_RUN;L3
+A08;Atelier 01;L3;édition 2D mise à jour 3D;DECLARED;Julien;;
 A09;Atelier 01;L4;variantes annulables;DECLARED;Julien;NOT_RUN;Variantes = L4 (annuler/refaire des saisies testé : L1-UI-01)
 A10;Atelier 01;L2;dossier professionnel préserve souhaits/arbitrages/inconnues;DECLARED;Julien;NOT_RUN;Partiel : inconnues préservées (L1-PASS-01) · souhaits/arbitrages = L2
-A11;Atelier 01;L2;aucun profilage psychologique caché;DECLARED;Julien;NOT_RUN;Découverte = L2 · aucune requête sortante en L1 (L1-NET-01)
+A11;Atelier 01;L2;aucun profilage psychologique caché;DECLARED;Julien;;
 A12;Atelier 01;L1;simulation ne se présente pas comme commande;DECLARED;Julien;;
-A13;Atelier 01;L3;possibilité parcours assisté et libre;DECLARED;Julien;NOT_RUN;L3
+A13;Atelier 01;L3;possibilité parcours assisté et libre;DECLARED;Julien;;
 A14;Atelier 01;L1;devis final reste professionnel;DECLARED;Julien;;
 M02-01;Atelier 02;L2;Client parle d'îlot avant budget;DECLARED;Julien;NOT_RUN;Souhaits = L2
 M02-02;Atelier 02;L2;Préférence modifiée → révision historisée;DECLARED;Julien;NOT_RUN;Préférences = L2 · révisions immuables testées (L1-API-04)
-M02-03;Atelier 02;L1/L3;Client refuse suggestion → aucune réinsertion automatique;DECLARED;Julien;PARTIAL;Proxy L1 : élément retiré jamais réinséré · refus de suggestion d’implantation = L3
+M02-03;Atelier 02;L1/L3;Client refuse suggestion → aucune réinsertion automatique;DECLARED;Julien;;
 M02-04;Atelier 02;L1;Évier existant sans réseaux → arrivée et évacuation inconnues;DECLARED;Julien;;
-M02-05;Atelier 02;L3;Évier souhaité déplacé;DECLARED;Julien;NOT_RUN;Implantation = L3
+M02-05;Atelier 02;L3;Évier souhaité déplacé;DECLARED;Julien;;
 M02-06;Atelier 02;L1;Aucune prise renseignée → esquisse possible, validation non acquise;DECLARED;Julien;;
-M02-07;Atelier 02;L3;Fenêtre présente, évier ailleurs → aucun ancrage imposé;DECLARED;Julien;NOT_RUN;L3
-M02-08;Atelier 02;L3;Îlot chevauche mur connu → collision signalée;DECLARED;Julien;NOT_RUN;L3 (noyau SAT prêt : T08)
-M02-09;Atelier 02;L3;Passage insuffisant selon règle sourcée;DECLARED;Julien;NOT_RUN;Règles de passage différées · cible 900 mm = confort, jamais PMR (H-20)
-M02-10;Atelier 02;L3;Plan modifié en 2D → 3D et dossier même révision;DECLARED;Julien;NOT_RUN;3D = L3 · dossier/révision testé (T14)
+M02-07;Atelier 02;L3;Fenêtre présente, évier ailleurs → aucun ancrage imposé;DECLARED;Julien;;
+M02-08;Atelier 02;L3;Îlot chevauche mur connu → collision signalée;DECLARED;Julien;;
+M02-09;Atelier 02;L3;Passage insuffisant selon règle sourcée;DECLARED;Julien;;
+M02-10;Atelier 02;L3;Plan modifié en 2D → 3D et dossier même révision;DECLARED;Julien;;
 M02-11;Atelier 02;L2;Arrière-cuisine non renseignée → inconnu;DECLARED;Julien;NOT_RUN;L2
 M02-12;Atelier 02;L2;Dossier : mesures déclarées / inconnues / souhaits / préliminaire;DECLARED;Julien;NOT_RUN;Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) · souhaits = L2
 M02-13;Atelier 02;L1;Pas de métré professionnel → aucun statut prêt pour exécution;DECLARED;Julien;;
-M02-14;Atelier 02;L3;IA propose meuble inexistant → aucun SKU/tarif inventé;DECLARED;Julien;NOT_RUN;Aucune IA ni catalogue en L1
-M03-01;Atelier 03;L3;Passage 890 mm → alerte confort cible 900, pas PMR;DECLARED;Julien;NOT_RUN;Règles de passage = L3
-M03-02;Atelier 03;L3;Passage 900 mm → cible confort, pas de certificat PMR;DECLARED;Julien;NOT_RUN;L3
-M03-03;Atelier 03;L3;Débord de plan inconnu → passage non certifié;DECLARED;Julien;NOT_RUN;L3
-M03-04;Atelier 03;L3;Porte ouverte heurte objet connu;DECLARED;Julien;NOT_RUN;L3 (débattement de porte non modélisé en L1)
-M03-05;Atelier 03;L3;Débattement appareil inconnu → pas de faux PASS;DECLARED;Julien;NOT_RUN;L3
-M03-06;Atelier 03;L3;Client refuse modification de confort;DECLARED;Julien;NOT_RUN;L3
-M03-07;Atelier 03;L3;Collision certaine → à corriger, alternatives non imposées;DECLARED;Julien;NOT_RUN;L3
-M03-08;Atelier 03;L3;Budget sans tarif catalogue → aucun prix inventé;DECLARED;Julien;NOT_RUN;Aucun prix en L1 (L1-ARCH-04)
-M03-09;Atelier 03;L3;Pose non chiffrée → total incomplet, pas de zéro;DECLARED;Julien;NOT_RUN;Aucun chiffrage en L1
+M02-14;Atelier 02;L3;IA propose meuble inexistant → aucun SKU/tarif inventé;DECLARED;Julien;;
+M03-01;Atelier 03;L3;Passage 890 mm → alerte confort cible 900, pas PMR;DECLARED;Julien;;
+M03-02;Atelier 03;L3;Passage 900 mm → cible confort, pas de certificat PMR;DECLARED;Julien;;
+M03-03;Atelier 03;L3;Débord de plan inconnu → passage non certifié;DECLARED;Julien;;
+M03-04;Atelier 03;L3;Porte ouverte heurte objet connu;DECLARED;Julien;;
+M03-05;Atelier 03;L3;Débattement appareil inconnu → pas de faux PASS;DECLARED;Julien;;
+M03-06;Atelier 03;L3;Client refuse modification de confort;DECLARED;Julien;;
+M03-07;Atelier 03;L3;Collision certaine → à corriger, alternatives non imposées;DECLARED;Julien;;
+M03-08;Atelier 03;L4;Budget sans tarif catalogue → aucun prix inventé;DECLARED;Julien;NOT_RUN;Lignes de budget = L4 · aucun prix en L3 (L1-ARCH-04 · L2-ARCH-02)
+M03-09;Atelier 03;L4;Pose non chiffrée → total incomplet, pas de zéro;DECLARED;Julien;NOT_RUN;Lignes de budget = L4 (poste non chiffré = inconnu, jamais 0)
 M03-10;Atelier 03;L4;Priorité électroménager dans les variantes;DECLARED;Julien;NOT_RUN;L4
 M03-11;Atelier 03;L4;Variante retire indispensable → confirmation;DECLARED;Julien;NOT_RUN;L4
-M03-12;Atelier 03;L3;Budget dépassé sur postes vérifiés;DECLARED;Julien;NOT_RUN;L3
+M03-12;Atelier 03;L4;Budget dépassé sur postes vérifiés;DECLARED;Julien;NOT_RUN;Lignes de budget = L4
 M03-13;Atelier 03;L2;Lien Pinterest conservé sans appropriation;DECLARED;Julien;NOT_RUN;L2
 M03-14;Atelier 03;L1;Photo avec données privées → transmission seulement sur choix explicite;DECLARED;Julien;;L1 : photo jamais enregistrée ni transmise
 M03-15;Atelier 03;L1;Export Winner indisponible → PDF utilisable, statut honnête;DECLARED;Julien;;
@@ -85,7 +85,7 @@ M04-08;Atelier 04;L7;Préparation vendeur incluse dans temps net;DECLARED;Julien
 M04-09;Atelier 04;L5;Magasin sans créneau → pas de réservation fictive;DECLARED;Julien;NOT_RUN;L5
 M04-10;Atelier 04;L6;Abonnement actif → pas de frais par lead;DECLARED;Julien;NOT_RUN;L6
 M04-11;Atelier 04;L8;CAC > contribution → pause acquisition;DECLARED;Julien;NOT_RUN;L8
-M04-12;Atelier 04;L3;Passage ambigu → aucune validation inventée;DECLARED;Julien;NOT_RUN;L3
+M04-12;Atelier 04;L3;Passage ambigu → aucune validation inventée;DECLARED;Julien;;
 M04-13;Atelier 04;L5;Client change de magasin → nouveau consentement;DECLARED;Julien;NOT_RUN;L5
 M04-14;Atelier 04;L1;Export Winner non vérifié → PDF disponible, aucun mensonge d'intégration;DECLARED;Julien;;
 M05-01;Atelier 05;L1;Client déclare 15k → budget enregistré, aucun devis ni prix par module;DECLARED;Julien;;
@@ -95,10 +95,10 @@ M05-04;Atelier 05;L5;Prospect veut B après A → consentement distinct;DECLARED
 M05-05;Atelier 05;L6;Lien propre magasin A;DECLARED;Julien;NOT_RUN;L6
 M05-06;Atelier 05;L5;Territoire sans partenaire → dossier conservé;DECLARED;Julien;NOT_RUN;L5
 M05-07;Atelier 05;L5;Partenaire saturé → pas de réservation fictive;DECLARED;Julien;NOT_RUN;L5
-M05-08;Atelier 05;L3;Module générique → aucune référence fabricant inventée;DECLARED;Julien;NOT_RUN;L3
-M05-09;Atelier 05;L3;Variante hors corpus → avertissement, mapping humain;DECLARED;Julien;NOT_RUN;L3
+M05-08;Atelier 05;L3;Module générique → aucune référence fabricant inventée;DECLARED;Julien;;
+M05-09;Atelier 05;L3;Variante hors corpus → avertissement, mapping humain;DECLARED;Julien;;
 M05-10;Atelier 05;L9;Catalogue non autorisé → import interdit;DECLARED;Julien;NOT_RUN;L9
-M05-11;Atelier 05;L3;Prix/remise demandés à IA → renvoi au magasin;DECLARED;Julien;NOT_RUN;Aucune IA en L1
+M05-11;Atelier 05;L3;Prix/remise demandés à IA → renvoi au magasin;DECLARED;Julien;;
 M05-12;Atelier 05;L5;Partenaire demande visibilité concurrent → interdit;DECLARED;Julien;NOT_RUN;L5
 M05-13;Atelier 05;L6;Abonnement expiré → pas d'envoi auto, dossier accessible;DECLARED;Julien;NOT_RUN;L6
 M05-14;Atelier 05;L1;Export Winner non qualifié → fallback PDF, statut honnête;DECLARED;Julien;;
@@ -135,7 +135,7 @@ PRD-ARC-03;V3 §4;L2;Stockage privé de fichiers — jobs asynchrones simples po
 PRD-ARC-04;V3 §4;L2;Adaptateurs mail, Winner, stockage, IA, paiement isolés — factice uniquement en bac à sable/test, avec étiquette visible;DECLARED;CTO;PARTIAL;Adaptateurs mail (factice étiqueté) et stockage isolés et testés · IA = L3 (factice de test) · paiement = L6 (aucun) · Winner = BLOCKED G0
 PRD-ARC-05;V3 §4;L2;Contrats stricts, formatage, CI, scripts reproductibles;DECLARED;CTO;;
 PRD-ARC-06;V3 §4;L1;Dépendances épinglées, scan licences et vulnérabilités;DECLARED;CTO;;
-PRD-ARC-07;V3 §4 + V2 §5;L3;Rendu 3D WebGL comparé à une solution sous licence (ADR : coût, licence, export, fidélité, accessibilité);DECLARED;CTO;;
+PRD-ARC-07;V3 §4 + V2 §5;L3;Rendu 3D WebGL comparé à une solution sous licence (ADR : coût, licence, export, fidélité, accessibilité);DECLARED;CTO;PARTIAL;ADR-003 : three.js MIT retenu · colonne « solution sous licence » = DONNÉE_MANQUANTE (aucun devis · aucun éditeur contacté) · rendu WebGL exécuté (L3-E2E-02)
 PRD-DATA-01;V3 §5;L2;Entités canoniques avec identifiant stable, tenant, created/updated, revision, provenance;DECLARED;CTO;;
 PRD-DATA-02;V3 §5;L1;Dimensions entières mm, angles explicites, repère cartésien documenté et testé;DECLARED;CTO;;
 PRD-DATA-03;V3 §5;L3;Géométrie et enveloppes 3D partagent le même repère;DECLARED;CTO;;
@@ -167,11 +167,11 @@ PRD-RU-02;V3 §6;L3;Règles : obstacles, limites de pièce, chevauchements, déb
 PRD-RU-03;V3 §6;L3;Aucune recommandation technique non sourcée — seuils métier marqués à valider;DECLARED;CTO;;
 PRD-AI-01;V3 §6;L3;IA facultative : sortie structurée validée, confirmation utilisateur, citations exactes des champs;DECLARED;CTO;;
 PRD-AI-02;V3 §6;L3;Un LLM ne crée ni cote, ni SKU, ni prix, ni validation, ni statut de vente, ni partenaire;DECLARED;CTO;;
-PRD-AI-03;V3 §6;L3;Refus des instructions adversariales contenues dans un PDF;DECLARED;CTO;;
+PRD-AI-03;V3 §6;L3;Refus des instructions adversariales contenues dans un PDF;DECLARED;CTO;PARTIAL;Aucun modèle de langage réel (PRD-AI-05 BLOCKED) : injection neutralisée sur le protocole et l’adaptateur factice uniquement
 PRD-AI-04;V3 §6;L2;Aucune photo privée envoyée à un modèle externe sans validation de confidentialité et autorisation;DECLARED;CTO;;
 PRD-AI-05;V3 §6;L9;Branchement d'un modèle d'IA réel (extraction, reformulation);DECLARED;Julien (contrat, données);BLOCKED;Service payant et données : autorisation et revue de confidentialité requises
-PRD-CAT-01;V3 §7 + V2 D04;L3;15–25 variantes génériques : l/h/p, emprise, ouverture si connue, type, provenance, statut, identifiant stable — dimensions validées par Julien;DECLARED;Julien (dimensions);;
-PRD-CAT-02;V3 §7 + V2 §8;L3;Corpus de 20 cas — mesure des besoins non couverts — cible 80 % des implantations simples;HYPOTHESIS;Julien;;
+PRD-CAT-01;V3 §7 + V2 D04;L3;15–25 variantes génériques : l/h/p, emprise, ouverture si connue, type, provenance, statut, identifiant stable — dimensions validées par Julien;DECLARED;Julien (dimensions);PARTIAL;22 variantes génériques testées · dimensions = proposition CTO à valider par Julien (H-34)
+PRD-CAT-02;V3 §7 + V2 §8;L3;Corpus de 20 cas — mesure des besoins non couverts — cible 80 % des implantations simples;HYPOTHESIS;Julien;PARTIAL;Corpus SYNTHÉTIQUE de réglage (20 cas) : 0,65 avant correction · 0,95 après · biais de réglage · corpus réel à fournir (H-36)
 PRD-CAT-03;V3 §7;L9;Catalogue commercial derrière drapeau G4 et licence écrite;DECLARED;Julien (licence);;
 PRD-CAT-04;V3 §7;L9;Table de mapping partenaire indépendante et versionnée — sans correspondance, reprise humaine, jamais de SKU inventé;DECLARED;CTO;;
 PRD-CAT-05;V2 §5;L3;Catalogue : version, droits, géométrie, source, date de validité — quarantaine des ambiguïtés;DECLARED;CTO;;
@@ -190,7 +190,7 @@ PRD-SEC-04;V3 §9;L2;Double clic et dédoublonnage;DECLARED;CTO;;
 PRD-SEC-05;V3 §9;L2;Concurrence (versions);DECLARED;CTO;;
 PRD-SEC-06;V3 §9;L2;Quotas de fichiers et contrôle MIME;DECLARED;CTO;;
 PRD-SEC-07;V3 §9;L2;Autorisation par objet et accès croisé entre tenants refusé;DECLARED;CTO;;
-PRD-SEC-08;V3 §9;L3;Injection via documents neutralisée;DECLARED;CTO;;
+PRD-SEC-08;V3 §9;L3;Injection via documents neutralisée;DECLARED;CTO;PARTIAL;Idem PRD-AI-03 : documents traités comme données · aucun LLM réel branché
 PRD-SEC-09;V3 §9;L2;Aucune fuite de données personnelles ou de jetons dans les journaux serveur;DECLARED;CTO;;
 PRD-SEC-10;V3 §9 + V2 §5;L2;Suppression et export des données utilisateur — révocation;DECLARED;CTO;;
 PRD-SEC-11;V3 §9;L2;Matrice des menaces et registre des incidents maintenus;DECLARED;CTO;;
@@ -217,7 +217,7 @@ PRD-PAR-F;V2 §3 F;L2;Passport : projet, plan, préférences, vues, questions no
 PRD-PAR-I;V2 §3 I;L5;Livraison : un e-mail client, un e-mail pro avec lien sécurisé — nouvelle révision = nouvelle version et notification autorisée;DECLARED;CTO;;
 PRD-PAR-J;V2 §3 J;L6;Après RDV : présence, statut devis / vente / perdu, motif facultatif, contestation, temps;DECLARED;CTO;;
 PRD-D02;V2 D02;L5;Un seul destinataire actif par projet, choisi par le particulier;DECLARED;CTO;;
-PRD-ROOM-EXT;Addendum 01;L3;Extensions Room : gaz, ventilation, gaines, murs non droits, sous-pentes, plinthes, seuils, tolérances;UNKNOWN;Julien;NOT_RUN;Règles à valider par Julien avant implémentation (aucune règle technique inventée)
+PRD-ROOM-EXT;Addendum 01;L3;Extensions Room : gaz, ventilation, gaines, murs non droits, sous-pentes, plinthes, seuils, tolérances;UNKNOWN;Julien;BLOCKED;Prérequis : règles techniques (gaz · ventilation · gaines · sous-pentes · plinthes · seuils · tolérances) fournies et validées par Julien · aucune règle technique inventée
 PRD-PREF-01;Atelier 02 §2;L2;Préférence : id, type, valeur, provenance, état (indispensable / souhaité / optionnel / inconnu), révision;DECLARED;CTO;;
 PRD-OBJ-01;Atelier 02 §2;L3;Objet spatial : position et dimensions mm, source, existant/projeté, confiance, mobilité, vérification;DECLARED;CTO;;
 PRD-BUD-01;Atelier 03 §2;L4;Lignes de budget par poste : inclus / exclu / inconnu, TTC ou HT explicite, source, date, quantité — jamais de somme entre bases fiscales différentes;DECLARED;CTO;;

@@ -38,7 +38,7 @@ describe('repère commun 2D/3D (DATA-03)', () => {
     }
   });
 
-  it('[L3-SCENE-01][PRD-T09] scène unique déterministe : mêmes coordonnées pour 2D, 3D et dossier ; empreinte sensible au millimètre', async () => {
+  it('[L3-SCENE-01][T09] scène unique déterministe : mêmes coordonnées pour 2D, 3D et dossier ; empreinte sensible au millimètre', async () => {
     const base = content('F08', ROOM_FIXTURES.F08_TECH);
     const { a, geo } = geoOf(base);
     const c = withLayout(base, placeModules(a.frames, [{ id: 'mod-1', variantId: 'gen-sink-800', wall: 2, offsetMm: 400 }, { id: 'mod-2', variantId: 'gen-wall-600', wall: 2, offsetMm: 1400 }]));

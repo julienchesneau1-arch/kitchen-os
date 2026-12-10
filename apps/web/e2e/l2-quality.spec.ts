@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { SHOTS } from './helpers';
 
-const SCREENS = ['/', '/decouverte/', '/room/', '/sources/', '/dossier/', '/donnees/', '/partage/', '/reprendre/', '/sandbox/outbox/'] as const;
+const SCREENS = ['/', '/decouverte/', '/room/', '/sources/', '/studio/', '/dossier/', '/donnees/', '/partage/', '/reprendre/', '/sandbox/outbox/'] as const;
 
 /** Audit DOM exécuté dans la page. Renvoie la liste des écarts (vide = conforme aux contrôles ciblés). */
 async function audit(page: Page): Promise<string[]> {

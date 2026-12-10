@@ -8,18 +8,23 @@
     "start": "NEXT_TELEMETRY_DISABLED=1 next start -p 3100"
   },
   "dependencies": {
+    "@kitchenos/assist": "0.1.0",
+    "@kitchenos/catalog": "0.1.0",
     "@kitchenos/domain": "0.1.0",
     "@kitchenos/fixtures": "0.1.0",
     "@kitchenos/geometry": "0.1.0",
+    "@kitchenos/layout": "0.1.0",
     "@kitchenos/passport": "0.1.0",
     "@kitchenos/rules": "0.1.0",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
     "autoprefixer": "10.4.27",
     "postcss": "8.5.34",
     "tailwindcss": "3.4.19"

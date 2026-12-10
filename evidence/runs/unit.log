@@ -1,41 +1,59 @@
+$ npx vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json
+# exit=0 durée=9879 ms
 
- RUN  v5.1.2 /home/user/kitchen-os
 
- ✓ tests/format.test.ts (2 tests) 133ms
- ✓ packages/server/test/http.test.ts (5 tests) 3590ms
- ✓ tests/secrets.test.ts (3 tests) 809ms
-   ✓ Secrets (3)
-     ✓ [T31] aucun motif de secret dans les sources, la documentation et les preuves 783ms
- ✓ packages/passport/test/passport.test.ts (13 tests) 757ms
- ✓ packages/passport/test/dossier.test.ts (5 tests) 342ms
- ✓ packages/passport/test/reentry.test.ts (11 tests) 317ms
- ✓ tests/architecture.test.ts (9 tests) 202ms
- ✓ packages/geometry/test/geometry.test.ts (15 tests) 175ms
- ✓ packages/rules/test/rules.test.ts (17 tests) 65ms
- ✓ packages/domain/test/domain.test.ts (11 tests) 39ms
- ✓ tests/api-contract.test.ts (2 tests) 13ms
- ✓ packages/server/test/api.test.ts (24 tests) 8919ms
-   ✓ fichiers et sources (6)
-     ✓ [L2-FILE-04][PRD-SEC-06] quotas : taille par fichier 413, nombre et volume par projet 413 3959ms
- ✓ apps/web/lib/workspace.test.ts (5 tests) 20ms
- ✓ packages/domain/test/discovery.test.ts (9 tests) 16ms
- ✓ apps/web/lib/sync.test.ts (8 tests) 18ms
- ✓ apps/web/lib/editor-state.test.ts (5 tests) 10ms
- ✓ tests/security-doc.test.ts (1 test) 25ms
- ✓ tests/requirements.test.ts (1 test) 6ms
- ✓ packages/server/test/db.test.ts (3 tests) 9660ms
-   ✓ base PostgreSQL embarquée (3)
-     ✓ [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée 3634ms
-     ✓ [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints 1928ms
-     ✓ [L2-DB-03][PRD-SEC-01] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides 4095ms
- ✓ packages/server/test/keyfile.test.ts (1 test) 14ms
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/kitchen-os[39m
 
- Test Files  20 passed (20)
-      Tests  150 passed (150)
-   Start at  21:19:16
-   Duration  10.03s (tests 93%, import 7%, transform 1%)
+ [32m✓[39m packages/server/test/http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2730[2mms[22m[39m
+ [32m✓[39m packages/passport/test/coherence.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1599[2mms[22m[39m
+   [32m✓[39m cohérence des attributs critiques (PERF-04) [2m(1)[22m
+     [33m[2m✓[22m[39m [L3-COH-01][PRD-PERF-04][M02-10] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé[33m 1598[2mms[22m[39m
+ [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 781[2mms[22m[39m
+[90mstdout[2m | packages/assist/test/assist.test.ts[2m > [22m[2massistant d’implantation (L3) — protocole, générateur, application[2m > [22m[2m[L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)
+[22m[39mCAT-02 mesuré : 19/20 = 0.95
 
-    Isolate  20 workers spawned · ~121ms startup each (spawn + environment, per file)
-             at least ~685ms faster with isolate: false — reuses workers across files instead of one per file
+ [32m✓[39m packages/assist/test/assist.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 703[2mms[22m[39m
+   [32m✓[39m assistant d’implantation (L3) — protocole, générateur, application [2m(9)[22m
+     [33m[2m✓[22m[39m [L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)[33m 340[2mms[22m[39m
+ [32m✓[39m packages/server/test/db.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 6977[2mms[22m[39m
+   [32m✓[39m base PostgreSQL embarquée [2m(3)[22m
+     [33m[2m✓[22m[39m [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée[33m 2601[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints[33m 1596[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-03][PRD-SEC-01] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides[33m 2777[2mms[22m[39m
+ [32m✓[39m packages/server/test/api.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 7112[2mms[22m[39m
+   [32m✓[39m fichiers et sources [2m(6)[22m
+     [33m[2m✓[22m[39m [L2-FILE-04][PRD-SEC-06] quotas : taille par fichier 413, nombre et volume par projet 413[33m 3153[2mms[22m[39m
+ [32m✓[39m packages/passport/test/dossier.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 204[2mms[22m[39m
+ [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 192[2mms[22m[39m
+ [32m✓[39m tests/architecture.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 97[2mms[22m[39m
+ [32m✓[39m tests/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 142[2mms[22m[39m
+ [32m✓[39m packages/rules/test/layout-rules.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1377[2mms[22m[39m
+   [32m✓[39m Secrets [2m(3)[22m
+     [33m[2m✓[22m[39m [T31] aucun motif de secret dans les sources, la documentation et les preuves[33m 1360[2mms[22m[39m
+ [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m apps/web/lib/studio-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m packages/layout/test/layout.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m packages/domain/test/discovery.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m packages/catalog/test/catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m apps/web/lib/sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m tests/security-doc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m tests/requirements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m tests/api-contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m packages/server/test/keyfile.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m apps/web/lib/three-scene.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m27 passed[39m[22m[90m (27)[39m
+[2m      Tests [22m [1m[32m192 passed[39m[22m[90m (192)[39m
+[2m   Start at [22m 05:10:40
+[2m   Duration [22m 9.39s[2m (tests 88%, import 8%, transform 4%)[22m
+
+[2m    Isolate [22m [33m27 workers spawned[39m[2m · ~90ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~719ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 JSON report written to /home/user/kitchen-os/evidence/runs/vitest.json
+

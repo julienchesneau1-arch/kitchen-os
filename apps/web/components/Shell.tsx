@@ -10,7 +10,8 @@ const STEPS = [
   { href: '/decouverte/', label: '1. Découverte' },
   { href: '/room/', label: '2. Relevé' },
   { href: '/sources/', label: '3. Sources' },
-  { href: '/dossier/', label: '4. Dossier et partage' },
+  { href: '/studio/', label: '4. Studio' },
+  { href: '/dossier/', label: '5. Dossier et partage' },
 ] as const;
 
 export function ProjectNav({ current }: { current: string }) {
@@ -84,9 +85,9 @@ export function PhaseGuard({ phase, children }: { phase: Phase; children: ReactN
   return <>{children}</>;
 }
 
-export function Page({ title, current, intro, children }: { title: string; current: string; intro?: ReactNode; children: ReactNode }) {
+export function Page({ title, current, intro, children, wide }: { title: string; current: string; intro?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <main id="main" className="mx-auto max-w-4xl space-y-4 p-3 sm:p-6">
+    <main id="main" className={`mx-auto ${wide ? 'max-w-7xl' : 'max-w-4xl'} space-y-4 p-3 sm:p-6`}>
       <ProjectNav current={current} />
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">{title}</h1>

@@ -5,6 +5,6 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
-  transpilePackages: ['@kitchenos/domain', '@kitchenos/geometry', '@kitchenos/rules', '@kitchenos/passport', '@kitchenos/fixtures'],
+  transpilePackages: ['@kitchenos/domain', '@kitchenos/geometry', '@kitchenos/rules', '@kitchenos/passport', '@kitchenos/fixtures', '@kitchenos/catalog', '@kitchenos/layout', '@kitchenos/assist'],
 };
 export default nextConfig;

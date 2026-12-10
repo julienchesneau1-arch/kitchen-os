@@ -1,0 +1,72 @@
+# ADR-003 — Studio L3 : scène unique, rendu 3D WebGL, migration à la lecture
+
+- Statut : **ACCEPTÉ pour le bac à sable L3**. Réversible. Aucune production, aucun déploiement.
+- Date : 2026-12-09.
+- Décideurs : CTO pour les choix techniques réversibles ; Julien pour tout achat de licence, les dimensions du catalogue (CAT-01) et les seuils métier.
+- Exigences : PRD-ARC-07, PRD-DATA-03, T09, A08, M02-10, PRD-S05, PRD-PERF-04.
+
+## Contexte
+
+- Le PRD V3 §4 (ARC-07) demande un rendu 3D WebGL **comparé** à une solution sous licence, sur cinq critères : coût, licence, export, fidélité, accessibilité.
+- T09 et M02-10 exigent que la 2D, la 3D et le dossier partagent les **mêmes coordonnées** et la même révision.
+- Interdits : aucun service payant, aucun contact avec un éditeur tiers, aucune copie d’interface existante (UX-04).
+
+## Décisions
+
+1. **Une seule source géométrique : la scène** (`packages/layout`, `buildScene`).
+   - La scène est dérivée du modèle (relevé + implantation) en O(murs + ouvertures + éléments + modules), de façon déterministe.
+   - Le plan 2D (SVG), la vue 3D (WebGL) et le Passport (PDF, JSON, CSV) lisent la scène. Aucun ne recalcule de coordonnées ailleurs.
+   - Empreinte `sceneDigest` (SHA-256 de la scène canonique). Elle est exposée par le plan (`data-scene-digest`), par la vue 3D, et dans les mots-clés du PDF (`scene:<empreinte>`).
+   - Preuves :
+     - `[L3-SCENE-01]` ;
+     - `[L3-3D-01]` : boîtes 3D = emprises 2D ;
+     - `[L3-COH-01]` : 25 contenus, modèle et exports identiques ;
+     - `[L3-E2E-02]` : glisser en 2D, puis même empreinte en 3D et dans le PDF.
+   - Les éléments sans position ou dimension connue ne sont pas représentés. Ils sont listés comme « non représentés » ; aucune position n’est supposée.
+
+2. **Rendu 3D : three.js 0.187.0 (licence MIT), chargé à la demande.**
+   - Il n’est chargé que par `apps/web/components/Studio3D.tsx`, par import dynamique, quand l’utilisateur ouvre la vue 3D. Le premier écran n’embarque pas le moteur (`[L3-ARCH-02]`).
+   - Le passage scène → boîtes est pur et testé sans navigateur (`apps/web/lib/three-scene.ts`).
+     - Repère : pièce (x, y, z) → three (x, z, −y), en mètres ; la rotation θ devient `rotation.y = θ`.
+   - Si la hauteur sous plafond est inconnue, les murs sont tracés au sol : aucune hauteur n’est inventée (`[L3-3D-02]`).
+   - Sans WebGL : une description textuelle équivalente est affichée, avec la même empreinte de scène. Elle reste disponible même quand WebGL fonctionne.
+
+3. **Migration à la lecture (schéma 2 → 3).**
+   - Le stockage n’est jamais réécrit : les révisions restent immuables (déclencheur `revisions_immutable`).
+   - L’API sert la version 3. Elle indique `migratedFromSchema` et conserve l’empreinte du contenu stocké.
+   - Le Passport indique `sourceSchemaVersion`. La date de migration est celle de la création de la révision (déterministe).
+   - Preuve : `[L3-MIG-03]`.
+
+4. **Assistant d’implantation : règles déterministes, aucun modèle de langage.**
+   - Les propositions sont signées (`prop-<empreinte>`). Elles citent les champs utilisés.
+   - Elles sont validées à nouveau au moment de l’application ; une proposition périmée est refusée.
+   - Elles ne sont appliquées qu’avec une confirmation explicite. Un refus est mémorisé.
+   - Aucun SDK de modèle de langage dans le dépôt (`[L3-ARCH-01]`). Le branchement d’un modèle réel reste BLOCKED (PRD-AI-05, L9).
+
+## Comparaison ARC-07 : WebGL maison (three.js) et solution sous licence
+
+| Critère | three.js (retenu en bac à sable) | Solution 3D sous licence (moteur ou SDK de configurateur commercial) |
+|---|---|---|
+| **Coût** | 0 € de licence. Coût = temps de développement (vue actuelle : 147 lignes pour `Studio3D.tsx` et 70 pour `three-scene.ts`). | **[DONNÉE_MANQUANTE]** : aucun devis demandé, aucun éditeur contacté (interdit sans autorisation). |
+| **Licence** | MIT (vérifiée dans `node_modules/three/package.json` par `[L3-ARCH-02]`) ; version exacte épinglée. | Licence commerciale à négocier ; conditions de redistribution, de volume et de données inconnues. Achat = décision de Julien. |
+| **Export** | Aucun export 3D en L3 : le dossier contient le plan et une vue axonométrique calculée depuis la même scène. Un export glTF serait possible (module MIT de three), sans besoin exprimé. | Formats d’export propres à chaque produit : [DONNÉE_MANQUANTE]. Aucun format privé n’est rétroconçu (règle PRD). |
+| **Fidélité** | Volumes génériques (boîtes), couleurs indicatives, sans matière ni éclairage réaliste. Suffisant pour vérifier une implantation ; insuffisant pour une présentation commerciale photoréaliste. | Rendu réaliste probable, à vérifier sur pièce : [DONNÉE_MANQUANTE]. Risque : une fidélité visuelle supérieure à la fidélité des données (catalogue non validé). |
+| **Accessibilité** | La 3D est un complément : tout se fait au clavier sur le plan 2D et dans l’inspecteur (`[L3-E2E-01]`). Une description textuelle de la 3D est fournie ; le canevas est masqué aux lecteurs d’écran. | Dépend du produit : [DONNÉE_MANQUANTE]. La règle reste la même : aucune action ne doit exiger la 3D ou le glisser. |
+
+**Conclusion.**
+- three.js suffit pour L3 : mêmes coordonnées que le reste, aucun coût, aucune dépendance commerciale.
+- La comparaison reste **PARTIAL** tant que les données de la colonne « sous licence » manquent.
+- La réévaluation est déclenchée par un besoin de rendu photoréaliste (L4, matières) ou par une demande partenaire. Elle se fait sur devis et après accord de Julien.
+
+## Conséquences
+
+- Ajouter un type d’objet (matières en L4, par exemple) passe par la scène : une seule évolution pour la 2D, la 3D et le dossier.
+- La couleur et la matière affichées en 3D restent **indicatives** (PRD S06 : « couleur écran indicative »).
+- Le moteur `three` pèse environ 750 Ko minifiés (environ 190 Ko gzip, mesuré sur l’export du 2026-12-09). Il est absent des scripts initiaux de `/studio/` (vérifié sur l’export) et n’est chargé qu’à l’ouverture de la vue 3D.
+- Les lots suivants pourront ajouter un rendu de qualité supérieure sans toucher au modèle.
+
+## Alternatives écartées
+
+- **Babylon.js** (Apache-2.0) : équivalent fonctionnel, plus lourd pour un besoin de boîtes.
+- **Recalculer la 3D directement depuis le modèle** : deux chemins de calcul, donc un risque de divergence. Contraire à T09.
+- **Rendu 3D côté serveur pour le PDF** : dépendance native ou navigateur headless dans le serveur. Une projection axonométrique vectorielle calculée depuis la scène suffit.

@@ -48,7 +48,7 @@ async function uploadPng(page: Page, label: string, share: boolean): Promise<voi
   }
 }
 
-test('[L2-E2E-01][PRD-S01][PRD-S02][PRD-A01][PRD-A11][PRD-P-01] lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur', async ({ page }) => {
+test('[L2-E2E-01][PRD-S01][PRD-S02][A01][A11][PRD-P-01] lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur', async ({ page }) => {
   await page.goto('/?source=partenaire&ref=CUIS-42');
   await expect(page.getByTestId('partner-origin')).toContainText('CUIS-42');
   await expect(page).toHaveURL(/\/$/); // paramètres retirés de l'adresse
@@ -90,7 +90,7 @@ test('[L2-E2E-01][PRD-S01][PRD-S02][PRD-A01][PRD-A11][PRD-P-01] lien partenaire,
   // Rechargement : réponses conservées, origine partenaire enregistrée côté serveur.
   await page.reload();
   await expect(page.getByLabel('Motivation du projet')).toHaveValue('Cuisine trop sombre et pas assez de rangement');
-  await page.getByRole('link', { name: '4. Dossier et partage' }).click();
+  await page.getByRole('link', { name: '5. Dossier et partage' }).click();
   await expect(page.getByText('Origine : lien partenaire (CUIS-42).')).toBeVisible();
   await expect(page.getByTestId('project-status')).toHaveAttribute('data-status', 'draft');
 });
@@ -129,7 +129,7 @@ test('[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19] do
   await page.getByRole('link', { name: '3. Sources' }).click();
   await uploadPng(page, 'Photo partagée', true);
   await uploadPng(page, 'Photo privée', false);
-  await page.getByRole('link', { name: '4. Dossier et partage' }).click();
+  await page.getByRole('link', { name: '5. Dossier et partage' }).click();
   await page.getByTestId('generate-passport').click();
   await expect(page.getByTestId('dossier-message')).toContainText('Passport prêt', { timeout: 30_000 });
   await expect(page.getByTestId('project-status')).toHaveAttribute('data-status', 'ready_to_share');
@@ -252,7 +252,7 @@ test('[L2-E2E-06][PRD-SEC-10][PRD-S01] lien de reprise sur un autre navigateur, 
 
 test('[L2-E2E-07][PRD-P-02] client débutant : dossier partageable sans relevé de pièce', async ({ page }) => {
   await startProject(page, 'Sans relevé');
-  await page.getByRole('link', { name: '4. Dossier et partage' }).click();
+  await page.getByRole('link', { name: '5. Dossier et partage' }).click();
   await page.getByTestId('generate-passport').click();
   await expect(page.getByTestId('dossier-message')).toContainText('Passport prêt', { timeout: 30_000 });
   await expect(page.getByTestId('project-status')).toHaveAttribute('data-status', 'ready_to_share');

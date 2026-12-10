@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Aller au contenu
         </a>
         <div role="note" className="bg-amber-100 px-4 py-1 text-center text-xs text-amber-900">
-          Bac à sable L2 — serveur local uniquement, aucun e-mail réellement envoyé, aucun compte, aucun prix. Données de démonstration fictives.
+          Bac à sable — serveur local uniquement, aucun e-mail réellement envoyé, aucun compte, aucun prix, aucun modèle de langage. Données de démonstration fictives.
         </div>
         {children}
       </body>
