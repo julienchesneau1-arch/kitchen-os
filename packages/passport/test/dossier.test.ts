@@ -14,7 +14,7 @@ async function f10() {
 }
 
 describe('Passport v2 — dossier revendeur', () => {
-  it('[L2-PASS-01][PRD-DOS-01][PRD-S08] aperçu une page : préférences, appareils conservés/remplacés, contraintes, budget, inspirations, à confirmer, consentement', async () => {
+  it('[L2-PASS-01][PRD-DOS-01][PRD-S08][V5-U12] aperçu une page : préférences, appareils conservés/remplacés, contraintes, budget, inspirations, à confirmer, consentement', async () => {
     const { c, snapshot, pdf } = await f10();
     const txt = (await pdfText(pdf)).join('\n');
     const p1 = txt.slice(0, txt.indexOf('Synthèse'));
@@ -66,7 +66,7 @@ describe('Passport v2 — dossier revendeur', () => {
     expect(await exportFreshness(snapshot, { revision: 2, content: c })).toEqual({ status: 'current' });
   });
 
-  it('[L2-PASS-04][A11] aucun profilage : l’instantané ne contient que des champs déclarés ou calculés listés (pas de score, pas de profil)', async () => {
+  it('[L2-PASS-04][A11][V5-U03] aucun profilage : l’instantané ne contient que des champs déclarés ou calculés listés (pas de score, pas de profil)', async () => {
     const { snapshot } = await f10();
     expect(Object.keys(snapshot).sort()).toEqual(
       ['budget', 'contentChecksum', 'counts', 'derived', 'disclaimers', 'generatedAt', 'generator', 'history', 'layout', 'projectId', 'projectName', 'results', 'revision', 'revisionChecksum', 'ruleset', 'schema', 'sourceSchemaVersion', 'technicalExportBlocked', 'unknowns', 'withheld'].sort(),

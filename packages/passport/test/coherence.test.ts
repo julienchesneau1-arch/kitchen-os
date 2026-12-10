@@ -29,7 +29,7 @@ async function frozenCorpus(): Promise<{ id: string; c: ProjectContent }[]> {
 }
 
 describe('cohérence des attributs critiques (PERF-04)', () => {
-  it('[L3-COH-01][PRD-PERF-04][M02-10] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé', async () => {
+  it('[L3-COH-01][PRD-PERF-04][M02-10][V6-T05][V7-08][V9-S08] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé', async () => {
     const corpus = await frozenCorpus();
     expect(corpus.length).toBe(25);
     let modulesChecked = 0;

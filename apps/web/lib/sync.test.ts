@@ -79,7 +79,7 @@ describe('synchronisation', () => {
     expect((await syncNow(deps(srv, st), { projectId: 'local-1', draft: edited }, ORIGIN)).kind).toBe('unchanged');
   });
 
-  it('[L2-SYNC-02][PRD-SEC-03][PRD-API-03] hors ligne : opération en attente, rejouée au retour du réseau avec la MÊME clé, sans doublon', async () => {
+  it('[L2-SYNC-02][PRD-SEC-03][PRD-API-03][V7-14] hors ligne : opération en attente, rejouée au retour du réseau avec la MÊME clé, sans doublon', async () => {
     const st = new MemStorage(); const srv = fakeServer();
     await syncNow(deps(srv, st), { projectId: 'l', draft }, ORIGIN);
     srv.offline = true;
@@ -96,7 +96,7 @@ describe('synchronisation', () => {
     expect(srv.revision).toBe(2);
   });
 
-  it('[L2-SYNC-03][PRD-API-03] réponse perdue après exécution : le rejeu renvoie la réponse mémorisée, aucune seconde révision', async () => {
+  it('[L2-SYNC-03][PRD-API-03][V6-T09] réponse perdue après exécution : le rejeu renvoie la réponse mémorisée, aucune seconde révision', async () => {
     const st = new MemStorage(); const srv = fakeServer();
     await syncNow(deps(srv, st), { projectId: 'l', draft }, ORIGIN);
     srv.loseNextResponse();
@@ -108,7 +108,7 @@ describe('synchronisation', () => {
     expect(srv.revision).toBe(2);
   });
 
-  it('[L2-SYNC-04][PRD-UX-01][PRD-API-14] conflit 409 : signalé, rien écrasé ; écrasement uniquement sur choix explicite', async () => {
+  it('[L2-SYNC-04][PRD-UX-01][PRD-API-14][V6-T06][V7-14][V9-S17] conflit 409 : signalé, rien écrasé ; écrasement uniquement sur choix explicite', async () => {
     const st = new MemStorage(); const srv = fakeServer();
     await syncNow(deps(srv, st), { projectId: 'l', draft }, ORIGIN);
     srv.bumpElsewhere({ ...draft, name: 'autre onglet' });

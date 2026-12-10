@@ -1,10 +1,31 @@
-# PLAN — KitchenOS, laboratoire L0 → L6 (L7–L10 préparés)
+# PLAN — KitchenOS, exécution R11 (passes P0 → P7)
 
-- Référence : PRD KitchenOS V3.0, §8 (lots et gates) et §12 (instruction de démarrage).
-- Périmètre initial : L0 + L1, arrêt à la revue L1.
-- **Décision de Julien, 2026-12-08 : « continue la suite du PRD point par point, sans zone d'ombre » ; import Winner reporté.** Le laboratoire continue sur L2 → L6, en local et en bac à sable.
-- Risque assumé et signalé : le PRD (§8) conditionne l'ampleur L3–L6 à G2/G3. Aucune preuve G2/G3 n'existe encore ; ce qui est construit reste un laboratoire à valider par des entretiens réels.
-- Traçabilité : **chaque point du PRD** (V3, V2, addenda 01–04, atelier 05) a un identifiant dans `docs/requirements.csv` (T, A, M, PRD-*), un lot et un statut. La matrice `docs/TEST_MATRIX.md` est générée depuis les exécutions ; ce qui n'est pas testé reste NOT_RUN, BLOCKED ou NOT_APPLICABLE avec motif.
+- Référence normative depuis le 2026-12-10 : **Masterbrief R11** et PRD V5 → V11, catalogue R9 (ordre normatif : ADR-004 §1).
+  Le PRD V3 et les ateliers restent applicables quand ils sont compatibles.
+- Historique : L0–L3 ont été livrés contre le PRD V3 (sections ci-dessous, inchangées). Ils forment le socle des passes R11 ;
+  rien n'est réécrit sans mesure.
+- Objectif : **intégrer Winner, pas le concurrencer** (W0 dossier KitchenOS ; W1 BLOCKED sans accès autorisé ; W2/W3 HOLD).
+- Traçabilité : chaque exigence a un ID dans `docs/requirements.csv` (T, A, M, PRD-* pour V3 ; V5-…, V6-…, V7-…, V8-…, V9-…,
+  V10-…, V11-…, R9-CAT… pour R11, ADR-004 §2). `docs/TEST_MATRIX.md` et `execution/TRACEABILITY.csv` sont générés depuis
+  les exécutions ; ce qui n'est pas testé reste NOT_RUN, BLOCKED ou NOT_APPLICABLE avec motif.
+- Suivi d'exécution : `execution/STATE.md` (état), `execution/EVIDENCE.md` (preuves), `execution/DECISIONS.md`, `execution/RELEASE.md`.
+
+## Passes R11 (une branche `claude/r11-<passe>` et une PR par passe, fusion après `npm run verify` vert)
+
+| Passe | Contenu (Masterbrief R11) | Livrables principaux | Statut |
+|---|---|---|---|
+| P0 Audit | état git, baseline, architecture, licences ; cartographie V5–V11 ; audit OSS ; Replica | baseline 43c28b1, 135 exigences R11, `execution/`, `docs/OSS_REGISTER.csv`, `docs/REPLICA_METHOD.md`, ADR-004 | **en cours de fusion** |
+| Tranche verticale | pièce → meuble → déplacement → validation → 2D/3D → sauvegarde → W0 | enveloppe de commande, annuler/refaire du Studio, aimantation multi-candidats, dossier W0 + manifeste, E2E `vertical-slice` | à faire |
+| P1 Vérité | canonique, géométrie, commandes, oracles R5/R7, génériques R9, diagnostics | oracles portés en vitest, modèle `UniversalFamily`/hauteurs/joues, staging R9 privé, scan du bundle | à faire |
+| P2 Studio 2D | pièce manuelle, glisser/aimanter, cotes, annuler, persistance, accessibilité | tiroir contextuel unique, cotes éditables, indicateur de sauvegarde | à faire |
+| P3 3D | projection fidèle, sélection, matières, performance et repli | `geometryHash`, `MaterialBinding` (schéma v4), perte WebGL → 2D | à faire |
+| P4 Expérience | Explore, carnet, UX V11, découverte, CTA Connect, droits | jetons V11, Accueil/Explore/Inspiration/Mon projet/Présentation, rendus d'exemple fictifs | à faire |
+| P5 Assistant | structuré et borné, confirmation, repli ; optionnel au pilote | analyseur français déterministe, propositions liées à la révision | à faire |
+| P6 Réseau | W0, annuaire actif, consentement, e-mail bac à sable, états RDV, espace pro, W1 si preuve | migration `002_connect`, outbox avec rebond simulé, page pro à jeton | à faire |
+| P7 Qualification | recette V6/V7/V9/V10/V11, appareils, humains, pilote, gates | RELEASE, RUNBOOK, COST_LEDGER, PILOT_PLAYBOOK, GO/NO-GO non signée | à faire |
+
+Hors périmètre ou bloqué (ADR-004 §3) : pilote réel, acquisition, catalogue commercial, paiement, W1 réel (BLOCKED,
+décisions de Julien) ; spike Rust (NOT_APPLICABLE sans profilage) ; marge/SAV (hors MVP).
 
 ## Principes appliqués
 
@@ -75,30 +96,11 @@
 - Collisions : vérifiées (L3-RULE-01, L3-E2E-01). Aucune correction automatique.
 - Preuves : `docs/L3_REPORT.md`, ADR-003, `evidence/corpus/cat-02-coverage.json`, `evidence/passport/F11.*`.
 
-## Gate suivante — décisions requises avant L2 (historique)
+## Historique V3 — lots suivants
 
-| Décision | Propriétaire | Bloque |
-|---|---|---|
-| Dépôt dédié vs sous-dossier CAO-LEGO | Julien | **Tranché le 2026-12-08 : dépôt privé dédié** |
-| Validation H-10, H-12, H-14 (convention d'ouverture, tolérance 1 mm, heuristique cm) | Julien | **Validés le 2026-12-08** (règles en v1.0.1, jeu de règles 0.1.1-L1) |
-| Persistance serveur (Supabase / PostgreSQL), hébergement, RGPD (ADR-002) | Julien | **Bac à sable tranché par ADR-002** (PGlite local). Base et hébergement de production : décision de Julien, bloque L7 |
-| Démarche éditeur Winner (G0 §5) | Julien | **Relancée le 2026-12-08 (A + B)** : Julien envoie la demande (brouillon G0 §5.1) ; fiche de ressaisie PDF + CSV livrée en attendant |
-
-## Suite du PRD — ordre d'exécution
-
-| Lot | Livrable (PRD V3 §8) | Condition de sortie | Faisable en laboratoire | Statut |
-|---|---|---|---|---|
-| L2 | UX découverte et partage bac à sable | Test utilisateurs synthétique, permissions | Oui : serveur local, PostgreSQL embarqué, e-mails en boîte locale | **Fait**, revue de Julien en attente |
-| L3 | Studio 2D/3D, modules génériques | Synchronisation et collisions vérifiées | Oui : catalogue fictif marqué « à valider par Julien » | **Fait**, revue de Julien en attente |
-| L4 | Matières et variantes | Identité géométrique et droits des assets | Oui : échantillons génériques générés, aucun asset tiers | En cours |
-| L5 | Parcours partenaire et RDV bac à sable | Statuts, dédoublonnage, notifications sans envoi externe | Oui : partenaires fictifs | À faire |
-| L6 | Abonnement test et suivi des métriques | Aucun paiement réel ; isolation | Oui : facturation de test sans moyen de paiement | À faire |
-| L7 | Pilote local autorisé | Dossiers réels consentis | **Non** : partenaires, consentements et paiements réels → BLOCKED, protocole préparé | À préparer |
-| L8 | Acquisition locale et industrialisation | Rentabilité unitaire | **Non** : données réelles, revue RGPD → BLOCKED | À préparer |
-| L9 | Catalogue commercial et intégrations | Droits, preuve d'import, sponsor | **Non** : licences, G0 → BLOCKED | À préparer |
-| L10 | Marge / SAV | Projet distinct | Hors MVP → NOT_APPLICABLE | — |
-
-Chaque lot se termine par : commit, `npm run verify`, matrice régénérée, rapport de lot (`docs/L<n>_REPORT.md`).
+Les lots L4–L10 du PRD V3 sont remplacés par les passes R11 ci-dessus (correspondance : ADR-004 §3). Les décisions de la
+gate V3 restent acquises : dépôt dédié (2026-12-08), H-10/H-12/H-14 validés (2026-12-08), persistance bac à sable PGlite
+(ADR-002), démarche éditeur Winner relancée par Julien (2026-12-08).
 
 ## Reproduire
 

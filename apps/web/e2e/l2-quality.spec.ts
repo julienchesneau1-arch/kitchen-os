@@ -104,7 +104,7 @@ async function seed(page: Page): Promise<string> {
   return page.getByTestId('share-link').inputValue();
 }
 
-test('[L2-A11Y-01][PRD-UX-02] écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés)', async ({ page }) => {
+test('[L2-A11Y-01][PRD-UX-02][V11-UX06] écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés)', async ({ page }) => {
   const shareLink = await seed(page);
   const report: Record<string, string[]> = {};
   for (const path of SCREENS) {
@@ -121,7 +121,7 @@ test('[L2-A11Y-01][PRD-UX-02] écrans L2 : noms accessibles, structure, contrast
   expect(report).toEqual(Object.fromEntries(SCREENS.map((s) => [s, []])));
 });
 
-test('[L2-A11Y-02][PRD-UX-02] zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %)', async ({ page }) => {
+test('[L2-A11Y-02][PRD-UX-02][V7-17][V11-UX06] zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %)', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   for (const path of SCREENS) {
     await page.goto(path);
@@ -130,7 +130,7 @@ test('[L2-A11Y-02][PRD-UX-02] zoom / reflow : aucun débordement horizontal à 3
   }
 });
 
-test('[L2-A11Y-03][PRD-UX-02] découverte entièrement au clavier : réponses, souhait ajouté, enregistrement', async ({ page }) => {
+test('[L2-A11Y-03][PRD-UX-02][V7-17] découverte entièrement au clavier : réponses, souhait ajouté, enregistrement', async ({ page }) => {
   await page.goto('/decouverte/');
   await page.getByLabel('Motivation du projet').focus();
   await page.keyboard.type('Clavier uniquement');

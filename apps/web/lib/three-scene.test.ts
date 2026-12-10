@@ -9,7 +9,7 @@ import { meshSpecs } from './three-scene';
 const AT = '2026-12-09T10:00:00.000Z';
 
 describe('3D — maillages dérivés de la scène unique', () => {
-  it('[L3-3D-01][T09][M02-10] chaque boîte 3D = emprise 2D de la scène (centre, dimensions, cap), repère documenté', () => {
+  it('[L3-3D-01][T09][M02-10][V6-T05] chaque boîte 3D = emprise 2D de la scène (centre, dimensions, cap), repère documenté', () => {
     const c0 = content('F08', ROOM_FIXTURES.F08_TECH);
     const geo = analyzeRoom(c0.room);
     let r = addOnWall(c0, geo.frames, 'gen-tall-600', 1, 200, AT);

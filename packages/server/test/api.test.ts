@@ -28,7 +28,7 @@ async function share(id: string, token: string, pid: string, extra: Record<strin
 }
 
 describe('projets et révisions', () => {
-  it('[L2-API-01][PRD-API-01][PRD-P-01][PRD-PAR-A2] création sans compte → 201, jeton propriétaire, lien de reprise (jeton dans le fragment)', async () => {
+  it('[L2-API-01][PRD-API-01][PRD-P-01][PRD-PAR-A2][V5-U11] création sans compte → 201, jeton propriétaire, lien de reprise (jeton dans le fragment)', async () => {
     const { res, body, token, id } = await h.createProject();
     expect(res.status).toBe(201);
     expect(token).toMatch(/^kos_o_[A-Za-z0-9_-]{43}$/);
@@ -42,7 +42,7 @@ describe('projets et révisions', () => {
     expect(raw).not.toContain(token);
   });
 
-  it('[L2-API-02][PRD-API-02][PRD-SEC-07] autorisation par objet : sans jeton 401, jeton d’un autre tenant 403, absent 404', async () => {
+  it('[L2-API-02][PRD-API-02][PRD-SEC-07][V6-T08][V7-24] autorisation par objet : sans jeton 401, jeton d’un autre tenant 403, absent 404', async () => {
     const a = await h.createProject();
     const b = await h.createProject();
     expect((await h.call('GET', `/api/projects/${a.id}`)).status).toBe(401);
@@ -54,7 +54,7 @@ describe('projets et révisions', () => {
     expect((await h.call('GET', `/api/projects/${a.id}`, { token: 'kos_s_' + 'y'.repeat(43) })).status).toBe(401);
   });
 
-  it('[L2-API-03][PRD-API-03][PRD-SEC-05] révision obsolète → 409 avec révision courante ; deux enregistrements concurrents : un seul gagne', async () => {
+  it('[L2-API-03][PRD-API-03][PRD-SEC-05][V6-T17] révision obsolète → 409 avec révision courante ; deux enregistrements concurrents : un seul gagne', async () => {
     const { id, token } = await h.createProject();
     const c2 = { ...sampleContent(), name: 'v2' };
     const ok = await h.call('PATCH', `/api/projects/${id}/revisions`, { token, body: { expectedRevision: 1, content: c2 } });
@@ -74,7 +74,7 @@ describe('projets et révisions', () => {
     expect(r1.content.name).toBe(sampleContent().name);
   });
 
-  it('[L2-API-04][PRD-API-14][PRD-SEC-04] idempotence : clé obligatoire ; double clic simultané → un seul projet ; clé réutilisée avec autre charge → 422', async () => {
+  it('[L2-API-04][PRD-API-14][PRD-SEC-04][V6-T09][V6-T17] idempotence : clé obligatoire ; double clic simultané → un seul projet ; clé réutilisée avec autre charge → 422', async () => {
     const noKey = await h.call('POST', '/api/projects', { body: { content: sampleContent() }, key: null });
     expect(noKey.status).toBe(422);
     expect(((await noKey.json()) as any).error).toBe('idempotency_key_required');
@@ -155,7 +155,7 @@ describe('Passport, statut, partage', () => {
     expect((await h.call('POST', `/api/projects/${id}/passports`, { token, body: { revision: 9 } })).status).toBe(422);
   });
 
-  it('[L2-API-09][PRD-API-07][T19][M04-03] partage sans accord explicite refusé : aucun partage, aucun e-mail', async () => {
+  it('[L2-API-09][PRD-API-07][T19][M04-03][V7-24][V9-S16] partage sans accord explicite refusé : aucun partage, aucun e-mail', async () => {
     const { id, token } = await h.createProject();
     const pid = await readyPassport(id, token);
     const mails = await h.count('outbox');
@@ -199,7 +199,7 @@ describe('Passport, statut, partage', () => {
     expect(((await second.json()) as any).error).toBe('active_grant_exists');
   });
 
-  it('[L2-API-11][PRD-API-08][T30][PRD-TR-03][PRD-SEC-13] révocation : lien → 410, journal d’accès minimal, statut ready_to_share', async () => {
+  it('[L2-API-11][PRD-API-08][T30][PRD-TR-03][PRD-SEC-13][V6-T08][V6-T12] révocation : lien → 410, journal d’accès minimal, statut ready_to_share', async () => {
     const { id, token } = await h.createProject();
     const pid = await readyPassport(id, token);
     const g = (await (await share(id, token, pid)).json()) as any;
@@ -300,7 +300,7 @@ describe('fichiers et sources', () => {
     expect((await h.call('POST', `/api/projects/${id}/files?kind=photo`, { token: (await h.createProject()).token, raw: jpegWithExif(), type: 'image/jpeg' })).status).toBe(403);
   });
 
-  it('[L2-FILE-04][PRD-SEC-06] quotas : taille par fichier 413, nombre et volume par projet 413', async () => {
+  it('[L2-FILE-04][PRD-SEC-06][V6-T17] quotas : taille par fichier 413, nombre et volume par projet 413', async () => {
     const p = pdfBytes();
     const byCount = await harness({ quotas: { maxFileBytes: 100, maxFilesPerProject: 1, maxBytesPerProject: 10_000, maxJsonBodyBytes: 1024 * 1024 } });
     const byBytes = await harness({ quotas: { maxFileBytes: 100, maxFilesPerProject: 10, maxBytesPerProject: p.length + 10, maxJsonBodyBytes: 1024 * 1024 } });

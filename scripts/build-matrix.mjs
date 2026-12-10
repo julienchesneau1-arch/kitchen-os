@@ -2,19 +2,22 @@
 /**
  * Génère la matrice de tests UNIQUEMENT à partir des rapports d'exécution réels :
  *   evidence/runs/vitest.json + evidence/runs/playwright.json  (+ docs/requirements.csv pour les exigences)
- * Sorties : docs/TEST_MATRIX.md, evidence/runs/matrix.csv.
+ * Sorties : docs/TEST_MATRIX.md, evidence/runs/matrix.csv, execution/TRACEABILITY.csv (gabarit R11).
  * Règles : PASS si tous les tests portant l'ID sont passés ; FAIL si au moins un échoue ;
  * sinon la disposition déclarée (NOT_RUN / BLOCKED) avec son motif. Aucun résultat n'est saisi à la main.
  * PARTIAL : disposition déclarée quand les tests passés ne couvrent qu'une partie de l'exigence (le motif dit
- * quoi et dans quel lot) — un PASS n'est jamais affiché pour une couverture partielle.
+ * quoi et dans quel lot) — un PASS n'est jamais affiché pour une couverture partielle. Une disposition PARTIAL sans
+ * aucun test exécuté est ramenée à NOT_RUN (jamais de PARTIAL déclaratif).
+ * Identifiants R11 (ADR-004) : V<n>-… (PRD V5–V11) et R9-CAT… ; tout identifiant de test absent du registre et
+ * non dérivé (L<n>-…) fait échouer la génération : une coquille ne crée jamais d'exigence fantôme.
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 
 const VITEST = 'evidence/runs/vitest.json';
 const PW = 'evidence/runs/playwright.json';
 for (const f of [VITEST, PW]) if (!existsSync(f)) { console.error(`Rapport manquant : ${f} (lancer npm run verify)`); process.exit(2); }
 
-const ID_RE = /\[((?:T\d+[a-z]?)|(?:A\d+)|(?:M0\d-\d+)|(?:L\d+-[A-Z0-9]+-\d+[a-z]?)|(?:PRD-[A-Z0-9]+(?:-[A-Z0-9]+)*))\]/g;
+const ID_RE = /\[((?:T\d+[a-z]?)|(?:A\d+)|(?:M0\d-\d+)|(?:L\d+-[A-Z0-9]+-\d+[a-z]?)|(?:PRD-[A-Z0-9]+(?:-[A-Z0-9]+)*)|(?:V\d+-[A-Z]*\d+[a-z]?)|(?:R9-CAT\d+))\]/g;
 /** @type {Map<string, {title:string, file:string, status:string, runner:string}[]>} */
 const byId = new Map();
 const push = (title, file, status, runner) => {
@@ -49,8 +52,10 @@ const rows = readFileSync('docs/requirements.csv', 'utf8').trim().split('\n').sl
   return { id, source, lot, exigence, statut, proprietaire, disposition, motif };
 });
 const known = new Set(rows.map((r) => r.id));
+const orphans = [...byId.keys()].filter((k) => !known.has(k) && !/^T\d+[a-z]$/.test(k) && !/^L\d+-/.test(k));
+if (orphans.length) { console.error(`Identifiants de test absents du registre docs/requirements.csv : ${orphans.sort().join(', ')}`); process.exit(2); }
 // Exigences techniques dérivées (L<n>-*) : ajoutées depuis les tests eux-mêmes, lot lu dans l'identifiant.
-for (const id of [...byId.keys()].filter((k) => !known.has(k) && !/^T\d+[a-z]$/.test(k)).sort()) {
+for (const id of [...byId.keys()].filter((k) => !known.has(k) && /^L\d+-/.test(k)).sort()) {
   const lot = id.match(/^(L\d+)-/)?.[1] ?? 'L1';
   rows.push({ id, source: `CTO (dérivée ${lot})`, lot, exigence: byId.get(id)[0].title.replace(ID_RE, '').trim(), statut: 'HYPOTHESIS', proprietaire: 'CTO', disposition: '', motif: '' });
 }
@@ -64,7 +69,7 @@ const out = rows.map((r) => {
   const tests = byId.get(r.id) ?? [];
   let result;
   if (tests.length) result = tests.some((t) => t.status === 'FAIL') ? 'FAIL' : tests.every((t) => t.status === 'PASS') ? (r.disposition === 'PARTIAL' ? 'PARTIAL' : 'PASS') : 'NOT_RUN';
-  else result = r.disposition || 'NOT_RUN';
+  else result = r.disposition && r.disposition !== 'PARTIAL' ? r.disposition : 'NOT_RUN';
   const preuve = tests.length ? [...new Set(tests.map((t) => `${t.file} (${t.runner})`))].join(' + ') : '';
   return { ...r, result, preuve, nTests: tests.length };
 });
@@ -98,5 +103,21 @@ const md = [
 writeFileSync('docs/TEST_MATRIX.md', md);
 writeFileSync('evidence/runs/matrix.csv', ['id;source;lot;statut_exigence;proprietaire;resultat;nb_tests;preuve;note',
   ...out.map((r) => [r.id, r.source, r.lot, r.statut, r.proprietaire, r.result, r.nTests, r.preuve, r.motif].join(';'))].join('\n') + '\n');
+// Gabarit R11 execution/TRACEABILITY.csv : id,source,exigence,statut,chemin_code,test,preuve,blocage.
+// chemin_code = répertoires de code exercés par les tests (paquet ou application du fichier de test), pas une revendication
+// de couverture ligne à ligne. preuve = rapport d'exécution brut. blocage = motif de toute ligne non PASS.
+const csvq = (v) => { const t = String(v ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const area = (file) => file.match(/^(packages\/[^/]+|apps\/[^/]+)/)?.[1] ?? (file.startsWith('tests/') ? 'scripts+docs (racine)' : file);
+const runnerFile = (t) => (t.runner === 'vitest' ? 'evidence/runs/vitest.json' : 'evidence/runs/playwright.json');
+mkdirSync('execution', { recursive: true });
+writeFileSync('execution/TRACEABILITY.csv', ['id,source,exigence,statut,chemin_code,test,preuve,blocage',
+  ...out.map((r) => {
+    const tests = byId.get(r.id) ?? [];
+    return [r.id, r.source, r.exigence, r.result,
+      [...new Set(tests.map((t) => area(t.file)))].join(' + '),
+      [...new Set(tests.map((t) => t.file))].join(' + '),
+      [...new Set(tests.map(runnerFile))].join(' + '),
+      r.result === 'PASS' ? '' : r.motif].map(csvq).join(',');
+  })].join('\n') + '\n');
 console.log(JSON.stringify({ requirements: out.length, ...totals, runs: ran }, null, 2));
 if (totals.FAIL > 0) process.exit(1);

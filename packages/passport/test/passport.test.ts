@@ -48,7 +48,7 @@ describe('Passport — instantané', () => {
     expect(txt).not.toMatch(/prix (unitaire|par module)/i);
   });
 
-  it('[A12][A14][M02-13] le PDF se déclare ni métré, ni devis, ni commande ; aucun statut « prêt pour exécution »', async () => {
+  it('[A12][A14][M02-13][V5-U12] le PDF se déclare ni métré, ni devis, ni commande ; aucun statut « prêt pour exécution »', async () => {
     const { pdf } = await passport(content('F01', ROOM_FIXTURES.F01_RECT));
     const txt = pdfText(pdf).join('\n');
     expect(txt).toContain('Ce n’est ni un métré certifié, ni un devis, ni une validation de faisabilité.');
@@ -56,7 +56,7 @@ describe('Passport — instantané', () => {
     expect(txt).not.toMatch(/bon de commande|commande (validée|confirmée)|prêt pour (l’|l')?exécution|bon pour exécution/i);
   });
 
-  it('[L1-PASS-01] inconnues collectées avec chemin et motif (F06 : sens et allège)', () => {
+  it('[L1-PASS-01][V5-U12] inconnues collectées avec chemin et motif (F06 : sens et allège)', () => {
     const u = collectUnknowns(content('F06', ROOM_FIXTURES.F06_OPENINGS));
     expect(u).toEqual(expect.arrayContaining([
       { path: '$.room.openings[1].swing', reason: 'not_measured' },

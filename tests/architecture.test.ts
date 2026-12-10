@@ -53,7 +53,7 @@ describe('Architecture', () => {
     expect(model).not.toMatch(/\b(price|unitPrice|prix|tarif|quote|devis)\w*\s*[?]?:/i);
   });
 
-  it('[L1-ARCH-05] aucun export nommé Winner tant que G0 n’est pas qualifié (code applicatif et paquets)', () => {
+  it('[L1-ARCH-05][V6-T14][V7-19][V10-C12] aucun export nommé Winner tant que G0 n’est pas qualifié (code applicatif et paquets)', () => {
     const src = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
       ...['geometry', 'domain', 'rules', 'passport', 'fixtures'].flatMap(pkgSrc)];
     expect(src.filter((f) => /winner/i.test(readFileSync(f, 'utf8')))).toEqual([]);
@@ -74,7 +74,7 @@ describe('Architecture', () => {
     expect(verify).toMatch(/license-scan/);
   });
 
-  it('[L2-ARCH-02][PRD-NO-01] aucune fonction de devis, prix, commande, paiement ni commission (modèle, schéma SQL, routes, dépendances)', async () => {
+  it('[L2-ARCH-02][PRD-NO-01][V11-UX09] aucune fonction de devis, prix, commande, paiement ni commission (modèle, schéma SQL, routes, dépendances)', async () => {
     const sql = readFileSync(join(ROOT, 'packages/server/src/migrations.ts'), 'utf8');
     expect(sql).not.toMatch(/\b(price|prix|tarif|quote|devis|order_|orders|commande|commission|payment|paiement|invoice|facture|checkout)\w*\s+(text|int|integer|bigint|numeric|jsonb|boolean|timestamptz)/i);
     const { ROUTE_TABLE } = await import('../packages/server/src/api');
@@ -87,7 +87,7 @@ describe('Architecture', () => {
     }
   });
 
-  it('[L2-ARCH-03][PRD-NO-02] aucune référence propriétaire ni outil de scraping ; le serveur n’émet aucune requête sortante', () => {
+  it('[L2-ARCH-03][PRD-NO-02][V10-C16][V11-UX09] aucune référence propriétaire ni outil de scraping ; le serveur n’émet aucune requête sortante', () => {
     const code = [...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
       ...readdirSync(join(ROOT, 'packages')).flatMap(pkgSrc)];
     expect(code.filter((f) => /winner|homebyme|beckermann/i.test(readFileSync(f, 'utf8')))).toEqual([]);
@@ -107,7 +107,7 @@ describe('Architecture', () => {
     for (const f of web) expect(imports(readFileSync(f, 'utf8')).filter((s) => /@kitchenos\/server|pglite|node:/.test(s)), f).toEqual([]);
   });
 
-  it('[L3-ARCH-01] le faux assistant n’est importé que par les tests ; aucun SDK de modèle de langage dans le dépôt', () => {
+  it('[L3-ARCH-01][V6-T18][V7-12][V7-21] le faux assistant n’est importé que par les tests ; aucun SDK de modèle de langage dans le dépôt', () => {
     const app = [
       ...readdirSync(join(ROOT, 'packages')).flatMap((p) => files(join(ROOT, 'packages', p, 'src'))),
       ...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))).filter((f) => !f.endsWith('.test.ts')),

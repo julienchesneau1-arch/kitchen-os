@@ -46,7 +46,7 @@ describe('traceSurvey / roomArea', () => {
     expect(roomArea(t)).toEqual({ ok: false, reason: 'self_intersecting' });
   });
 
-  it('[T04] mur 3200 vs somme 3350 : écart 150 mm mesuré, aucune correction', () => {
+  it('[T04][V6-T03] mur 3200 vs somme 3350 : écart 150 mm mesuré, aucune correction', () => {
     const lengths = [4000, 1500, 2000, 1850, 2000, 3200];
     const segs = lengths.map((L, i) => ({ lengthMm: L, interiorAngleDeg: [90, 90, 270, 90, 90, 90][i]! }));
     const t = traceSurvey(segs, TOL);
@@ -58,7 +58,7 @@ describe('traceSurvey / roomArea', () => {
     expect(segs.map((s) => s.lengthMm)).toEqual(lengths);
   });
 
-  it('[L1-GEO-01] inconnue jamais remplacée par 0 : tracé incomplet, pas d’aire', () => {
+  it('[L1-GEO-01][V5-U05][V6-T03] inconnue jamais remplacée par 0 : tracé incomplet, pas d’aire', () => {
     const t = traceSurvey(
       [
         { lengthMm: 4000, interiorAngleDeg: 90 },
@@ -81,7 +81,7 @@ describe('traceSurvey / roomArea', () => {
     expect(roomArea(t)).toEqual({ ok: false, reason: 'clockwise' });
   });
 
-  it('[L1-GEO-03] mur biais (7-24-25) : angles non droits, fermeture < 1e-6 mm', () => {
+  it('[L1-GEO-03][V9-S03] mur biais (7-24-25) : angles non droits, fermeture < 1e-6 mm', () => {
     const v = [vec(0, 0), vec(4000, 0), vec(4000, 2400), vec(700, 2400)];
     const s = surveyFromPolygon(v);
     expect(s.map((x) => x.lengthMm)).toEqual([4000, 2400, 3300, 2500]);
@@ -183,7 +183,7 @@ describe('placement et collisions', () => {
     expect(placeSpanOnWall(frame, 2200, 800)).toMatchObject({ ok: true });
   });
 
-  it('[T08] collision de modules signalée (noyau SAT) ; contact bord à bord ≠ collision', () => {
+  it('[T08][V9-S04] collision de modules signalée (noyau SAT) ; contact bord à bord ≠ collision', () => {
     const f = wallFrame(vec(0, 0), vec(4000, 0));
     const m1 = wallRectangle(f, 0, 600, 580);
     const m2 = wallRectangle(f, 500, 600, 580);

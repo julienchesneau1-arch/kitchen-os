@@ -9,3 +9,6 @@ playwright-report/
 .vitest/
 dist/
 .sandbox/
+
+# Données sensibles R11 (fabricants, photos, PRD originaux) : jamais versionnées tant que le dépôt est public (ADR-004 §6)
+.private-data/

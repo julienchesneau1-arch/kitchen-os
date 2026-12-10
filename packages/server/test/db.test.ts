@@ -37,7 +37,7 @@ describe('base PostgreSQL embarquée', () => {
     }
   });
 
-  it('[L2-DB-03][PRD-SEC-01] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides', async () => {
+  it('[L2-DB-03][PRD-SEC-01][V6-T15] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides', async () => {
     const h = await harness();
     let restored: Awaited<ReturnType<typeof restore>> | null = null;
     try {

@@ -26,7 +26,7 @@ describe('catalogue générique L3', () => {
     expect('error' in r ? r.error : r.quarantined).toEqual([]);
   });
 
-  it('[L3-CAT-02][PRD-CAT-05] version, droits, source, validité ; toute ambiguïté part en quarantaine motivée', () => {
+  it('[L3-CAT-02][PRD-CAT-05][V6-T13] version, droits, source, validité ; toute ambiguïté part en quarantaine motivée', () => {
     expect(GENERIC_CATALOG).toMatchObject({ catalogId: 'kitchenos-generic', version: '0.1.0', rights: { status: 'internal_generic' } });
     expect(GENERIC_CATALOG.source.length).toBeGreaterThan(0);
     expect(GENERIC_CATALOG.validFrom).toMatch(/^\d{4}-\d{2}-\d{2}/);
@@ -60,7 +60,7 @@ describe('catalogue générique L3', () => {
     expect(FORBIDDEN_CATALOG_KEYS).toEqual(expect.arrayContaining(['priceCents', 'sku', 'ean', 'discount']));
   });
 
-  it('[L3-CAT-03][T11][M05-08] référence absente → null, jamais inventée ; module générique sans référence fabricant', () => {
+  it('[L3-CAT-03][T11][M05-08][V7-04][V9-S11] référence absente → null, jamais inventée ; module générique sans référence fabricant', () => {
     const ref = { catalogId: 'kitchenos-generic', catalogVersion: '0.1.0', variantId: 'gen-base-600' };
     expect(findVariant(GENERIC_CATALOG, ref)?.variantId).toBe('gen-base-600');
     expect(findVariant(GENERIC_CATALOG, { ...ref, variantId: 'gen-base-650' })).toBeNull();

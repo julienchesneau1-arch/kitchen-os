@@ -16,7 +16,7 @@ describe('registre des exigences', () => {
       const [id, , lot, exigence, , , disposition, motif] = f as [string, string, string, string, string, string, string, string];
       if (ids.has(id)) bad.push(`${id} : doublon`);
       ids.add(id);
-      if (!/^(G0|L\d+(\+|\/L\d+)?)$/.test(lot)) bad.push(`${id} : lot « ${lot} »`);
+      if (!/^(G0|L\d+(\+|\/L\d+)?|P[0-7]\+?)$/.test(lot)) bad.push(`${id} : lot « ${lot} »`);
       if (!exigence.trim()) bad.push(`${id} : exigence vide`);
       if (!DISPOSITIONS.has(disposition)) bad.push(`${id} : disposition « ${disposition} »`);
       if (disposition && !motif.trim()) bad.push(`${id} : disposition sans motif`);

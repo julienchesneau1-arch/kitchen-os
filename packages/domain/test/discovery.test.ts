@@ -64,7 +64,7 @@ describe('découverte v2', () => {
     expect(parseProjectContent(c).ok).toBe(true);
   });
 
-  it('[L2-DOM-03][PRD-PREF-01] préférence : type, valeur, provenance, état, révision — contrôles stricts', () => {
+  it('[L2-DOM-03][PRD-PREF-01][V5-U03] préférence : type, valeur, provenance, état, révision — contrôles stricts', () => {
     const ok = withDiscovery({
       preferences: [
         pref('pref-1', 'Four à hauteur', { type: 'appliance', applianceAction: 'add', priority: 'nice_to_have' }),
@@ -219,7 +219,7 @@ describe('migration v2 → v3 (implantation)', () => {
     expect(r.ok).toBe(false);
   });
 
-  it('[L3-DATA-01][PRD-AI-02] un module portant un champ commercial (prix, SKU, statut de vente) est refusé par le validateur', () => {
+  it('[L3-DATA-01][PRD-AI-02][V6-T13] un module portant un champ commercial (prix, SKU, statut de vente) est refusé par le validateur', () => {
     const at = AT;
     const mod = {
       id: 'm1', label: 'Bas 600', catalogRef: { catalogId: 'kitchenos-generic', catalogVersion: '0.1.0', variantId: 'gen-base-600' },

@@ -13,7 +13,7 @@ const one = (rs: readonly RuleResult[], id: string, subjectId?: string) => {
 };
 
 describe('fixtures', () => {
-  it('[L1-FIX-01] toutes les fixtures sont structurellement valides et marquées synthétiques', () => {
+  it('[L1-FIX-01][V6-T04] toutes les fixtures sont structurellement valides et marquées synthétiques', () => {
     for (const [id, room] of Object.entries(ROOM_FIXTURES)) {
       const parsed = parseProjectContent(content(id, room));
       expect(parsed, id).toMatchObject({ ok: true });
@@ -51,7 +51,7 @@ describe('règles Room', () => {
     expect(r.measure).toEqual({ value: 300, unit: 'mm' });
   });
 
-  it('[T06] F07 : cotes en cm signalées, aucune conversion automatique', () => {
+  it('[T06][V5-U05] F07 : cotes en cm signalées, aucune conversion automatique', () => {
     const e = evaluateRoom(ROOM_FIXTURES.F07_CM);
     const r = one(e.results, 'R-UNIT-001');
     expect(r.status).toBe('UNKNOWN');
@@ -110,7 +110,7 @@ describe('règles Room', () => {
     expect(one(evaluateRoom(ROOM_FIXTURES.F08_TECH).results, 'R-OBS-002', 'rad1').status).toBe('PASS');
   });
 
-  it('[L1-RUL-03] F09 incomplet : UNKNOWN (jamais PASS) pour fermeture, aire non calculée', () => {
+  it('[L1-RUL-03][V6-T03][V6-T04] F09 incomplet : UNKNOWN (jamais PASS) pour fermeture, aire non calculée', () => {
     const e = evaluateRoom(ROOM_FIXTURES.F09_INCOMPLETE);
     expect(one(e.results, 'R-ROOM-002').status).toBe('UNKNOWN');
     expect(one(e.results, 'R-ROOM-001').status).toBe('UNKNOWN');
