@@ -1,5 +1,5 @@
 $ node scripts/build-matrix.mjs
-# exit=0 durée=34 ms
+# exit=0 durée=46 ms
 
 {
   "requirements": 410,
@@ -14,13 +14,13 @@ $ node scripts/build-matrix.mjs
       "total": 192,
       "passed": 192,
       "failed": 0,
-      "start": "2026-12-09T05:10:40.106Z"
+      "start": "2026-12-10T13:58:48.416Z"
     },
     "playwright": {
       "expected": 31,
       "unexpected": 0,
       "skipped": 0,
-      "start": "2026-12-09T05:10:55.737Z"
+      "start": "2026-12-10T13:59:17.907Z"
     }
   }
 }

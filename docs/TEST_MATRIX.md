@@ -3,8 +3,8 @@
 > Fichier GÉNÉRÉ par `node scripts/build-matrix.mjs` à partir de `evidence/runs/vitest.json` et `evidence/runs/playwright.json`. Ne pas éditer à la main.
 > Un test non exécuté = NOT_RUN. PARTIAL = tests passés mais couverture partielle déclarée (motif). BLOCKED = dépendance externe non autorisée. NOT_APPLICABLE = hors MVP par décision du PRD. Aucun pourcentage d’avancement.
 
-Exécution vitest : 192/192 passés, 0 échec(s) — 2026-12-09T05:10:40.106Z.
-Exécution Playwright : 31 passés, 0 échec(s), 0 ignoré(s) — 2026-12-09T05:10:55.737Z.
+Exécution vitest : 192/192 passés, 0 échec(s) — 2026-12-10T13:58:48.416Z.
+Exécution Playwright : 31 passés, 0 échec(s), 0 ignoré(s) — 2026-12-10T13:59:17.907Z.
 
 Exigences : 410 — PASS 305 · PARTIAL 10 · FAIL 0 · NOT_RUN 82 · BLOCKED 12 · NOT_APPLICABLE 1.
 
