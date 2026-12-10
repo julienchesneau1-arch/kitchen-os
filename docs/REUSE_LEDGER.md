@@ -1,0 +1,74 @@
+# Registre de réutilisation — KitchenOS
+
+Mis à jour le 10/12/2026 (passe P1.1). Source de vérité des licences et versions : `docs/OSS_REGISTER.csv`. Ce registre dit **ce que KitchenOS fait de chaque brique** : utilisée telle quelle, consultée comme concept, adaptée (code tiers modifié) ou développée spécifiquement. Il est contrôlé par `tests/reuse-ledger.test.ts` ([L5-REUSE-01], [L5-REUSE-02]) : toute dérive par rapport aux `package.json` ou au registre OSS fait échouer `npm run verify`.
+
+Règles appliquées (PRD V8 §2–§3, consigne Julien du 10/12) :
+- avant de construire une brique, vérifier les dépôts étudiés en R6–R8 ;
+- une brique tierce n'est réutilisée qu'avec un SHA figé et une licence lue au clone ;
+- licence absente ou copyleft forte → HOLD, lecture documentaire seulement ;
+- « concept consulté » = lecture du code, **aucune ligne copiée** ; l'implémentation KitchenOS est originale et testée ;
+- un dépôt n'est cité en concept que s'il a été réellement lu avant la conception du composant (pas de justification a posteriori).
+
+Bilan au 10/12/2026 : **0 composant ADAPTED** (aucun code tiers copié ni modifié dans le dépôt).
+
+## 1. Composants KitchenOS
+
+Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code tiers adapté (SHA et licence permissive exigés) · `REUSED` = composant tiers intégré tel quel.
+
+| composant | statut | dépendances tierces directes | concepts consultés (sans code copié) | motif |
+|---|---|---|---|---|
+| packages/domain | BUILT | — | — | modèle canonique, révisions immuables, enveloppe de commandes, registre des règles métier non validées : vérité métier propre à KitchenOS (V8 §2 BUILD : source unique métier) |
+| packages/geometry | BUILT | — | — | SAT convexe en mm distinguant contact et pénétration, jugé par les oracles R5 (laboratoire Julien) ; aucune bibliothèque ne fournit la gradation H-12 contact / tolérance / conflit |
+| packages/layout | BUILT | — | openPlan3D | aimantation multi-candidats en mm (point fixe, départage par cap, hystérésis), construite en PR2 ; modules de cotation openPlan3D relus en P1.1 avant la cotation P2 : liés aux stores Svelte et au cm, donc non réutilisables tels quels |
+| packages/rules | BUILT | — | — | règles R-ROOM / R-OPEN / R-LAY versionnées avec preuve et statut UNKNOWN : logique métier validée par Julien (V8 §2 BUILD) |
+| packages/catalog | BUILT | — | — | catalogue générique et universel avec provenance par champ, cotes coexistantes et statut SILVER / QUARANTINE : aucun équivalent ouvert ne porte la provenance et l'incertitude |
+| packages/catalog-staging | BUILT | — | — | importeur privé du format R9 isolé du web (garde d'architecture) : format propre au projet |
+| packages/passport | BUILT | pdf-lib | — | dossier W0, PDF, CSV de ressaisie, manifeste et ZIP stocké ; pdf-lib réutilisé pour le PDF, ZIP écrit en interne |
+| packages/assist | BUILT | — | — | assistant déterministe à schéma fermé, sans modèle de langage : protocole propre (V7) |
+| packages/fixtures | BUILT | — | — | corpus SYNTHETIC de test, aucune donnée réelle |
+| packages/server | BUILT | @electric-sql/pglite | — | API bac à sable : révisions, idempotence, partages, outbox ; PGlite réutilisé comme base embarquée |
+| apps/web | BUILT | next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | — | interface KitchenOS (identité propre) sur Next.js, React et three.js réutilisés |
+
+## 2. Dépôts tiers utilisés ou consultés
+
+Statuts : `UTILISÉ` (décision REUSE au registre OSS) · `CONSULTÉ` (BENCHMARK) · `REJETÉ` (REJECT) · `HOLD` (licence absente ou bloquante).
+
+| dépôt | version ou commit | licence | statut | usage dans KitchenOS |
+|---|---|---|---|---|
+| next | 16.5.1 | MIT | UTILISÉ | framework web, export statique (ADR-001) |
+| react | 19.3.1 | MIT | UTILISÉ | interface |
+| react-dom | 19.3.1 | MIT | UTILISÉ | interface |
+| three | 0.187.0 | MIT | UTILISÉ | vue 3D, scène unique (ADR-003) |
+| pdf-lib | 1.17.1 | MIT | UTILISÉ | PDF du Passport |
+| @electric-sql/pglite | 0.6.2 | Apache-2.0 | UTILISÉ | base embarquée du serveur bac à sable |
+| @playwright/test | 1.63.0 | Apache-2.0 | UTILISÉ | tests de bout en bout |
+| typescript | 5.9.3 | Apache-2.0 | UTILISÉ | typage strict |
+| vitest | 5.1.2 | MIT | UTILISÉ | tests unitaires |
+| fast-check | 4.11.0 | MIT | UTILISÉ | tests de propriété (aimantation, invariance) |
+| esbuild | 0.28.2 | MIT | UTILISÉ | build du serveur |
+| @types/node | 22.20.7 | MIT | UTILISÉ | typage Node |
+| @types/react | 19.3.3 | MIT | UTILISÉ | typage React |
+| @types/react-dom | 19.3.0 | MIT | UTILISÉ | typage React DOM |
+| @types/three | 0.187.0 | MIT | UTILISÉ | typage three |
+| tailwindcss | 3.4.19 | MIT | UTILISÉ | styles |
+| postcss | 8.5.34 | MIT | UTILISÉ | styles |
+| autoprefixer | 10.4.27 | MIT | UTILISÉ | styles |
+| replica-skill | 77c9436fb3d18c3d58169efb8caf4fe906b0dc51 | MIT | UTILISÉ | méthode réécrite en procédure originale (docs/REPLICA_METHOD.md), aucun script exécuté |
+| openPlan3D | c8097c1d0fa0db2f7d3d3bc51f1e18c990391e74 | MIT | CONSULTÉ | tests amont exécutés en R6 ; modules snapStep, dimensionEditing, openingClearDistance et wallClearSpan relus en P1.1 avant la cotation P2, aucun code copié ; adaptateur de format différé |
+| polygon-clipping | 82b0ac2c35304bfea9cac24eabcbda32a808ee55 | MIT | CONSULTÉ | spike de découpe exécuté en R6 ; réservé aux opérations booléennes si le SAT ne suffit pas, non requis à ce jour |
+| Ketchup | ce46249d8d6b1d681bf448822cd36527c6a0c1d8 | Apache-2.0 | CONSULTÉ | licence et structure vérifiées en P1.1 ; l’enveloppe de commandes KitchenOS a été construite en PR2 sans lecture de ce code ; comparaison détaillée NOT_RUN |
+| cabinet-drafter | e7b71f3dd7e8cf60c6807cb53e846b720b8a4b35 | MIT | CONSULTÉ | licence vérifiée en P1.1 ; comparaison de nomenclature NOT_RUN |
+| WoodworkingShop | 97ea2e13154324ca92e748d514b37a3a357763d5 | MIT | CONSULTÉ | licence vérifiée en P1.1 ; comparaison du registre de commandes NOT_RUN |
+| react-planner | efa710e2840f55f4670ceff2c16384a7d43b42bb | MIT | REJETÉ | licence et dépendances vérifiées en P1.1 : non maintenu depuis 2019, React 16 et three 0.94 |
+| room-configurator | b7aac661531e3e8182358ee6675ac88feb573ce1 | ABSENTE | HOLD | lecture documentaire seulement |
+| Cabe (roomplanner) | a9073b69a0e9bc3cb8262d1cf24cf25363a31ca1 | ABSENTE | HOLD | lecture documentaire seulement |
+| cabinet-studio (petervanderwalt) | 761a244cf72cf0554270199f5a815f2e049319f6 | ABSENTE | HOLD | lecture documentaire seulement |
+| cabinet-studio (gervdalius-droid) | a46ad4c166b928dc57447f0ddad5688ce0e1f62b | ABSENTE | HOLD | lecture documentaire seulement |
+| HomeStudio | 322c3d8ad5f0a4b8a61bd18db94e4abfa0505018 | ABSENTE | HOLD | lecture documentaire seulement |
+
+Les autres lignes du registre OSS (kitchen-planner-3d AGPL, candidats non clonés, earcut) restent HOLD sans lecture de code ; voir `docs/OSS_REGISTER.csv`.
+
+## 3. Limites
+- SBOM transitif et CVE des candidats : NOT_RUN (V8-S3 PARTIAL).
+- Aucun spike ≤ 2 h exécuté sur un candidat : aucun manque mesuré ne le justifie à ce jour.
+- Benchmark commun V8 §4 : NOT_RUN (P7).

@@ -6,9 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import type { ManufacturerProfile, ManufacturerVariant } from '../src/index';
 import {
-  ambiguous, convertBrand, documented, familyOfGeneric, GENERIC_CATALOG, mapVariant, panelsFor, unknownField, variantById, variantStatus,
+  ambiguous, coexisting, convertBrand, documented, familyOfGeneric, GENERIC_CATALOG, mapVariant, panelsFor, unknownField, variantById, variantStatus,
 } from '../src/index';
 import { content, placeModules, ROOM_FIXTURES } from '@kitchenos/fixtures';
+import { configureRule, DEFAULT_BUSINESS_RULES } from '@kitchenos/domain';
 import { analyzeRoom } from '@kitchenos/rules';
 
 const SURF = { visibleLeft: 'UNKNOWN', visibleRight: 'UNKNOWN', exposedBack: 'not_exposed' } as const;
@@ -116,6 +117,54 @@ describe('catalogue universel R9 (profils SYNTHETIC)', () => {
     expect(r.kind).toBe('unknown');
     expect(r.target!.heights.frontMm.value).toBeNull();
     expect(r.limitations.join(' ')).toMatch(/805 mm — SYN-A titre ; 770 mm — SYN-A dessin/);
+  });
+
+  it('[L5-CAT-14][R9-CAT06] cotes coexistantes (SYNTHETIC, cf. consigne du 10/12) : distinction conservée, aucune fusion ni choix implicite ; usage = règle configurable NON VALIDÉE', () => {
+    // Valeurs volontairement fictives : la sémantique réelle des cotes fabricant viendra de l'addendum R12.
+    const src = 'fixture:synthetic:d';
+    const base: Omit<ManufacturerVariant, 'status'> = {
+      key: 'd-1', manufacturer: 'SYNTHETIC-D', market: 'FR', collection: 'SYN', system: 'T1', reference: 'SYN-D-60', referenceKind: 'exact', familyId: 'base.1door',
+      supportedWidthsMm: [600], corner: null, surfaces: SURF, price: null, rights: 'UNKNOWN',
+      heights: {
+        carcassMm: documented(730, src), plinthMm: documented(100, src),
+        frontMm: coexisting({ value: 812, source: `${src} p.12`, designation: 'nominale' }, { value: 774, source: `${src} p.40`, designation: 'dessin' }),
+        installedMm: coexisting({ value: 912, source: `${src} p.12`, designation: 'nominale' }, { value: 874, source: `${src} p.40`, designation: 'dessin' }),
+      },
+      bodyDepthMm: documented(560, src),
+      documentedDimensions: [
+        { valueMm: 812, designation: 'nominale', source: `${src} p.12`, field: 'frontMm' },
+        { valueMm: 774, designation: 'dessin', source: `${src} p.40`, field: 'frontMm' },
+        { valueMm: 790, designation: 'hauteur titre', source: `${src} p.3`, field: null },
+      ],
+    };
+    const D: ManufacturerProfile = { profileId: 'SYN-D', manufacturer: 'SYNTHETIC-D', market: 'FR', variants: [{ ...base, status: variantStatus(base) }] };
+    const frozen = structuredClone(D);
+    // Coexistence ≠ contradiction : pas de quarantaine.
+    expect(D.variants[0]!.status).toBe('SILVER');
+    // Règle non configurée : aucune cote retenue, les deux listées avec leur désignation, cote non attribuée signalée.
+    const r0 = mapVariant({ familyId: 'base.1door', widthMm: 600 }, D, null);
+    expect(r0.kind).toBe('unknown');
+    expect(r0.qualified).toBe(false);
+    expect(r0.effective.frontMm).toBeUndefined();
+    expect(r0.rules.map((u) => [u.ruleId, u.state])).toEqual([['BR-DIM-USAGE', 'UNSET']]);
+    const t0 = r0.limitations.join(' ');
+    expect(t0).toMatch(/812 mm « nominale » .* ; 774 mm « dessin »/);
+    expect(t0).toMatch(/sans attribution établie, conservées et non utilisées : 790 mm « hauteur titre »/);
+    // Règle configurée pour explorer : la cote désignée est utilisée, l'état « NON VALIDÉE » l'accompagne partout.
+    const cfg = configureRule(DEFAULT_BUSINESS_RULES, 'BR-DIM-USAGE', { layout: 'dessin' });
+    const r1 = mapVariant({ familyId: 'base.1door', widthMm: 600 }, D, null, cfg);
+    expect(r1.effective).toMatchObject({ frontMm: 774, installedMm: 874, carcassMm: 730 });
+    expect(r1.rules.map((u) => [u.ruleId, u.state])).toEqual([['BR-DIM-USAGE', 'CONFIGURED_NOT_VALIDATED']]);
+    expect(r1.qualified).toBe(false);
+    expect(r1.limitations.join(' ')).toMatch(/774 mm « dessin » retenue .*NON VALIDÉE ; autres cotes conservées \(812 mm « nominale »/);
+    // Distinction préservée : la variante n'est jamais réécrite, aucune moyenne (793) ni valeur fusionnée.
+    expect(D).toEqual(frozen);
+    expect(r1.target!.heights.frontMm.candidates.map((c) => [c.value, c.designation])).toEqual([[812, 'nominale'], [774, 'dessin']]);
+    expect(JSON.stringify([r0, r1])).not.toMatch(/\b793\b|\b893\b/);
+    // Conversion : la cote configurée est proposée, mais le devis reste « non qualifié » tant que la règle n'est pas validée.
+    const conv = convertBrand(project(), GENERIC_CATALOG, D, null, cfg);
+    expect(conv.quote).toBe('non_qualifie');
+    expect(conv.changes.filter((c) => c.field === 'heightMm').map((c) => c.to)).toEqual([874, 874]); // b1 et b2 : base.1door 600
   });
 
   it('[L5-CAT-07][R9-CAT07] référence de famille jamais transformée en SKU ; largeur hors liste rejetée sans arrondi', () => {

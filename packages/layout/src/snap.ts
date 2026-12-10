@@ -137,19 +137,53 @@ export function gridCandidate(m: Mod, centre: Vec2, gridMm: number, order: numbe
   return { kind: 'grid', ref: `grid:${gridMm}`, pose: g, distanceMm: Math.hypot(g.xMm - raw.xMm, g.yMm - raw.yMm), order };
 }
 
-const before = (a: SnapCandidate, b: SnapCandidate): number => SNAP_RANK[a.kind] - SNAP_RANK[b.kind] || a.distanceMm - b.distanceMm || a.order - b.order;
+/**
+ * Ordre total : rang de nature, distance, puis conservation du cap courant (angle : deux murs à égale distance donnent
+ * la même emprise avec deux caps — on ne fait jamais pivoter un meuble sur une égalité), puis ordre de génération.
+ */
+// Distances quantifiées au micromètre : le bruit flottant d'une rotation (1e-13 mm) ne départage jamais deux candidats.
+const qd = (d: number): number => Math.round(d * 1e3);
+const beforeFor = (rotationDeg: number) => (a: SnapCandidate, b: SnapCandidate): number =>
+  SNAP_RANK[a.kind] - SNAP_RANK[b.kind] ||
+  qd(a.distanceMm) - qd(b.distanceMm) ||
+  Number(!sameHeading(a.pose.rotationDeg, rotationDeg)) - Number(!sameHeading(b.pose.rotationDeg, rotationDeg)) ||
+  a.order - b.order;
+
+/** Centre d'emprise d'une pose (inverse de `freePose`). */
+export function poseCentre(m: Pick<Mod, 'widthMm' | 'depthMm'>, pose: Placement): Vec2 {
+  return localToRoom({ ...pose, widthMm: m.widthMm, depthMm: m.depthMm }, vec(m.widthMm / 2, m.depthMm / 2));
+}
+
+const samePlacement = (a: Placement, b: Placement): boolean => a.xMm === b.xMm && a.yMm === b.yMm && a.rotationDeg === b.rotationDeg;
 
 /**
  * Pose aimantée d'un module dont le centre d'emprise BRUT (ancrage du geste + déplacement du pointeur) est `centre`.
  * `others` = modules déjà posés, hors module déplacé.
+ *
+ * Point fixe (D-R11-18) : une pose aimantée sur une grille ou un axe peut tomber dans le seuil d'une cible plus forte
+ * (mur, voisin). On ré-aimante donc depuis la pose obtenue jusqu'à stabilité : à rang égal le candidat précédent est
+ * conservé, sinon seul un rang plus fort peut le remplacer → au plus 3 promotions + 1 confirmation (4 rangs).
+ * Garantie testée : ré-aimanter la pose retournée, avec ou sans candidat précédent, la laisse inchangée.
  */
 export function snapPose(frames: readonly (WallFrame | null)[], others: readonly Other[], m: Mod, centre: Vec2, opts: SnapOptions): SnapResult {
+  let r = snapOnce(frames, others, m, centre, opts);
+  for (let i = 0; i < 4 && r.chosen; i++) {
+    // Ré-aimantage du meuble tel qu'il serait posé : cap de la pose obtenue.
+    const placed = { ...m, rotationDeg: r.pose.rotationDeg };
+    const next = snapOnce(frames, others, placed, poseCentre(placed, r.pose), { ...opts, previous: r.chosen });
+    if (!next.chosen || samePlacement(next.pose, r.pose)) break;
+    r = next;
+  }
+  return r;
+}
+
+function snapOnce(frames: readonly (WallFrame | null)[], others: readonly Other[], m: Mod, centre: Vec2, opts: SnapOptions): SnapResult {
   const raw = freePose(m, centre);
   const thresholdMm = Math.max(0, (opts.thresholdPx ?? 12) * opts.mmPerPx);
   if (!opts.enabled || !(opts.mmPerPx > 0)) return { pose: raw, chosen: null, candidates: [], thresholdMm };
   const wide = thresholdMm + Math.max(0, (opts.hysteresisPx ?? 6) * opts.mmPerPx);
   const walls = wallCandidates(frames, m, centre, wide);
-  const bestWall = walls.filter((c) => c.distanceMm <= thresholdMm || (opts.previous?.kind === 'wall' && opts.previous.ref === c.ref)).sort(before)[0];
+  const bestWall = walls.filter((c) => c.distanceMm <= thresholdMm || (opts.previous?.kind === 'wall' && opts.previous.ref === c.ref)).sort(beforeFor(m.rotationDeg))[0];
   const ref = bestWall?.pose ?? raw;
   const all = [
     ...neighbourCandidates(others, m, ref, wide, walls.length, bestWall ? (frames[Number(bestWall.ref.slice(5))] ?? null) : null),
@@ -161,7 +195,7 @@ export function snapPose(frames: readonly (WallFrame | null)[], others: readonly
   const prev = opts.previous ?? null;
   const isPrev = (c: SnapCandidate): boolean => prev !== null && c.kind === prev.kind && c.ref === prev.ref;
   // Hystérésis : le candidat précédent reste admis jusqu'à seuil + hystérésis ; les autres jusqu'au seuil.
-  const allowed = all.filter((c) => c.distanceMm <= thresholdMm || isPrev(c)).sort(before);
+  const allowed = all.filter((c) => c.distanceMm <= thresholdMm || isPrev(c)).sort(beforeFor(m.rotationDeg));
   const keep = allowed.find(isPrev);
   // Stabilité : le précédent l'emporte sur tout candidat de même nature ; une nature plus forte le remplace.
   const best = allowed[0] ?? null;
