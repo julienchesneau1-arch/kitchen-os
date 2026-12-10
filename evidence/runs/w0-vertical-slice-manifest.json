@@ -1,0 +1,210 @@
+{
+  "render": "webgl",
+  "zipBytes": 81943,
+  "manifest": {
+    "format": "kitchenos.w0-manifest/1",
+    "kind": "implantation",
+    "revisionId": "proj-09f81af3c9e0@r1#ed961294a98f",
+    "projectId": "proj-09f81af3c9e0",
+    "revision": 1,
+    "schemaVersion": 3,
+    "revisionChecksum": "sha256:ed961294a98f5aacbf6a1e62ce36c0ed31709eb8d443a3d5c397143a9578909d",
+    "sceneDigest": "sha256:948b2a1914569d130522f35d8093d3ebe7cd6af4c9880af2baab80029d8ce06c",
+    "generatedAt": "2026-12-10T14:56:43.105Z",
+    "generator": {
+      "name": "kitchenos-passport",
+      "version": "0.3.0"
+    },
+    "compatibility": {
+      "winner": "NON_COMPATIBLE",
+      "note": "Format ouvert KitchenOS ; non compatible Winner par défaut ; aucun format propriétaire reproduit."
+    },
+    "files": [
+      {
+        "name": "passport-r1.pdf",
+        "role": "pdf",
+        "mediaType": "application/pdf",
+        "bytes": 31988,
+        "sha256": "sha256:d26018f5c108a797f19ad24743b57597791e5b10fdb232a9f9a883d47d990b0a",
+        "revisionBinding": "métadonnées PDF : mots-clés revision:1, project:proj-09f81af3c9e0, scene:sha256:948b2a1914569d130522f35d8093d3ebe7cd6af4c9880af2baab80029d8ce06c"
+      },
+      {
+        "name": "plan-r1.svg",
+        "role": "plan_svg",
+        "mediaType": "image/svg+xml",
+        "bytes": 2607,
+        "sha256": "sha256:05cd24dd6f2374ec7e3e57ad4d09bbd8939ff926b10c4b515b2aa264f7bda08e",
+        "revisionBinding": "attribut data-revision-id et <metadata>"
+      },
+      {
+        "name": "vue3d-r1.png",
+        "role": "view_3d_png",
+        "mediaType": "image/png",
+        "bytes": 20487,
+        "sha256": "sha256:c6964f2cf1a3e988eb4a0857e4acdad310768c10eaf0e8823cb65aa283becd72",
+        "revisionBinding": "chunks PNG tEXt kitchenos:revisionId et kitchenos:sceneDigest"
+      },
+      {
+        "name": "nomenclature-r1.csv",
+        "role": "bom_csv",
+        "mediaType": "text/csv;charset=utf-8",
+        "bytes": 884,
+        "sha256": "sha256:333365ccb18fb4480572dd4efbee9dd2be96c6f3d7ea51533d6bd2bf604468c0",
+        "revisionBinding": "colonne revision_id (chaque ligne)"
+      },
+      {
+        "name": "projet-r1.kitchenos.json",
+        "role": "project_json",
+        "mediaType": "application/json",
+        "bytes": 17841,
+        "sha256": "sha256:d760610bc49cefa531d4c81ae3f76d31706c396798143c5fda1f1035afb86800",
+        "revisionBinding": "champ revisionId"
+      }
+    ],
+    "omitted": [],
+    "limitations": [
+      "Dossier W0 au format ouvert KitchenOS : NON compatible Winner par défaut ; aucun import Winner n’a été qualifié (W1 BLOCKED).",
+      "Aucun prix et aucune référence fabricant : catalogue générique KitchenOS, dimensions à valider par le professionnel.",
+      "Plan SVG et vue 3D indicatifs, dérivés de la même scène : les cotes saisies font foi, ne pas mesurer sur les visuels.",
+      "Données déclarées : ni métré certifié, ni devis, ni validation de faisabilité.",
+      "Dossier de préparation établi à partir de données déclarées. Ce n’est ni un métré certifié, ni un devis, ni une validation de faisabilité.",
+      "Les cotes affichées sont les valeurs saisies ; ne pas mesurer sur le plan. Le métré professionnel reste obligatoire avant toute exécution.",
+      "Aucun prix n’est calculé par KitchenOS : le prix est exclusivement établi par le professionnel (décision D01).",
+      "Données de démonstration fictives lorsque la provenance indique « fixture_synthetic »."
+    ],
+    "champsManquants": [
+      {
+        "path": "$.budget.envelope",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.backKitchen",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.horizon",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.household",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.motivation",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.projectKind",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.storage",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.discovery.usages",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.layout.worktopOverhangMm",
+        "reason": "not_yet_asked"
+      },
+      {
+        "path": "$.room.ceilingHeightMm",
+        "reason": "not_measured"
+      },
+      {
+        "path": "$.room.openings[0].swing",
+        "reason": "not_measured"
+      },
+      {
+        "path": "$.room.openings[1].swing",
+        "reason": "not_measured"
+      }
+    ],
+    "droits": {
+      "catalogue": "Catalogue générique KitchenOS : aucune donnée fabricant, aucun prix.",
+      "visuels": "Plan et vue 3D générés par le moteur KitchenOS depuis la scène de cette révision ; aucune image tierce.",
+      "donneesClient": "Données déclarées par le client ; diffusion à son initiative. Sources non autorisées au partage retenues : 0 fichier(s), 0 inspiration(s)."
+    },
+    "mapping": [
+      {
+        "concept": "Murs (longueurs, angles)",
+        "status": "EXACT",
+        "file": "project_json",
+        "note": "valeurs saisies avec provenance ; inconnues conservées (null ≠ 0)"
+      },
+      {
+        "concept": "Ouvertures et éléments fixes",
+        "status": "UNKNOWN",
+        "file": "project_json",
+        "note": "position non renseignée = non représentée, jamais supposée"
+      },
+      {
+        "concept": "Modules : dimensions et poses",
+        "status": "EXACT",
+        "file": "bom_csv",
+        "note": "mm entiers, repère de la pièce, identifiants stables"
+      },
+      {
+        "concept": "Références fabricant",
+        "status": "UNSUPPORTED",
+        "file": null,
+        "note": "catalogue générique ; aucune référence ni code concaténé"
+      },
+      {
+        "concept": "Prix",
+        "status": "UNSUPPORTED",
+        "file": null,
+        "note": "aucun prix calculé par KitchenOS"
+      },
+      {
+        "concept": "Façades, finitions, matières",
+        "status": "OMITTED",
+        "file": null,
+        "note": "non modélisées dans cette version"
+      },
+      {
+        "concept": "Plan de travail (débord)",
+        "status": "UNKNOWN",
+        "file": "bom_csv",
+        "note": "longueur et épaisseur non modélisées"
+      },
+      {
+        "concept": "Plan 2D",
+        "status": "APPROXIMATE",
+        "file": "plan_svg",
+        "note": "dessin indicatif, cotes saisies font foi"
+      },
+      {
+        "concept": "Vue 3D",
+        "status": "APPROXIMATE",
+        "file": "view_3d_png",
+        "note": "rendu indicatif de la scène"
+      },
+      {
+        "concept": "Sources et inspirations",
+        "status": "EXACT",
+        "file": "project_json",
+        "note": "seules les sources que le client a autorisé à partager figurent"
+      }
+    ],
+    "targets": [
+      {
+        "target": "Winner room JSON (W1)",
+        "status": "NOT_VERIFIED",
+        "reason": "aucune spécification ni instance Winner qualifiée (W1 BLOCKED) ; aucun fichier n’est nommé compatible Winner"
+      },
+      {
+        "target": "Extension Winner (W2)",
+        "status": "HOLD",
+        "reason": "hors périmètre tant que W1 n’est pas qualifié (HOLD)"
+      },
+      {
+        "target": "Intégration Winner (W3)",
+        "status": "HOLD",
+        "reason": "hors périmètre tant que W1 n’est pas qualifié (HOLD)"
+      }
+    ]
+  }
+}

@@ -6,3 +6,4 @@ export * from './store';
 export * from './migrate';
 export * from './stamp';
 export * from './policy';
+export * from './commands';

@@ -100,6 +100,11 @@ Objectif : intégrer Winner, pas le concurrencer. W0 (dossier PDF/CSV/JSON Kitch
 par défaut ») est construit. W1 (JSON de pièce) : spécification, extension et instance autorisées absentes → BLOCKED,
 repli explicite (V10-C10). W2/W3 : HOLD, aucune affirmation (V10-C12). Aucun format propriétaire inventé ni rétroconçu.
 
+Addendum PR2 (D-R11-09) : la garde « aucun export nommé Winner » du PRD V3 et la mention obligatoire « non compatible
+Winner » du R11 se concilient par la restriction la plus sûre. Le nom n'apparaît que dans `packages/passport/src/w0-compat.ts`,
+toujours en négation (NON_COMPATIBLE, NOT_VERIFIED, HOLD) ; aucun nom de fichier exporté ne le contient ; tout autre
+fichier de code qui le cite fait échouer `tests/architecture.test.ts`.
+
 ### 8. Briques open source et méthode
 
 Registre `docs/OSS_REGISTER.csv`, contrôlé par `tests/oss-register.test.ts` : dépendances directes = verrou ; toute

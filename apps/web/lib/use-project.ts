@@ -12,7 +12,8 @@ import { loadOrigin, loadSession } from './session';
 import type { SyncDeps, SyncOutcome } from './sync';
 import { fetchServerHead, retryPending, sameContent, syncNow, syncState } from './sync';
 import type { Workspace } from './workspace';
-import { loadWorkspace, newWorkspace, saveDraft, STORAGE_KEY } from './workspace';
+import type { CommitResult } from './workspace';
+import { commitRevision, loadWorkspace, newWorkspace, saveDraft, STORAGE_KEY } from './workspace';
 
 export type Phase = { kind: 'loading' } | { kind: 'corrupt'; message: string } | { kind: 'ready' };
 
@@ -146,9 +147,21 @@ export function useProject() {
     setWs(next);
   }, []);
 
+  /** Enregistre le brouillon comme révision locale immuable (409 si un autre onglet a enregistré entre-temps). */
+  const commit = useCallback(async (at: string): Promise<CommitResult | null> => {
+    const cur = wsRef.current;
+    if (!cur) return null;
+    const r = await commitRevision(window.localStorage, cur, cur.revisions.length, cur.draft, at);
+    if (r.status === 200) {
+      wsRef.current = r.workspace;
+      setWs(r.workspace);
+    }
+    return r;
+  }, []);
+
   const adopt = useCallback((content: ProjectContent) => update(() => content), [update]);
   const sync = useSync({ get: () => (wsRef.current ? { projectId: wsRef.current.projectId, draft: wsRef.current.draft } : null), adopt });
-  return { phase, ws, notice, update, adopt, sync };
+  return { phase, ws, notice, update, adopt, commit, sync };
 }
 
 export type ProjectApi = ReturnType<typeof useProject>;

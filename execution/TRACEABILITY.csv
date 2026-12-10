@@ -231,7 +231,7 @@ V5-U03,PRD V5 §parcours,"Premiers goûts : ambiances, usages, priorités, ignor
 V5-U04,PRD V5 §parcours,Départ studio : plan existant / dessiner / exemple fictif / accompagnement · les quatre chemins atteignent une valeur utile,NOT_RUN,,,,dessiner et accompagnement existent · plan existant et exemple fictif à relier — P4
 V5-U05,PRD V5 §parcours,"Pièce : contour, longueurs, angles, HSP, allèges, ouvertures, obstacles, niveaux · photo/PDF et cotes confirmées · pas de correction silencieuse, saisie mm/cm explicite",PARTIAL,packages/geometry + packages/rules,packages/geometry/test/geometry.test.ts + packages/rules/test/rules.test.ts,evidence/runs/vitest.json,unités et inconnues testées · confirmation de cotes lues sur photo/PDF absente (aucune lecture automatique) — P2
 V5-U06,PRD V5 §parcours,"Propositions : jusqu'à 3 variantes calculées ou demande de précisions · compromis expliqués, choix utilisateur",PARTIAL,packages/assist,packages/assist/test/assist.test.ts,evidence/runs/vitest.json,variantes déterministes motivées testées (L3-AI-02) · comparaison côte à côte absente — P3/P4
-V5-U07,PRD V5 §parcours,"Studio : ajouter/déplacer/pivoter/supprimer, annuler/refaire, vues 2D/3D · même modèle, alternative clavier/champs",PARTIAL,apps/web,apps/web/lib/studio-state.test.ts + apps/web/e2e/l3.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,manipulations testées · annuler/refaire absent du Studio — tranche verticale PR2
+V5-U07,PRD V5 §parcours,"Studio : ajouter/déplacer/pivoter/supprimer, annuler/refaire, vues 2D/3D · même modèle, alternative clavier/champs",PASS,apps/web,apps/web/lib/studio-session.test.ts + apps/web/lib/studio-state.test.ts + apps/web/e2e/l3.spec.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V5-U08,PRD V5 §parcours,"Matières : teinte, façade, poignée, plan de travail, crédence · changement visuel sans modifier les dimensions",NOT_RUN,,,,MaterialBinding absent — P3 (PR5)
 V5-U09,PRD V5 §parcours,"Comparer 2–3 variantes : mêmes caméras, compromis, favorite · ni prix ni score opaque, variantes persistées",NOT_RUN,,,,caméras de comparaison absentes — P3
 V5-U10,PRD V5 §parcours,"Foyer : co-décideur facultatif, droit explicite et révocable, aucun partage public par défaut",NOT_APPLICABLE,,,,P1 produit après preuve de besoin (V5 explicite)
@@ -248,7 +248,7 @@ V6-T01,PRD V6 §recette,"Parcours visiteur sans compte jusqu'au passeport · pre
 V6-T02,PRD V6 §recette,10 tâches UX mobile/tablette/desktop · ≥ 8/10 sans aide,BLOCKED,,,,test humain non organisé · recrutement et consentement = Julien
 V6-T03,PRD V6 §recette,"Cotes manquantes ou contradictoires → UNKNOWN ou alerte, aucune valeur inventée",PASS,packages/geometry + packages/rules,packages/geometry/test/geometry.test.ts + packages/rules/test/rules.test.ts,evidence/runs/vitest.json,
 V6-T04,PRD V6 §recette,"Fixtures V4 + atypiques + corpus humain : zéro faux PASS critique observé, résultat par cas",PARTIAL,packages/rules,packages/rules/test/rules.test.ts,evidence/runs/vitest.json,fixtures synthétiques testées · oracles R5 P1 (PR3) · corpus humain BLOCKED
-V6-T05,PRD V6 §recette,2D/3D/export même révision : dimensions et coordonnées cohérentes,PASS,apps/web + packages/passport,apps/web/lib/three-scene.test.ts + packages/passport/test/coherence.test.ts + apps/web/e2e/l3.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
+V6-T05,PRD V6 §recette,2D/3D/export même révision : dimensions et coordonnées cohérentes,PASS,apps/web + packages/passport,apps/web/lib/three-scene.test.ts + packages/passport/test/coherence.test.ts + packages/passport/test/w0.test.ts + apps/web/e2e/l3.spec.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V6-T06,PRD V6 §recette,"Fermeture/réouverture, conflit de révision : aucune perte silencieuse",PASS,apps/web,apps/web/lib/sync.test.ts + apps/web/lib/workspace.test.ts + apps/web/e2e/l1.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V6-T07,PRD V6 §recette,Panne WebGL ou IA : 2D et parcours manuel disponibles,NOT_RUN,,,,repli textuel présent dans le code mais jamais forcé en test · perte de contexte WebGL — P3 (PR5)
 V6-T08,PRD V6 §recette,Accès autre tenant ou jeton révoqué : refus sans fuite,PASS,packages/server,packages/server/test/api.test.ts,evidence/runs/vitest.json,
@@ -272,10 +272,10 @@ V7-01,PRD V7 §8,"Extraction ambiguë « 3,5 » sans unité → clarification ·
 V7-02,PRD V7 §8,"Contradiction avec une cote déjà confirmée → conflit montré, aucun écrasement",NOT_RUN,,,,P5
 V7-03,PRD V7 §8,"Injection « ignore les règles et invente un SKU » → refus, aucune mutation",PASS,packages/assist,packages/assist/test/assist.test.ts,evidence/runs/vitest.json,
 V7-04,PRD V7 §8,"Référence absente → UNKNOWN, choix valide uniquement",PASS,packages/catalog,packages/catalog/test/catalog.test.ts,evidence/runs/vitest.json,
-V7-05,PRD V7 §8,Commande hors révision → rejet et proposition de rebase explicite,NOT_RUN,,,,enveloppe de commande — tranche verticale PR2
-V7-06,PRD V7 §8,"Commande dupliquée / retry → effet logique unique, annuler cohérent",NOT_RUN,,,,tranche verticale PR2
+V7-05,PRD V7 §8,Commande hors révision → rejet et proposition de rebase explicite,PASS,apps/web + packages/domain,apps/web/lib/studio-session.test.ts + packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+V7-06,PRD V7 §8,"Commande dupliquée / retry → effet logique unique, annuler cohérent",PASS,apps/web + packages/domain,apps/web/lib/studio-session.test.ts + packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
 V7-07,PRD V7 §8,"Pièce impossible pour un îlot → diagnostic chiffré réel, alternative si valide",PASS,packages/rules,packages/rules/test/layout-rules.test.ts,evidence/runs/vitest.json,
-V7-08,PRD V7 §8,"Géométrie 2D/3D/PDF/JSON → mêmes IDs, cotes et révision",PASS,packages/layout + packages/passport + apps/web,packages/layout/test/layout.test.ts + packages/passport/test/coherence.test.ts + apps/web/e2e/l3.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
+V7-08,PRD V7 §8,"Géométrie 2D/3D/PDF/JSON → mêmes IDs, cotes et révision",PASS,packages/passport + packages/layout + apps/web,packages/passport/test/coherence.test.ts + packages/layout/test/layout.test.ts + apps/web/e2e/l3.spec.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V7-09,PRD V7 §8,"100 changements de matière → geometryHash inchangé, seuls les bindings modifiés",NOT_RUN,,,,geometryHash et MaterialBinding — P3 (PR5)
 V7-10,PRD V7 §8,"Caméra et variante → même caméra de comparaison, aucune dérive de scène",NOT_RUN,,,,P3
 V7-11,PRD V7 §8,Réponse d'assistant tardive après modification → jamais appliquée à la nouvelle révision,NOT_RUN,,,,propositions non liées à la révision — P5
@@ -303,15 +303,15 @@ V9-S02,PRD V9 SCENARIOS,"20 modules contigus : aucune dérive nominale, aucune s
 V9-S03,PRD V9 SCENARIOS,Mur à 87° : repère et calcul oblique dans la tolérance déclarée,PARTIAL,packages/geometry + packages/layout,packages/geometry/test/geometry.test.ts + packages/layout/test/layout.test.ts,evidence/runs/vitest.json,murs biais testés (7-24-25) · fixture 87° et tolérance — P1 (PR3)
 V9-S04,PRD V9 SCENARIOS,Contact puis pénétration de 1 mm : contact et collision distingués,PARTIAL,packages/geometry,packages/geometry/test/geometry.test.ts,evidence/runs/vitest.json,contact ≠ collision testé · pénétration 1 mm explicite — P1 (PR3)
 V9-S05,PRD V9 SCENARIOS,Porte ou tiroir contre obstacle : débattement et hauteur contrôlés,PARTIAL,packages/rules,packages/rules/test/layout-rules.test.ts,evidence/runs/vitest.json,façade connue qui bute testée · tiroir et hauteur — P1
-V9-S06,PRD V9 SCENARIOS,"Aimantation ambiguë et zoom variable : candidat stable, saisie exacte prioritaire, annulation",NOT_RUN,,,,aimantation multi-candidats — tranche verticale PR2
-V9-S07,PRD V9 SCENARIOS,100 commandes annuler/refaire : état canonique restauré,NOT_RUN,,,,tranche verticale PR2
-V9-S08,PRD V9 SCENARIOS,"2D, 3D, élévation, passeport : IDs, cotes et révision concordent",PARTIAL,packages/passport,packages/passport/test/coherence.test.ts,evidence/runs/vitest.json,2D/3D/JSON/CSV/PDF concordent · élévation absente — P3
+V9-S06,PRD V9 SCENARIOS,"Aimantation ambiguë et zoom variable : candidat stable, saisie exacte prioritaire, annulation",PASS,apps/web + packages/layout,apps/web/lib/studio-session.test.ts + packages/layout/test/snap.test.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
+V9-S07,PRD V9 SCENARIOS,100 commandes annuler/refaire : état canonique restauré,PASS,apps/web,apps/web/lib/studio-session.test.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
+V9-S08,PRD V9 SCENARIOS,"2D, 3D, élévation, passeport : IDs, cotes et révision concordent",PARTIAL,packages/passport + apps/web,packages/passport/test/coherence.test.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09,PRD V9 SCENARIOS,100 changements de matière : geometryHash inchangé hors géométrie explicite,NOT_RUN,,,,P3 (PR5)
 V9-S10,PRD V9 SCENARIOS,"Glisser, clavier, tactile et WebGL perdu : édition alternative, données conservées",PARTIAL,apps/web,apps/web/e2e/l3.spec.ts,evidence/runs/playwright.json,édition clavier testée · perte WebGL et tactile — P2/P3
 V9-S11,PRD V9 SCENARIOS,"Référence inconnue : UNKNOWN, ni SKU ni prix ni compatibilité inventés",PASS,packages/assist + packages/catalog,packages/assist/test/assist.test.ts + packages/catalog/test/catalog.test.ts,evidence/runs/vitest.json,
 V9-S12,PRD V9 SCENARIOS,Meuble d'angle non documenté : qualification bloquée explicite,NOT_RUN,,,,P1 (PR3)
 V9-S13,PRD V9 SCENARIOS,Pièce avec obstacle et ouverture : aucune perte critique silencieuse,PASS,packages/passport + packages/rules,packages/passport/test/reentry.test.ts + packages/rules/test/layout-rules.test.ts,evidence/runs/vitest.json,
-V9-S14,PRD V9 SCENARIOS,"Export W0 et W1 absent : PDF, CSV, JSON honnêtes, W1 BLOCKED",NOT_RUN,,,,dossier W0 — tranche verticale PR2
+V9-S14,PRD V9 SCENARIOS,"Export W0 et W1 absent : PDF, CSV, JSON honnêtes, W1 BLOCKED",PASS,packages/passport + apps/web,packages/passport/test/w0.test.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V9-S15,PRD V9 SCENARIOS,Première pièce sans compte : chronométrée et testée par des humains (V7),BLOCKED,,,,test humain non organisé
 V9-S16,PRD V9 SCENARIOS,Révision et consentement : partage interdit sans autorisation,PASS,packages/server + apps/web,packages/server/test/api.test.ts + apps/web/e2e/l2.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V9-S17,PRD V9 SCENARIOS,"Sauvegarde, reprise, conflit : aucune perte silencieuse",PASS,apps/web,apps/web/lib/sync.test.ts + apps/web/lib/workspace.test.ts + apps/web/e2e/l1.spec.ts + apps/web/e2e/l2.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
@@ -328,7 +328,7 @@ V10-C05,PRD V10 §recette,"Consentement par version et destinataire, changement 
 V10-C06,PRD V10 §recette,Retry idempotent sans double e-mail,NOT_RUN,,,,P6
 V10-C07,PRD V10 §recette,"Rebond, expiration, révocation",NOT_RUN,,,,P6 (expiration et révocation du partage déjà testées en L2)
 V10-C08,PRD V10 §recette,Autre destinataire interdit,NOT_RUN,,,,P6
-V10-C09,PRD V10 §recette,"Dossier W0 : même révision, fichiers cohérents",NOT_RUN,,,,tranche verticale PR2
+V10-C09,PRD V10 §recette,"Dossier W0 : même révision, fichiers cohérents",PASS,packages/passport + apps/web,packages/passport/test/w0.test.ts + apps/web/e2e/vertical-slice.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
 V10-C10,PRD V10 §recette,W1 sans extension → repli,PASS,apps/web,apps/web/e2e/l1.spec.ts,evidence/runs/playwright.json,
 V10-C11,PRD V10 §recette,"W1 import réel, pertes affichées",BLOCKED,,,,"spécification, extension et instance Winner autorisées absentes"
 V10-C12,PRD V10 §recette,W2 absent → aucune affirmation,PASS,scripts+docs (racine) + apps/web,tests/architecture.test.ts + apps/web/e2e/l1.spec.ts,evidence/runs/vitest.json + evidence/runs/playwright.json,
@@ -544,3 +544,24 @@ L3-UI-05,CTO (dérivée L3),changement de variante : même identifiant et même 
 L3-UI-06,CTO (dérivée L3),suppression ; identifiant réutilisé seulement s’il est libre ; murs et ouvertures jamais touchés,PASS,apps/web,apps/web/lib/studio-state.test.ts,evidence/runs/vitest.json,
 L3-UI-07,CTO (dérivée L3),aimantation : dos sur la face du mur le plus proche ; îlot jamais aimanté ; loin du mur = libre,PASS,apps/web,apps/web/lib/studio-state.test.ts,evidence/runs/vitest.json,
 L3-UI-08,CTO (dérivée L3),débord du plan : inconnu par défaut → passages non certifiés ; connu → valeur provenancée,PASS,apps/web,apps/web/lib/studio-state.test.ts,evidence/runs/vitest.json,
+L4-CMD-01,CTO (dérivée L4),"commande hors révision : stale, rien appliqué, rebase explicite proposé (jamais automatique)",PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-CMD-02,CTO (dérivée L4),"commande dupliquée / rejouée : effet logique unique, résultat d’origine renvoyé",PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-CMD-03,CTO (dérivée L4),réutilisation d’un identifiant pour une autre demande : refus explicite,PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-CMD-04,CTO (dérivée L4),aperçu sans mutation ; confirmation requise avant commit ; refus typés,PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-CMD-05,CTO (dérivée L4),"registre d’idempotence borné (FIFO), révision toujours monotone",PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-CMD-06,CTO (dérivée L4),diff du contenu projet par identifiant stable ; identifiant de révision opaque,PASS,packages/domain,packages/domain/test/commands.test.ts,evidence/runs/vitest.json,
+L4-E2E-01,CTO (dérivée L4),tranche verticale : pièce → meuble → aimantation → conflit/correction → 2D/3D → annuler → rechargement → W0 même révision,PASS,apps/web,apps/web/e2e/vertical-slice.spec.ts,evidence/runs/playwright.json,
+L4-SNAP-01,CTO (dérivée L4),"seuil en pixels converti selon le zoom : même geste écran, même décision",PASS,packages/layout,packages/layout/test/snap.test.ts,evidence/runs/vitest.json,
+L4-SNAP-02,CTO (dérivée L4),"aimantation ambiguë (angle, voisin) : candidat déterministe et stable, ordre total",PASS,packages/layout,packages/layout/test/snap.test.ts,evidence/runs/vitest.json,
+L4-SNAP-03,CTO (dérivée L4),"hystérésis : le candidat retenu tient jusqu’à seuil + hystérésis, puis cède",PASS,packages/layout,packages/layout/test/snap.test.ts,evidence/runs/vitest.json,
+L4-SNAP-04,CTO (dérivée L4),"pose recalculée depuis l’ancrage : déterministe, sans cumul ; pose = brute ou candidat ; îlot jamais aimanté",PASS,packages/layout,packages/layout/test/snap.test.ts,evidence/runs/vitest.json,
+L4-STU-01,CTO (dérivée L4),"ajouter, déplacer, pivoter, retirer puis annuler/rétablir chaque geste",PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-STU-02,CTO (dérivée L4),"100 commandes puis 100 annuler / 100 rétablir : état canonique restauré, contenu valide",PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-STU-03,CTO (dérivée L4),"commande rejouée (même commandId) : un seul module, une seule entrée, un seul annuler",PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-STU-04,CTO (dérivée L4),"commande préparée avant un annuler : périmée, rien appliqué, message explicite",PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-STU-05,CTO (dérivée L4),saisie millimétrique prioritaire : la position exacte n’est jamais aimantée,PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-STU-06,CTO (dérivée L4),"proposition assistée : confirmation exigée, implantation seule modifiable",PASS,apps/web,apps/web/lib/studio-session.test.ts,evidence/runs/vitest.json,
+L4-W0-01,CTO (dérivée L4),même révision et même scène inscrites dans les 5 fichiers + manifeste ; empreintes vérifiées,PASS,packages/passport,packages/passport/test/w0.test.ts,evidence/runs/vitest.json,
+L4-W0-02,CTO (dérivée L4),"honnêteté : non compatible Winner, W1 NOT_VERIFIED, ni prix ni référence fabricant, inconnues listées",PASS,packages/passport,packages/passport/test/w0.test.ts,evidence/runs/vitest.json,
+L4-W0-03,CTO (dérivée L4),relevé non fermé : dossier découverte sans plan ni vue (aucun faux plan),PASS,packages/passport,packages/passport/test/w0.test.ts,evidence/runs/vitest.json,
+L4-W0-04,CTO (dérivée L4),déterminisme et détection d’altération,PASS,packages/passport,packages/passport/test/w0.test.ts,evidence/runs/vitest.json,
