@@ -35,7 +35,7 @@ describe('règles d’implantation L3', () => {
     expect([...collidingModuleIds(rs)].sort()).toEqual(['b2', 'ilot']);
   });
 
-  it('[L3-RULE-02][A06] module dans un radiateur fixe → FAIL ; l’élément fixe n’est ni déplacé ni supprimé', () => {
+  it('[L3-RULE-02][A06][V9-S13] module dans un radiateur fixe → FAIL ; l’élément fixe n’est ni déplacé ni supprimé', () => {
     const c = project(ROOM_FIXTURES.F08_TECH, [{ id: 'b1', variantId: 'gen-base-600', wall: 0, offsetMm: 1700 }], null, 'F08');
     const before = structuredClone(c);
     const rs = run(c);
@@ -59,7 +59,7 @@ describe('règles d’implantation L3', () => {
     expect(u.status).toBe('UNKNOWN');
   });
 
-  it('[L3-RULE-04][M03-05] débattement d’appareil inconnu → UNKNOWN (aucun faux PASS) ; façade connue qui bute → FAIL', () => {
+  it('[L3-RULE-04][M03-05][V9-S05] débattement d’appareil inconnu → UNKNOWN (aucun faux PASS) ; façade connue qui bute → FAIL', () => {
     const c = project(ROOM_FIXTURES.F01_RECT, [
       { id: 'lv', variantId: 'gen-dishwasher-600', wall: 3, offsetMm: 100 },
       { id: 'b1', variantId: 'gen-base-600', wall: 0, offsetMm: 0 },
@@ -74,7 +74,7 @@ describe('règles d’implantation L3', () => {
     expect(b1.measure!.value).toBe(100);
   });
 
-  it('[L3-RULE-05][M03-01][M03-02][M03-03][M02-09] passage : 890 → alerte ; 900 → cible atteinte ; débord inconnu → non certifié ; jamais « PMR »', () => {
+  it('[L3-RULE-05][M03-01][M03-02][M03-03][M02-09][V7-07] passage : 890 → alerte ; 900 → cible atteinte ; débord inconnu → non certifié ; jamais « PMR »', () => {
     const spec = [{ id: 'b1', variantId: 'gen-base-600', wall: 0, offsetMm: 1000 }] as const;
     const p890 = of(run(project(rect('P1', 4000, 1490), spec, 0)), 'R-LAY-008', 'b1')[0]!;
     expect(p890.status).toBe('FAIL');
@@ -142,7 +142,7 @@ describe('règles d’implantation L3', () => {
     expect(of(tall, 'R-LAY-006', 'col')[0]!.status).toBe('FAIL');
   });
 
-  it('[L3-RULE-10][M03-07] collision certaine → FAIL « à corriger » avec alternatives proposées, jamais appliquées ; évaluation pure', () => {
+  it('[L3-RULE-10][M03-07][V7-07] collision certaine → FAIL « à corriger » avec alternatives proposées, jamais appliquées ; évaluation pure', () => {
     const c = project(ROOM_FIXTURES.F01_RECT, [{ id: 'ilot', variantId: 'gen-island-1200', at: { xMm: 3400, yMm: 1000, rotationDeg: 0 } }]);
     const frozen = structuredClone(c);
     const rs = run(c);

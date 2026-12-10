@@ -1,0 +1,19 @@
+
+> kitchenos@0.1.0 verify
+> node scripts/verify.mjs
+
+OK   format (2786 ms) → evidence/runs/format.log
+OK   typecheck (10169 ms) → evidence/runs/typecheck.log
+OK   unit (14072 ms) → evidence/runs/unit.log
+OK   fixture-passports (1116 ms) → evidence/runs/fixture-passports.log
+OK   build-web (15195 ms) → evidence/runs/build-web.log
+OK   build-server (426 ms) → evidence/runs/build-server.log
+OK   e2e (102588 ms) → evidence/runs/e2e.log
+OK   matrix (46 ms) → evidence/runs/matrix.log
+OK   npm-audit (886 ms) → evidence/runs/npm-audit.log
+OK   licenses (37 ms) → evidence/runs/licenses.log
+Vérification : toutes les étapes ont réussi.
+
+real	2m28.121s
+user	1m3.001s
+sys	0m12.231s

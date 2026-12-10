@@ -12,7 +12,7 @@ class MemStorage implements KeyValueStorage {
 const AT = '2026-12-08T10:00:00.000Z';
 
 describe('espace de travail local', () => {
-  it('[L1-UI-02] sauvegarde puis restauration à l’identique', async () => {
+  it('[L1-UI-02][V6-T06] sauvegarde puis restauration à l’identique', async () => {
     const st = new MemStorage();
     const ws = newWorkspace('p1', AT, content('F01', ROOM_FIXTURES.F01_RECT));
     const r = await commitRevision(st, ws, 0, ws.draft, AT);
@@ -25,7 +25,7 @@ describe('espace de travail local', () => {
     }
   });
 
-  it('[L1-UI-05] deux onglets : le second enregistrement obsolète → 409, rien d’écrasé', async () => {
+  it('[L1-UI-05][V9-S17] deux onglets : le second enregistrement obsolète → 409, rien d’écrasé', async () => {
     const st = new MemStorage();
     const ws = newWorkspace('p1', AT, content('F01', ROOM_FIXTURES.F01_RECT));
     st.setItem(STORAGE_KEY, JSON.stringify(ws));
@@ -41,7 +41,7 @@ describe('espace de travail local', () => {
     expect(again.status === 'ok' && again.workspace.revisions).toHaveLength(1);
   });
 
-  it('[L1-UI-06] stockage corrompu détecté, jamais écrasé silencieusement', () => {
+  it('[L1-UI-06][V6-T24] stockage corrompu détecté, jamais écrasé silencieusement', () => {
     const st = new MemStorage();
     st.setItem(STORAGE_KEY, '{pas du json');
     expect(loadWorkspace(st).status).toBe('corrupt');

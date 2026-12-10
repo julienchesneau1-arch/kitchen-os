@@ -88,7 +88,7 @@ describe('Fiche de ressaisie — contenu', () => {
     expect(cells[12]).toBe(`Angle : affichage arrondi (saisi : ${String(angle).replace('.', ',')})`);
   });
 
-  it('[L1-RS-06] éléments fixes, dénivelé et contrôles en échec reportés sur la ligne concernée (F08, F06)', async () => {
+  it('[L1-RS-06][V9-S13] éléments fixes, dénivelé et contrôles en échec reportés sur la ligne concernée (F08, F06)', async () => {
     const f08 = await sheetOf(content('F08', ROOM_FIXTURES.F08_TECH));
     expect(f08.sheet.rows.map((r) => r.section)).toEqual([
       'room', 'wall', 'wall', 'wall', 'wall', 'opening', 'obstacle', 'obstacle', 'level_change',

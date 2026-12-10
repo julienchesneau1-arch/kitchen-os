@@ -10,7 +10,7 @@ const geoOf = (c: ReturnType<typeof content>) => {
 };
 
 describe('repère commun 2D/3D (DATA-03)', () => {
-  it('[L3-GEO-01][PRD-DATA-03] module adossé à chaque mur (y compris biais) : dos sur la face du mur, même repère pour plan, 3D et règles', () => {
+  it('[L3-GEO-01][PRD-DATA-03][V9-S03] module adossé à chaque mur (y compris biais) : dos sur la face du mur, même repère pour plan, 3D et règles', () => {
     for (const id of ['F01_RECT', 'F04_TRAPEZOID'] as const) {
       const c = content(id.slice(0, 3), ROOM_FIXTURES[id]);
       const { a } = geoOf(c);
@@ -38,7 +38,7 @@ describe('repère commun 2D/3D (DATA-03)', () => {
     }
   });
 
-  it('[L3-SCENE-01][T09] scène unique déterministe : mêmes coordonnées pour 2D, 3D et dossier ; empreinte sensible au millimètre', async () => {
+  it('[L3-SCENE-01][T09][V7-08] scène unique déterministe : mêmes coordonnées pour 2D, 3D et dossier ; empreinte sensible au millimètre', async () => {
     const base = content('F08', ROOM_FIXTURES.F08_TECH);
     const { a, geo } = geoOf(base);
     const c = withLayout(base, placeModules(a.frames, [{ id: 'mod-1', variantId: 'gen-sink-800', wall: 2, offsetMm: 400 }, { id: 'mod-2', variantId: 'gen-wall-600', wall: 2, offsetMm: 1400 }]));

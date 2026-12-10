@@ -27,7 +27,7 @@ async function addOnWall(page: Page, variant: string, wall: number, offset: numb
 
 const mod = (page: Page, id: string) => page.getByTestId(`module-${id}`);
 
-test('[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08] Studio au clavier : conflit visible sur les deux modules, jamais corrigé ; déplacer, pivoter, retirer', async ({ page }) => {
+test('[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08][V5-U07][V7-17][V9-S10] Studio au clavier : conflit visible sur les deux modules, jamais corrigé ; déplacer, pivoter, retirer', async ({ page }) => {
   await openStudio(page);
   await addOnWall(page, 'gen-base-600', 0, 0);
   await addOnWall(page, 'gen-base-600', 0, 300);
@@ -79,7 +79,7 @@ test('[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08] Studio au clavier : conflit visibl
   expect(s.length).toBeGreaterThan(0);
 });
 
-test('[L3-E2E-02][A08][T09][M02-10][PRD-S05] glisser en 2D : la 3D et le dossier dérivent de la même scène ; vue 3D persistante', async ({ page }) => {
+test('[L3-E2E-02][A08][T09][M02-10][PRD-S05][V6-T05][V7-08] glisser en 2D : la 3D et le dossier dérivent de la même scène ; vue 3D persistante', async ({ page }) => {
   await openStudio(page);
   await addOnWall(page, 'gen-base-600', 0, 0);
   await page.getByTestId('toggle-3d').click();

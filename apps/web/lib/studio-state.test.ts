@@ -35,7 +35,7 @@ describe('Studio — opérations d’édition pures (S05)', () => {
     expect(addOnWall(base(), frames, 'gen-base-600', 0, 10.5, AT)).toMatchObject({ ok: false });
   });
 
-  it('[L3-UI-02][PRD-S05][M02-08] déplacement et collision : le conflit est signalé, jamais corrigé en silence', () => {
+  it('[L3-UI-02][PRD-S05][M02-08][V5-U07] déplacement et collision : le conflit est signalé, jamais corrigé en silence', () => {
     let c = ok(addOnWall(base(), frames, 'gen-base-600', 0, 0, AT)).content;
     c = ok(addOnWall(c, frames, 'gen-base-600', 0, 600, AT)).content;
     expect(collidingModuleIds(evaluateProject(c).results).size).toBe(0);
@@ -87,7 +87,7 @@ describe('Studio — opérations d’édition pures (S05)', () => {
     expect(changeVariant(c, 'mod-1', 'inconnue', AT)).toMatchObject({ ok: false });
   });
 
-  it('[L3-UI-06][PRD-S05] suppression ; identifiant réutilisé seulement s’il est libre ; murs et ouvertures jamais touchés', () => {
+  it('[L3-UI-06][PRD-S05][V5-U07] suppression ; identifiant réutilisé seulement s’il est libre ; murs et ouvertures jamais touchés', () => {
     let c = ok(addOnWall(base(), frames, 'gen-base-600', 0, 0, AT)).content;
     c = ok(addOnWall(c, frames, 'gen-base-600', 0, 600, AT)).content;
     const d = ok(removeModule(c, 'mod-1')).content;
@@ -97,7 +97,7 @@ describe('Studio — opérations d’édition pures (S05)', () => {
     expect(removeModule(d, 'mod-1')).toMatchObject({ ok: false });
   });
 
-  it('[L3-UI-07][PRD-S05] aimantation : dos sur la face du mur le plus proche ; îlot jamais aimanté ; loin du mur = libre', () => {
+  it('[L3-UI-07][PRD-S05][V9-S01] aimantation : dos sur la face du mur le plus proche ; îlot jamais aimanté ; loin du mur = libre', () => {
     const v = { widthMm: 600, depthMm: 600, family: 'base' as const, rotationDeg: 37 };
     // Centre à 380 mm du mur 0 (adossé = 300) : aimanté, cap du mur, abscisse bornée au mur.
     expect(snapToWall(frames, v, { x: 1000, y: 380 })).toEqual({ xMm: 700, yMm: 0, rotationDeg: 0 });

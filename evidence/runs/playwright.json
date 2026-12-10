@@ -93,12 +93,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 870,
+                  "duration": 1281,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:10:59.262Z",
+                  "startTime": "2026-12-10T14:27:06.538Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -127,12 +127,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 346,
+                  "duration": 345,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:00.218Z",
+                  "startTime": "2026-12-10T14:27:08.172Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -161,12 +161,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 367,
+                  "duration": 360,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:00.573Z",
+                  "startTime": "2026-12-10T14:27:08.526Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -180,7 +180,7 @@
           "column": 5
         },
         {
-          "title": "[L1-UI-02] révision enregistrée puis reprise après rechargement",
+          "title": "[L1-UI-02][V6-T06] révision enregistrée puis reprise après rechargement",
           "ok": true,
           "tags": [],
           "tests": [
@@ -195,12 +195,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 461,
+                  "duration": 534,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:00.952Z",
+                  "startTime": "2026-12-10T14:27:08.897Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -208,13 +208,13 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-475aa7b2a1b812eb006e",
+          "id": "b4024c192699b280d3bf-49dab36c0dbdb5a78601",
           "file": "l1.spec.ts",
           "line": 57,
           "column": 5
         },
         {
-          "title": "[T14][A02] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle",
+          "title": "[T14][A02][V6-T01] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle",
           "ok": true,
           "tags": [],
           "tests": [
@@ -229,12 +229,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 583,
+                  "duration": 687,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:01.425Z",
+                  "startTime": "2026-12-10T14:27:09.437Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -242,7 +242,7 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-ae559f0aee4ea5979c6a",
+          "id": "b4024c192699b280d3bf-fcb655ffbc450418786c",
           "file": "l1.spec.ts",
           "line": 68,
           "column": 5
@@ -263,12 +263,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 468,
+                  "duration": 431,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:02.024Z",
+                  "startTime": "2026-12-10T14:27:10.133Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -297,12 +297,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 311,
+                  "duration": 312,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:02.498Z",
+                  "startTime": "2026-12-10T14:27:10.570Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -316,7 +316,7 @@
           "column": 5
         },
         {
-          "title": "[L1-UI-05] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé",
+          "title": "[L1-UI-05][V9-S17] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé",
           "ok": true,
           "tags": [],
           "tests": [
@@ -331,12 +331,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 521,
+                  "duration": 683,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:02.816Z",
+                  "startTime": "2026-12-10T14:27:10.888Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -344,13 +344,13 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-de78225e855fb4cdd4b8",
+          "id": "b4024c192699b280d3bf-fe74d3316f1c7ee5bc60",
           "file": "l1.spec.ts",
           "line": 102,
           "column": 5
         },
         {
-          "title": "[L1-UI-06] stockage local corrompu : écran de récupération, aucune écriture",
+          "title": "[L1-UI-06][V6-T24] stockage local corrompu : écran de récupération, aucune écriture",
           "ok": true,
           "tags": [],
           "tests": [
@@ -365,12 +365,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 202,
+                  "duration": 264,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:03.345Z",
+                  "startTime": "2026-12-10T14:27:11.580Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -378,7 +378,7 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-f3d863c77cd50610e3ac",
+          "id": "b4024c192699b280d3bf-ca27df4893ada4eba96d",
           "file": "l1.spec.ts",
           "line": 119,
           "column": 5
@@ -399,12 +399,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 359,
+                  "duration": 517,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:03.552Z",
+                  "startTime": "2026-12-10T14:27:11.857Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -418,7 +418,7 @@
           "column": 5
         },
         {
-          "title": "[M05-14][M03-15][M04-14] export logiciel pro indisponible : statut honnête, dossier PDF disponible",
+          "title": "[M05-14][M03-15][M04-14][V6-T14][V7-19][V10-C10][V10-C12] export logiciel pro indisponible : statut honnête, dossier PDF disponible",
           "ok": true,
           "tags": [],
           "tests": [
@@ -433,12 +433,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 431,
+                  "duration": 526,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:03.916Z",
+                  "startTime": "2026-12-10T14:27:12.381Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -446,7 +446,7 @@
               "status": "expected"
             }
           ],
-          "id": "b4024c192699b280d3bf-4c797b0b3357ca975cfa",
+          "id": "b4024c192699b280d3bf-6955af0bb2214a1cafe0",
           "file": "l1.spec.ts",
           "line": 144,
           "column": 5
@@ -467,12 +467,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 734,
+                  "duration": 791,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:04.352Z",
+                  "startTime": "2026-12-10T14:27:12.914Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -501,12 +501,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 423,
+                  "duration": 502,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:05.092Z",
+                  "startTime": "2026-12-10T14:27:13.711Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -535,12 +535,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1161,
+                  "duration": 1277,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:05.520Z",
+                  "startTime": "2026-12-10T14:27:14.219Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -569,12 +569,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 381,
+                  "duration": 471,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:06.689Z",
+                  "startTime": "2026-12-10T14:27:15.502Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -596,7 +596,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "[L2-A11Y-01][PRD-UX-02] écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés)",
+          "title": "[L2-A11Y-01][PRD-UX-02][V11-UX06] écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés)",
           "ok": true,
           "tags": [],
           "tests": [
@@ -611,12 +611,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7711,
+                  "duration": 7811,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:07.083Z",
+                  "startTime": "2026-12-10T14:27:15.989Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -624,13 +624,13 @@
               "status": "expected"
             }
           ],
-          "id": "785e02c37dd85813bf6e-f6d75dea72fbd78da1bd",
+          "id": "785e02c37dd85813bf6e-b655a8cec92f5fa04874",
           "file": "l2-quality.spec.ts",
           "line": 107,
           "column": 5
         },
         {
-          "title": "[L2-A11Y-02][PRD-UX-02] zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %)",
+          "title": "[L2-A11Y-02][PRD-UX-02][V7-17][V11-UX06] zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %)",
           "ok": true,
           "tags": [],
           "tests": [
@@ -645,12 +645,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 5957,
+                  "duration": 5956,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:14.799Z",
+                  "startTime": "2026-12-10T14:27:23.806Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -658,13 +658,13 @@
               "status": "expected"
             }
           ],
-          "id": "785e02c37dd85813bf6e-bc9eeaf773454395b9f3",
+          "id": "785e02c37dd85813bf6e-dd27a5f20ba2672d0a53",
           "file": "l2-quality.spec.ts",
           "line": 124,
           "column": 5
         },
         {
-          "title": "[L2-A11Y-03][PRD-UX-02] découverte entièrement au clavier : réponses, souhait ajouté, enregistrement",
+          "title": "[L2-A11Y-03][PRD-UX-02][V7-17] découverte entièrement au clavier : réponses, souhait ajouté, enregistrement",
           "ok": true,
           "tags": [],
           "tests": [
@@ -679,12 +679,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 369,
+                  "duration": 487,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:20.762Z",
+                  "startTime": "2026-12-10T14:27:29.768Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -692,7 +692,7 @@
               "status": "expected"
             }
           ],
-          "id": "785e02c37dd85813bf6e-4eb86d5b161568fd6e29",
+          "id": "785e02c37dd85813bf6e-b5c4369fc2d71bd5ca7e",
           "file": "l2-quality.spec.ts",
           "line": 133,
           "column": 5
@@ -713,12 +713,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 49989,
+                  "duration": 51867,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:11:27.054Z",
+                  "startTime": "2026-12-10T14:27:36.513Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -755,12 +755,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 5901,
+                      "duration": 6244,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-09T05:11:21.141Z",
+                      "startTime": "2026-12-10T14:27:30.262Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -799,12 +799,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 936,
+                  "duration": 1121,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:17.059Z",
+                  "startTime": "2026-12-10T14:28:28.392Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -833,12 +833,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1922,
+                  "duration": 2202,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:18.018Z",
+                  "startTime": "2026-12-10T14:28:29.521Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -852,7 +852,7 @@
           "column": 5
         },
         {
-          "title": "[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation",
+          "title": "[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19][V9-S16] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation",
           "ok": true,
           "tags": [],
           "tests": [
@@ -867,12 +867,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2772,
+                  "duration": 2780,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:19.947Z",
+                  "startTime": "2026-12-10T14:28:31.730Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -880,13 +880,13 @@
               "status": "expected"
             }
           ],
-          "id": "f4b01b46596527a58a90-4cd2c5df10228e0a0e81",
+          "id": "f4b01b46596527a58a90-1c769cf629edd5883af0",
           "file": "l2.spec.ts",
           "line": 127,
           "column": 5
         },
         {
-          "title": "[L2-E2E-04][PRD-SEC-03][PRD-UX-01] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau",
+          "title": "[L2-E2E-04][PRD-SEC-03][PRD-UX-01][V7-14][V11-UX08] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau",
           "ok": true,
           "tags": [],
           "tests": [
@@ -901,12 +901,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 482,
+                  "duration": 491,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:22.729Z",
+                  "startTime": "2026-12-10T14:28:34.518Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -914,13 +914,13 @@
               "status": "expected"
             }
           ],
-          "id": "f4b01b46596527a58a90-0ae53aaa1c32e8126efd",
+          "id": "f4b01b46596527a58a90-9b03d8fa521aa188e409",
           "file": "l2.spec.ts",
           "line": 184,
           "column": 5
         },
         {
-          "title": "[L2-E2E-05][PRD-UX-01] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur",
+          "title": "[L2-E2E-05][PRD-UX-01][V7-14][V9-S17] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur",
           "ok": true,
           "tags": [],
           "tests": [
@@ -935,12 +935,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 909,
+                  "duration": 1019,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:23.219Z",
+                  "startTime": "2026-12-10T14:28:35.020Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -948,13 +948,13 @@
               "status": "expected"
             }
           ],
-          "id": "f4b01b46596527a58a90-78b8bfdb3a19fd215722",
+          "id": "f4b01b46596527a58a90-28889b3c76225ab8caca",
           "file": "l2.spec.ts",
           "line": 197,
           "column": 5
         },
         {
-          "title": "[L2-E2E-06][PRD-SEC-10][PRD-S01] lien de reprise sur un autre navigateur, export complet, suppression définitive",
+          "title": "[L2-E2E-06][PRD-SEC-10][PRD-S01][V5-U11] lien de reprise sur un autre navigateur, export complet, suppression définitive",
           "ok": true,
           "tags": [],
           "tests": [
@@ -969,12 +969,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1103,
+                  "duration": 1218,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:24.136Z",
+                  "startTime": "2026-12-10T14:28:36.049Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -982,7 +982,7 @@
               "status": "expected"
             }
           ],
-          "id": "f4b01b46596527a58a90-c49c8768c785f819ff50",
+          "id": "f4b01b46596527a58a90-7daf61b847f8148a2d51",
           "file": "l2.spec.ts",
           "line": 220,
           "column": 5
@@ -1003,12 +1003,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1813,
+                  "duration": 1713,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:25.249Z",
+                  "startTime": "2026-12-10T14:28:37.274Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1030,7 +1030,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08] Studio au clavier : conflit visible sur les deux modules, jamais corrigé ; déplacer, pivoter, retirer",
+          "title": "[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08][V5-U07][V7-17][V9-S10] Studio au clavier : conflit visible sur les deux modules, jamais corrigé ; déplacer, pivoter, retirer",
           "ok": true,
           "tags": [],
           "tests": [
@@ -1045,12 +1045,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 860,
+                  "duration": 1035,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:27.163Z",
+                  "startTime": "2026-12-10T14:28:39.062Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1058,13 +1058,13 @@
               "status": "expected"
             }
           ],
-          "id": "a5d2e0a4f0ca77c1a73f-afb8a1e62dc4e83630f8",
+          "id": "a5d2e0a4f0ca77c1a73f-4d0129d2dd4cf335277a",
           "file": "l3.spec.ts",
           "line": 30,
           "column": 5
         },
         {
-          "title": "[L3-E2E-02][A08][T09][M02-10][PRD-S05] glisser en 2D : la 3D et le dossier dérivent de la même scène ; vue 3D persistante",
+          "title": "[L3-E2E-02][A08][T09][M02-10][PRD-S05][V6-T05][V7-08] glisser en 2D : la 3D et le dossier dérivent de la même scène ; vue 3D persistante",
           "ok": true,
           "tags": [],
           "tests": [
@@ -1079,12 +1079,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4586,
+                  "duration": 5035,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:28.030Z",
+                  "startTime": "2026-12-10T14:28:40.105Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1092,7 +1092,7 @@
               "status": "expected"
             }
           ],
-          "id": "a5d2e0a4f0ca77c1a73f-229a1902ad430c57a5be",
+          "id": "a5d2e0a4f0ca77c1a73f-dfe6fdbe6bc020fc13f7",
           "file": "l3.spec.ts",
           "line": 82,
           "column": 5
@@ -1113,12 +1113,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 775,
+                  "duration": 831,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:32.624Z",
+                  "startTime": "2026-12-10T14:28:45.147Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1155,12 +1155,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 768,
+                  "duration": 874,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-09T05:12:33.408Z",
+                  "startTime": "2026-12-10T14:28:45.990Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1178,8 +1178,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-09T05:10:55.737Z",
-    "duration": 98521.929,
+    "startTime": "2026-12-10T14:27:02.657Z",
+    "duration": 104308.046,
     "expected": 31,
     "skipped": 0,
     "unexpected": 0,

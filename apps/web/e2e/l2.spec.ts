@@ -124,7 +124,7 @@ test('[L2-E2E-02][PRD-S03][PRD-SEC-06] sources : envoi, métadonnées retirées,
   await page.screenshot({ path: `${SHOTS}/L2-sources.png`, fullPage: true });
 });
 
-test('[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation', async ({ page, browser }) => {
+test('[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19][V9-S16] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation', async ({ page, browser }) => {
   await startProject(page, 'Partage');
   await page.getByRole('link', { name: '3. Sources' }).click();
   await uploadPng(page, 'Photo partagée', true);
@@ -181,7 +181,7 @@ test('[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19] do
   await other.close();
 });
 
-test('[L2-E2E-04][PRD-SEC-03][PRD-UX-01] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau', async ({ page, context }) => {
+test('[L2-E2E-04][PRD-SEC-03][PRD-UX-01][V7-14][V11-UX08] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau', async ({ page, context }) => {
   await startProject(page, 'Hors ligne');
   await context.setOffline(true);
   await page.getByLabel('Motivation du projet').fill('Modifié hors ligne');
@@ -194,7 +194,7 @@ test('[L2-E2E-04][PRD-SEC-03][PRD-UX-01] hors ligne : envoi en attente puis rejo
   await expect(page.getByTestId('sync-state')).toHaveAttribute('data-state', 'synced');
 });
 
-test('[L2-E2E-05][PRD-UX-01] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur', async ({ page, context }) => {
+test('[L2-E2E-05][PRD-UX-01][V7-14][V9-S17] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur', async ({ page, context }) => {
   await startProject(page, 'Conflit');
   const tabB = await context.newPage();
   await tabB.goto('/decouverte/');
@@ -217,7 +217,7 @@ test('[L2-E2E-05][PRD-UX-01] deux onglets : conflit 409 explicite, aucun écrase
   await expect(tabB.getByTestId('wishlist')).toContainText('Hotte silencieuse');
 });
 
-test('[L2-E2E-06][PRD-SEC-10][PRD-S01] lien de reprise sur un autre navigateur, export complet, suppression définitive', async ({ page, browser }) => {
+test('[L2-E2E-06][PRD-SEC-10][PRD-S01][V5-U11] lien de reprise sur un autre navigateur, export complet, suppression définitive', async ({ page, browser }) => {
   await startProject(page, 'Reprise');
   await page.goto('/donnees/');
   const resume = await page.getByTestId('resume-link').inputValue();

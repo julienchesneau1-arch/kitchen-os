@@ -54,7 +54,7 @@ test('[L1-UI-01] annuler / rétablir une saisie', async ({ page }) => {
   await expect(page.getByTestId('wall-length-1')).toHaveValue('4000');
 });
 
-test('[L1-UI-02] révision enregistrée puis reprise après rechargement', async ({ page }) => {
+test('[L1-UI-02][V6-T06] révision enregistrée puis reprise après rechargement', async ({ page }) => {
   await freshRoom(page);
   await fillRectangle(page);
   await page.getByRole('button', { name: 'Enregistrer la révision' }).click();
@@ -65,7 +65,7 @@ test('[L1-UI-02] révision enregistrée puis reprise après rechargement', async
   await expect(page.getByTestId('revision-badge')).toHaveText('Révision 1 · à jour');
 });
 
-test('[T14][A02] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle', async ({ page }) => {
+test('[T14][A02][V6-T01] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle', async ({ page }) => {
   await freshRoom(page);
   await fillRectangle(page);
   const dl = page.waitForEvent('download');
@@ -99,7 +99,7 @@ test('[T05][PRD-S07] ouverture hors mur signalée et non dessinée', async ({ pa
   await expect(page.getByTestId('review-counts')).toContainText('aucun verdict global');
 });
 
-test('[L1-UI-05] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé', async ({ context }) => {
+test('[L1-UI-05][V9-S17] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé', async ({ context }) => {
   const a = await context.newPage();
   await freshRoom(a);
   const b = await context.newPage();
@@ -116,7 +116,7 @@ test('[L1-UI-05] deux onglets : le second enregistrement reçoit un conflit, rie
   expect(stored.revisions[0].content.room.walls[0].lengthMm.value).toBe(4000);
 });
 
-test('[L1-UI-06] stockage local corrompu : écran de récupération, aucune écriture', async ({ page }) => {
+test('[L1-UI-06][V6-T24] stockage local corrompu : écran de récupération, aucune écriture', async ({ page }) => {
   await page.goto('/room/');
   await page.evaluate((k) => window.localStorage.setItem(k, '{"format":"kitchenos.workspace/1",'), STORAGE_KEY);
   await page.reload();
@@ -141,7 +141,7 @@ test('[L1-UI-07] import JSON : export intègre accepté, export altéré refusé
   await expect(page.getByTestId('wall-length-1')).toHaveValue('4000');
 });
 
-test('[M05-14][M03-15][M04-14] export logiciel pro indisponible : statut honnête, dossier PDF disponible', async ({ page }) => {
+test('[M05-14][M03-15][M04-14][V6-T14][V7-19][V10-C10][V10-C12] export logiciel pro indisponible : statut honnête, dossier PDF disponible', async ({ page }) => {
   await freshRoom(page);
   await expect(page.getByTestId('integration-status')).toContainText('non disponible (intégration non qualifiée)');
   await expect(page.getByText(/winner/i)).toHaveCount(0);
