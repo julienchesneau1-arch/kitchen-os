@@ -1,8 +1,8 @@
 {
   "measure": "Studio : action clavier → scène redessinée (ms)",
   "samples": 10,
-  "p50": 2.8,
-  "p95": 3.7,
+  "p50": 2.5,
+  "p95": 3.1,
   "environment": "conteneur headless Chromium (pas le desktop de référence PRD-PERF-01)",
   "target": "p95 < 100 ms sur desktop de référence (proposition PRD §9, non SLA)"
 }

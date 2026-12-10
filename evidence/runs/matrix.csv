@@ -7,9 +7,9 @@ T05;PRD §7;L1;DECLARED;CTO;PASS;3;packages/geometry/test/geometry.test.ts (vite
 T06;PRD §7;L1;DECLARED;Julien (seuils H-14);PASS;1;packages/rules/test/rules.test.ts (vitest);
 T07;PRD §7;L1;DECLARED;CTO;PASS;1;packages/rules/test/rules.test.ts (vitest);
 T08;PRD §7;L1/L3;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/layout-rules.test.ts (vitest);
-T09;PRD §7;L3;DECLARED;CTO;PASS;4;packages/layout/test/layout.test.ts (vitest) + apps/web/lib/three-scene.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
+T09;PRD §7;L3;DECLARED;CTO;PASS;4;apps/web/lib/three-scene.test.ts (vitest) + packages/layout/test/layout.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
 T10;PRD §7;L4;DECLARED;CTO;NOT_RUN;0;;Matières/façades = L4
-T11;PRD §7;L3;DECLARED;CTO;PASS;2;packages/catalog/test/catalog.test.ts (vitest) + apps/web/lib/studio-state.test.ts (vitest);
+T11;PRD §7;L3;DECLARED;CTO;PASS;2;apps/web/lib/studio-state.test.ts (vitest) + packages/catalog/test/catalog.test.ts (vitest);
 T12;PRD §7;L9;DECLARED;CTO;NOT_RUN;0;;Catalogue commercial = L9
 T13;PRD §7;L5+;DECLARED;CTO;NOT_RUN;0;;Aucun OCR en L1 (image de référence affichée seulement)
 T14;PRD §7;L1;DECLARED;CTO;PASS;2;packages/passport/test/passport.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
@@ -46,7 +46,7 @@ A13;Atelier 01;L3;DECLARED;Julien;PASS;2;packages/assist/test/assist.test.ts (vi
 A14;Atelier 01;L1;DECLARED;Julien;PASS;1;packages/passport/test/passport.test.ts (vitest);
 M02-01;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/domain/test/discovery.test.ts (vitest);Souhaits = L2
 M02-02;Atelier 02;L2;DECLARED;Julien;PASS;2;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest);Préférences = L2 · révisions immuables testées (L1-API-04)
-M02-03;Atelier 02;L1/L3;DECLARED;Julien;PASS;3;packages/assist/test/assist.test.ts (vitest) + apps/web/lib/editor-state.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
+M02-03;Atelier 02;L1/L3;DECLARED;Julien;PASS;3;apps/web/lib/editor-state.test.ts (vitest) + packages/assist/test/assist.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
 M02-04;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (vitest);
 M02-05;Atelier 02;L3;DECLARED;Julien;PASS;1;packages/rules/test/layout-rules.test.ts (vitest);
 M02-06;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (vitest);
@@ -272,10 +272,10 @@ V7-01;PRD V7 §8;P5;DECLARED;CTO;NOT_RUN;0;;analyseur français — P5 (PR7)
 V7-02;PRD V7 §8;P5;DECLARED;CTO;NOT_RUN;0;;P5
 V7-03;PRD V7 §8;P5;DECLARED;CTO;PASS;2;packages/assist/test/assist.test.ts (vitest);
 V7-04;PRD V7 §8;P1;DECLARED;CTO;PASS;1;packages/catalog/test/catalog.test.ts (vitest);
-V7-05;PRD V7 §8;P1;DECLARED;CTO;PASS;2;packages/domain/test/commands.test.ts (vitest) + apps/web/lib/studio-session.test.ts (vitest);
-V7-06;PRD V7 §8;P1;DECLARED;CTO;PASS;2;packages/domain/test/commands.test.ts (vitest) + apps/web/lib/studio-session.test.ts (vitest);
+V7-05;PRD V7 §8;P1;DECLARED;CTO;PASS;2;apps/web/lib/studio-session.test.ts (vitest) + packages/domain/test/commands.test.ts (vitest);
+V7-06;PRD V7 §8;P1;DECLARED;CTO;PASS;2;apps/web/lib/studio-session.test.ts (vitest) + packages/domain/test/commands.test.ts (vitest);
 V7-07;PRD V7 §8;P1;DECLARED;CTO;PASS;2;packages/rules/test/layout-rules.test.ts (vitest);
-V7-08;PRD V7 §8;P3;DECLARED;CTO;PASS;4;packages/layout/test/layout.test.ts (vitest) + packages/passport/test/coherence.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
+V7-08;PRD V7 §8;P3;DECLARED;CTO;PASS;4;packages/passport/test/coherence.test.ts (vitest) + packages/layout/test/layout.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V7-09;PRD V7 §8;P3;DECLARED;CTO;NOT_RUN;0;;geometryHash et MaterialBinding — P3 (PR5)
 V7-10;PRD V7 §8;P3;DECLARED;CTO;NOT_RUN;0;;P3
 V7-11;PRD V7 §8;P5;DECLARED;CTO;NOT_RUN;0;;propositions non liées à la révision — P5
@@ -292,18 +292,18 @@ V7-21;PRD V7 §8;P5;DECLARED;CTO;PARTIAL;1;tests/architecture.test.ts (vitest);z
 V7-22;PRD V7 §8;P7;DECLARED;Julien;BLOCKED;0;;test humain non organisé
 V7-23;PRD V7 §8;P5;DECLARED;CTO;PASS;2;packages/assist/test/assist.test.ts (vitest);
 V7-24;PRD V7 §8;P1;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest);
-V8-S1;PRD V8 §1;P0;DECLARED;CTO;PASS;1;tests/oss-register.test.ts (vitest);
-V8-S2;PRD V8 §2;P0;DECLARED;CTO;PASS;1;tests/oss-register.test.ts (vitest);
-V8-S3;PRD V8 §3;P0;DECLARED;CTO;PARTIAL;1;tests/oss-register.test.ts (vitest);SHA et licence relevés · SBOM/CVE des candidats et spikes NOT_RUN — P1/P3
+V8-S1;PRD V8 §1;P0;DECLARED;CTO;PASS;2;tests/oss-register.test.ts (vitest) + tests/reuse-ledger.test.ts (vitest);
+V8-S2;PRD V8 §2;P0;DECLARED;CTO;PASS;2;tests/oss-register.test.ts (vitest) + tests/reuse-ledger.test.ts (vitest);
+V8-S3;PRD V8 §3;P0;DECLARED;CTO;PARTIAL;2;tests/oss-register.test.ts (vitest) + tests/reuse-ledger.test.ts (vitest);SHA et licence relevés · SBOM/CVE des candidats et spikes NOT_RUN — P1/P3
 V8-S4;PRD V8 §4;P7;DECLARED;CTO;NOT_RUN;0;;BASELINE_BENCHMARK.csv non produit — P7
 V8-S5;PRD V8 §5;P7;DECLARED;CTO;NOT_RUN;0;;qualification P7
-V8-S6;PRD V8 §6;P0;DECLARED;CTO;PARTIAL;1;tests/oss-register.test.ts (vitest);OSS_REGISTER.csv produit et contrôlé · BASELINE_BENCHMARK — P7
+V8-S6;PRD V8 §6;P0;DECLARED;CTO;PARTIAL;2;tests/oss-register.test.ts (vitest) + tests/reuse-ledger.test.ts (vitest);OSS_REGISTER.csv produit et contrôlé · BASELINE_BENCHMARK — P7
 V9-S01;PRD V9 SCENARIOS;P2;DECLARED;CTO;PARTIAL;1;apps/web/lib/studio-state.test.ts (vitest);adossement testé · cote affichée absente — P2
 V9-S02;PRD V9 SCENARIOS;P2;DECLARED;CTO;NOT_RUN;0;;P2 (PR4)
 V9-S03;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;3;packages/layout/test/layout.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest);L5-OR-07 : fixture 87°, angle recalculé, adossé PASS, poussé → mesure = oracle analytique
 V9-S04;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest);L5-OR-04 : contact PASS · 0–1 mm UNKNOWN « à vérifier » (H-12, D-R11-13) · 2 mm FAIL
 V9-S05;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/rules/test/layout-rules.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest);L5-OR-09 : tiroir exact, porte en quarts de disque, charnière inconnue UNKNOWN, hors hauteur PASS (D-R11-14)
-V9-S06;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;6;packages/layout/test/snap.test.ts (vitest) + apps/web/lib/studio-session.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
+V9-S06;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;7;apps/web/lib/studio-session.test.ts (vitest) + packages/layout/test/snap.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V9-S07;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;2;apps/web/lib/studio-session.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V9-S08;PRD V9 SCENARIOS;P3;DECLARED;CTO;PARTIAL;2;packages/passport/test/coherence.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09;PRD V9 SCENARIOS;P3;DECLARED;CTO;NOT_RUN;0;;P3 (PR5)
@@ -315,10 +315,10 @@ V9-S14;PRD V9 SCENARIOS;P6;DECLARED;CTO;PASS;4;packages/passport/test/w0.test.ts
 V9-S15;PRD V9 SCENARIOS;P4;DECLARED;Julien;BLOCKED;0;;test humain non organisé
 V9-S16;PRD V9 SCENARIOS;P6;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 V9-S17;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;4;apps/web/lib/sync.test.ts (vitest) + apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
-V9-S18;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;règles de fileur (min/max, côté, finition) non validées par Julien
+V9-S18;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;règle BR-FILLER configurable et NON VALIDÉE (D-R11-19) · min/max · côté · finition à valider par Julien
 V9-S19;PRD V9 SCENARIOS;P1+;DECLARED;CTO;NOT_RUN;0;;Smart Replace P1 avancé
-V9-S20;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;règles de fabrication non validées
-V9-S21;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;aucun tarif autorisé
+V9-S20;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;règle BR-WORKTOP configurable et NON VALIDÉE (D-R11-19) · jonctions et découpes à valider par Julien
+V9-S21;PRD V9 SCENARIOS;P1+;DECLARED;Julien;BLOCKED;0;;règle BR-PRICING configurable et NON VALIDÉE (D-R11-19) · aucun tarif autorisé
 V9-S22;PRD V9 SCENARIOS;P7;DECLARED;Julien;BLOCKED;0;;aucun mobile réel disponible
 V10-C01;PRD V10 §recette;P4;DECLARED;CTO;NOT_RUN;0;;Présentation V11 — P4
 V10-C02;PRD V10 §recette;P6;DECLARED;CTO;NOT_RUN;0;;P6
@@ -354,7 +354,7 @@ R9-CAT02;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/un
 R9-CAT03;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/rules/test/catalog-r9.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT04;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/rules/test/catalog-r9.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT05;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/universal.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · valeurs fabricants hors Git
-R9-CAT06;R9 catalogue §tests;P1;DECLARED;Julien;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/catalog-staging/test/staging.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · 761/798 à confirmer (Q-R11-01)
+R9-CAT06;R9 catalogue §tests;P1;DECLARED;Julien;PARTIAL;3;packages/catalog/test/universal.test.ts (vitest) + packages/catalog-staging/test/staging.test.ts (vitest);coexistence des cotes préservée sans choix silencieux (L5-CAT-14 · D-R11-20) · usage implantation/nomenclature/affichage = BR-DIM-USAGE NON VALIDÉE (Q-R11-01 · R12) · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT07;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/catalog-staging/test/staging.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT08;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/universal.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT09;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/universal.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
@@ -555,6 +555,7 @@ L4-SNAP-01;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/layout/test/snap
 L4-SNAP-02;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/layout/test/snap.test.ts (vitest);
 L4-SNAP-03;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/layout/test/snap.test.ts (vitest);
 L4-SNAP-04;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/layout/test/snap.test.ts (vitest);
+L4-SNAP-05;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/layout/test/snap.test.ts (vitest);
 L4-STU-01;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;apps/web/lib/studio-session.test.ts (vitest);
 L4-STU-02;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;apps/web/lib/studio-session.test.ts (vitest);
 L4-STU-03;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;apps/web/lib/studio-session.test.ts (vitest);
@@ -565,6 +566,9 @@ L4-W0-01;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/passport/test/w0.t
 L4-W0-02;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/passport/test/w0.test.ts (vitest);
 L4-W0-03;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/passport/test/w0.test.ts (vitest);
 L4-W0-04;CTO (dérivée L4);L4;HYPOTHESIS;CTO;PASS;1;packages/passport/test/w0.test.ts (vitest);
+L5-BIZ-01;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/domain/test/business-rules.test.ts (vitest);
+L5-BIZ-02;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/domain/test/business-rules.test.ts (vitest);
+L5-BIZ-03;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/domain/test/business-rules.test.ts (vitest);
 L5-BUNDLE-01;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/bundle-scan.spec.ts (playwright:desktop-chromium);
 L5-BUNDLE-02;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/bundle-scan.spec.ts (playwright:desktop-chromium);
 L5-CAT-00;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog/test/universal.test.ts (vitest);
@@ -580,6 +584,7 @@ L5-CAT-10;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog/test/univ
 L5-CAT-11;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/catalog-r9.test.ts (vitest);
 L5-CAT-12;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/catalog-r9.test.ts (vitest);
 L5-CAT-13;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/catalog-r9.test.ts (vitest);
+L5-CAT-14;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog/test/universal.test.ts (vitest);
 L5-OR-01;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/geometry/test/oracles-r5.test.ts (vitest);
 L5-OR-02;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/oracles-r5.test.ts (vitest);
 L5-OR-03;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/geometry/test/oracles-r5.test.ts (vitest);
@@ -590,6 +595,8 @@ L5-OR-07;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/oracles
 L5-OR-08;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/oracles-r5.test.ts (vitest);
 L5-OR-09;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/oracles-r5.test.ts (vitest);
 L5-OR-10;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/rules/test/oracles-r5.test.ts (vitest);
+L5-REUSE-01;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;tests/reuse-ledger.test.ts (vitest);
+L5-REUSE-02;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;tests/reuse-ledger.test.ts (vitest);
 L5-STG-01;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog-staging/test/staging.test.ts (vitest);
 L5-STG-02;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog-staging/test/staging.test.ts (vitest);
 L5-STG-03;CTO (dérivée L5);L5;HYPOTHESIS;CTO;PASS;1;packages/catalog-staging/test/staging.test.ts (vitest);

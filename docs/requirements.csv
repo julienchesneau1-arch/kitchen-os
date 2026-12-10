@@ -315,10 +315,10 @@ V9-S14;PRD V9 SCENARIOS;P6;Export W0 et W1 absent : PDF, CSV, JSON honnêtes, W1
 V9-S15;PRD V9 SCENARIOS;P4;Première pièce sans compte : chronométrée et testée par des humains (V7);DECLARED;Julien;BLOCKED;test humain non organisé
 V9-S16;PRD V9 SCENARIOS;P6;Révision et consentement : partage interdit sans autorisation;DECLARED;CTO;;
 V9-S17;PRD V9 SCENARIOS;P1;Sauvegarde, reprise, conflit : aucune perte silencieuse;DECLARED;CTO;;
-V9-S18;PRD V9 SCENARIOS;P1+;Fileur sur espace résiduel : candidats autorisés ou UNKNOWN;DECLARED;Julien;BLOCKED;règles de fileur (min/max, côté, finition) non validées par Julien
+V9-S18;PRD V9 SCENARIOS;P1+;Fileur sur espace résiduel : candidats autorisés ou UNKNOWN;DECLARED;Julien;BLOCKED;règle BR-FILLER configurable et NON VALIDÉE (D-R11-19) · min/max · côté · finition à valider par Julien
 V9-S19;PRD V9 SCENARIOS;P1+;Remplacement de meuble : aperçu des impacts, confirmation;DECLARED;CTO;NOT_RUN;Smart Replace P1 avancé
-V9-S20;PRD V9 SCENARIOS;P1+;Plan de travail L/U : jonctions et découpes sous règles validées;DECLARED;Julien;BLOCKED;règles de fabrication non validées
-V9-S21;PRD V9 SCENARIOS;P1+;Suggestion de variante budget : prix autorisés uniquement;DECLARED;Julien;BLOCKED;aucun tarif autorisé
+V9-S20;PRD V9 SCENARIOS;P1+;Plan de travail L/U : jonctions et découpes sous règles validées;DECLARED;Julien;BLOCKED;règle BR-WORKTOP configurable et NON VALIDÉE (D-R11-19) · jonctions et découpes à valider par Julien
+V9-S21;PRD V9 SCENARIOS;P1+;Suggestion de variante budget : prix autorisés uniquement;DECLARED;Julien;BLOCKED;règle BR-PRICING configurable et NON VALIDÉE (D-R11-19) · aucun tarif autorisé
 V9-S22;PRD V9 SCENARIOS;P7;100 éléments, 20 min sur mobile : budgets V7 mesurés, versions et matériel;DECLARED;Julien;BLOCKED;aucun mobile réel disponible
 V10-C01;PRD V10 §recette;P4;CTA « Voir les professionnels » sur projet incomplet et complet;DECLARED;CTO;NOT_RUN;Présentation V11 — P4
 V10-C02;PRD V10 §recette;P6;Recherche en zone vide : aucun faux professionnel;DECLARED;CTO;NOT_RUN;P6
@@ -354,7 +354,7 @@ R9-CAT02;R9 catalogue §tests;P1;Décor intégré → joue 16 mm synthétique : 
 R9-CAT03;R9 catalogue §tests;P1;Deux côtés exposés, îlot, dos visible : aucun double compte;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT04;R9 catalogue §tests;P1;Meuble d'angle : largeur de façade ≠ encombrement · sans plan d'angle, UNKNOWN et qualification bloquée;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT05;R9 catalogue §tests;P1;Nobilia standard vs XL : 720 ≠ 792, aucun mélange automatique;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · valeurs fabricants hors Git
-R9-CAT06;R9 catalogue §tests;P1;Beckermann sans poignées 761 vs nominal 798 : ambiguïté conservée, aucun choix silencieux;DECLARED;Julien;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis) · 761/798 à confirmer (Q-R11-01)
+R9-CAT06;R9 catalogue §tests;P1;Beckermann sans poignées 761 vs nominal 798 : ambiguïté conservée, aucun choix silencieux;DECLARED;Julien;PARTIAL;coexistence des cotes préservée sans choix silencieux (L5-CAT-14 · D-R11-20) · usage implantation/nomenclature/affichage = BR-DIM-USAGE NON VALIDÉE (Q-R11-01 · R12) · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT07;R9 catalogue §tests;P1;Référence de famille Nobilia UA jamais transformée en SKU, largeur hors liste rejetée;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT08;R9 catalogue §tests;P1;Schüller code 71 ≠ cote 710, profil C1 715 documenté;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT09;R9 catalogue §tests;P1;Changement de marque : révision d'origine intacte, aperçu des différences;DECLARED;CTO;PARTIAL;logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)

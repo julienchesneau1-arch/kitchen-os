@@ -10,7 +10,8 @@
  * - Conversion de marque = nouvelle révision PROPOSÉE + différences ; l'original n'est jamais modifié ; conversion incomplète = devis non qualifié.
  * Aucun profil fabricant n'est livré dans ce module : les tests utilisent des profils SYNTHETIC.
  */
-import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
+import type { BusinessRuleConfig, DimensionUsageValue, PlacedModule, ProjectContent, RuleUse } from '@kitchenos/domain';
+import { DEFAULT_BUSINESS_RULES, useRule } from '@kitchenos/domain';
 import type { Catalog, CatalogVariant } from './index';
 import { variantById } from './index';
 
@@ -63,18 +64,43 @@ export function familyOfGeneric(v: CatalogVariant): UniversalFamily {
 
 /* ---------------------------------- Variantes fabricant ---------------------------------- */
 
-export type FieldStatus = 'documented' | 'ambiguous' | 'unknown';
+/**
+ * documented = une valeur sourcée ; ambiguous = sources CONTRADICTOIRES (quarantaine, un humain tranche) ;
+ * coexisting = plusieurs valeurs VALIDES documentées par le fabricant pour le même champ, chacune avec sa désignation
+ * (ex. cote « nominale » et cote « dessin », Julien 10/12) : distinction conservée, aucune fusion, aucun choix implicite —
+ * l'usage de chacune relève de la règle BR-DIM-USAGE (non validée) ; unknown = non documenté.
+ */
+export type FieldStatus = 'documented' | 'ambiguous' | 'coexisting' | 'unknown';
 
-/** Valeur documentée avec sa source ; ambiguë = plusieurs candidats sourcés, valeur null tant qu'un humain n'a pas tranché. */
+export interface SourcedCandidate<T> {
+  readonly value: T;
+  readonly source: string;
+  /** Désignation imprimée par la source (verbatim), obligatoire pour une valeur coexistante. */
+  readonly designation?: string;
+}
+
+/** Valeur sourcée ; null tant que la valeur n'est pas unique et documentée. */
 export interface Sourced<T> {
   readonly value: T | null;
   readonly status: FieldStatus;
-  readonly candidates: readonly { readonly value: T; readonly source: string }[];
+  readonly candidates: readonly SourcedCandidate<T>[];
   readonly source: string | null;
 }
 export const documented = <T>(value: T, source: string): Sourced<T> => ({ value, status: 'documented', candidates: [{ value, source }], source });
-export const ambiguous = <T>(...candidates: { value: T; source: string }[]): Sourced<T> => ({ value: null, status: 'ambiguous', candidates, source: null });
+export const ambiguous = <T>(...candidates: SourcedCandidate<T>[]): Sourced<T> => ({ value: null, status: 'ambiguous', candidates, source: null });
+export const coexisting = <T>(...candidates: (SourcedCandidate<T> & { readonly designation: string })[]): Sourced<T> => ({ value: null, status: 'coexisting', candidates, source: null });
 export const unknownField = <T>(): Sourced<T> => ({ value: null, status: 'unknown', candidates: [], source: null });
+
+/**
+ * Cote imprimée dans un catalogue, conservée telle quelle. `field` = champ du modèle auquel la source l'attribue
+ * explicitement ; null = attribution non établie (ex. R9 Q1 « façade, caisson, système ou autre ? ») → jamais utilisée.
+ */
+export interface DocumentedDimension {
+  readonly valueMm: number;
+  readonly designation: string;
+  readonly source: string;
+  readonly field: 'carcassMm' | 'frontMm' | 'plinthMm' | 'installedMm' | 'bodyDepthMm' | null;
+}
 
 export interface HeightProfile {
   readonly carcassMm: Sourced<number>;
@@ -119,6 +145,8 @@ export interface ManufacturerVariant {
   readonly bodyDepthMm: Sourced<number>;
   readonly corner: CornerPlan | null;
   readonly surfaces: SurfaceSpec;
+  /** Toutes les cotes imprimées, verbatim (jamais fusionnées) ; absent = aucune cote supplémentaire relevée. */
+  readonly documentedDimensions?: readonly DocumentedDimension[];
   readonly status: ManufacturerVariantStatus;
   readonly price: null;
   readonly rights: 'UNKNOWN';
@@ -131,7 +159,10 @@ export interface ManufacturerProfile {
   readonly variants: readonly ManufacturerVariant[];
 }
 
-/** Statut d'une variante : ambiguïté ou contradiction → QUARANTINE ; GOLD exige une référence exacte et des droits établis (jamais ici). */
+/**
+ * Statut d'une variante : contradiction (ambiguous) → QUARANTINE ; des cotes coexistantes ne sont PAS une contradiction
+ * (SILVER, distinction conservée) ; GOLD exige une référence exacte et des droits établis (jamais ici).
+ */
 export function variantStatus(v: Omit<ManufacturerVariant, 'status'>): ManufacturerVariantStatus {
   const fields = [v.heights.carcassMm, v.heights.frontMm, v.heights.plinthMm, v.heights.installedMm, v.bodyDepthMm];
   if (fields.some((f) => f.status === 'ambiguous')) return 'QUARANTINE';
@@ -150,6 +181,12 @@ export interface MappingDelta {
 
 export interface MappingResult {
   readonly kind: MappingKind;
+  /** Cotes effectivement retenues (documentées, ou désignées par une règle configurée) ; jamais déduites. */
+  readonly effective: Readonly<Partial<Record<MappingDelta['field'], number>>>;
+  /** Règles métier consultées, avec leur état (jamais masqué). */
+  readonly rules: readonly RuleUse<unknown>[];
+  /** Vrai seulement si correspondance sans inconnue ET toutes les règles consultées sont VALIDÉES. */
+  readonly qualified: boolean;
   readonly target: ManufacturerVariant | null;
   /** Référence cible telle que documentée (famille / motif ≠ SKU) ; null si aucune cible. */
   readonly reference: { readonly value: string; readonly kind: ReferenceKind; readonly orderable: false } | null;
@@ -171,8 +208,9 @@ export function mapVariant(
   source: { readonly familyId: string; readonly widthMm: number; readonly heights?: HeightProfile; readonly bodyDepthMm?: Sourced<number> },
   profile: ManufacturerProfile,
   system: string | null,
+  rules: BusinessRuleConfig = DEFAULT_BUSINESS_RULES,
 ): MappingResult {
-  const none = (kind: MappingKind, why: string): MappingResult => ({ kind, target: null, reference: null, deltas: [], limitations: [why] });
+  const none = (kind: MappingKind, why: string): MappingResult => ({ kind, target: null, reference: null, deltas: [], limitations: [why], effective: {}, rules: [], qualified: false });
   const sameFunction = profile.variants.filter((v) => v.familyId === source.familyId);
   if (sameFunction.length === 0) return none('unsupported', `Aucune variante ${profile.profileId} de fonction ${source.familyId}.`);
   const systems = [...new Set(sameFunction.map((v) => v.system))].sort();
@@ -182,20 +220,41 @@ export function mapVariant(
   const target = inSystem.find((v) => v.supportedWidthsMm.includes(source.widthMm));
   if (!target) return none('unsupported', `Largeur ${source.widthMm} mm hors de la liste documentée (${[...new Set(inSystem.flatMap((v) => v.supportedWidthsMm))].sort((a, b) => a - b).join(', ')} mm) : aucun arrondi.`);
   const limitations: string[] = [];
-  let kind: MappingKind = 'exact_function';
+  // Assertion : `kind` est modifié dans des fermetures, que l'analyse de flux de TS ne suit pas.
+  let kind = 'exact_function' as MappingKind;
   const deltas: MappingDelta[] = [];
-  const compare = (field: MappingDelta['field'], from: Sourced<number> | undefined, to: Sourced<number>) => {
-    if (to.status !== 'documented') {
-      kind = 'unknown';
-      limitations.push(to.status === 'ambiguous'
-        ? `${field} cible ambiguë (${to.candidates.map((c) => `${c.value} mm — ${c.source}`).join(' ; ')}) : à trancher par un humain.`
-        : `${field} cible non documenté.`);
-      return;
+  const effective: Partial<Record<MappingDelta['field'], number>> = {};
+  const used: RuleUse<unknown>[] = [];
+  const dimUse = useRule<DimensionUsageValue>(rules, 'BR-DIM-USAGE');
+  const list = (f: Sourced<number>) => f.candidates.map((c) => `${c.value} mm${c.designation ? ` « ${c.designation} »` : ''} — ${c.source}`).join(' ; ');
+  /** Valeur retenue d'un champ : documentée, ou désignée parmi des cotes coexistantes par BR-DIM-USAGE ; sinon null. */
+  const resolve = (field: MappingDelta['field'], f: Sourced<number>, side: 'cible' | 'source'): number | null => {
+    if (f.status === 'documented') return f.value;
+    if (f.status === 'coexisting') {
+      if (!used.includes(dimUse)) used.push(dimUse);
+      const pick = dimUse.value?.layout;
+      const chosen = pick === undefined ? undefined : f.candidates.find((c) => c.designation === pick);
+      if (!chosen) {
+        limitations.push(`${field} ${side} : cotes coexistantes documentées (${list(f)}) — usage non tranché (${dimUse.label}), aucune retenue.`);
+        return null;
+      }
+      limitations.push(`${field} ${side} : ${chosen.value} mm « ${chosen.designation} » retenue pour l’implantation — ${dimUse.label} ; autres cotes conservées (${list(f)}).`);
+      return chosen.value;
     }
+    limitations.push(f.status === 'ambiguous'
+      ? `${field} ${side} ambiguë (${list(f)}) : à trancher par un humain.`
+      : `${field} ${side} non documenté.`);
+    return null;
+  };
+  const compare = (field: MappingDelta['field'], from: Sourced<number> | undefined, to: Sourced<number>) => {
+    const toValue = resolve(field, to, 'cible');
+    if (toValue === null) { kind = 'unknown'; return; }
+    effective[field] = toValue;
     if (from === undefined) return;
-    if (from.status !== 'documented') { kind = 'unknown'; limitations.push(`${field} source ${from.status === 'ambiguous' ? 'ambiguë' : 'inconnue'}.`); return; }
-    if (from.value !== to.value) {
-      deltas.push({ field, fromMm: from.value, toMm: to.value });
+    const fromValue = resolve(field, from, 'source');
+    if (fromValue === null) { kind = 'unknown'; return; }
+    if (fromValue !== toValue) {
+      deltas.push({ field, fromMm: fromValue, toMm: toValue });
       if (kind === 'exact_function') kind = 'approximate_function';
     }
   };
@@ -206,7 +265,10 @@ export function mapVariant(
     limitations.push('Meuble d’angle sans plan à deux axes (largeur de porte ≠ encombrement) : qualification bloquée.');
   }
   if (target.referenceKind !== 'exact') limitations.push(`Référence de ${target.referenceKind === 'family' ? 'famille' : 'motif'} : ce n’est pas une référence de commande.`);
-  return { kind, target, reference: { value: target.reference, kind: target.referenceKind, orderable: false }, deltas, limitations };
+  const loose = (target.documentedDimensions ?? []).filter((d) => d.field === null);
+  if (loose.length) limitations.push(`Cotes documentées sans attribution établie, conservées et non utilisées : ${loose.map((d) => `${d.valueMm} mm « ${d.designation} » — ${d.source}`).join(' ; ')}.`);
+  const qualified = (kind === 'exact_function' || kind === 'approximate_function') && used.every((u) => u.state === 'VALIDATED');
+  return { kind, target, reference: { value: target.reference, kind: target.referenceKind, orderable: false }, deltas, limitations, effective, rules: used, qualified };
 }
 
 /* ------------------------------------ Conversion de marque ------------------------------------ */
@@ -232,27 +294,28 @@ export interface BrandConversion {
  * Seules les cotes DOCUMENTÉES de la cible sont reportées (hauteur posée, profondeur de caisson) ; rien n'est déduit d'un code.
  * O(n × v).
  */
-export function convertBrand(content: ProjectContent, catalog: Catalog, profile: ManufacturerProfile, system: string | null): BrandConversion {
+export function convertBrand(content: ProjectContent, catalog: Catalog, profile: ManufacturerProfile, system: string | null, rules: BusinessRuleConfig = DEFAULT_BUSINESS_RULES): BrandConversion {
   const lines: ConversionLine[] = [];
   const changes: BrandConversion['changes'][number][] = [];
   const modules: PlacedModule[] = content.layout.modules.map((m) => {
     const v = m.catalogRef ? variantById(catalog, m.catalogRef.variantId) : null;
     if (!v) {
-      lines.push({ moduleId: m.id, familyId: null, mapping: { kind: 'unknown', target: null, reference: null, deltas: [], limitations: ['Variante source absente du catalogue.'] } });
+      lines.push({ moduleId: m.id, familyId: null, mapping: { kind: 'unknown', target: null, reference: null, deltas: [], limitations: ['Variante source absente du catalogue.'], effective: {}, rules: [], qualified: false } });
       return m;
     }
     const fam = familyOfGeneric(v);
-    const mapping = mapVariant({ familyId: fam.familyId, widthMm: m.widthMm }, profile, system);
+    const mapping = mapVariant({ familyId: fam.familyId, widthMm: m.widthMm }, profile, system, rules);
     lines.push({ moduleId: m.id, familyId: fam.familyId, mapping });
     if (!mapping.target || mapping.kind === 'unknown' || mapping.kind === 'unsupported') return m;
     let next = m;
-    const h = mapping.target.heights.installedMm.value;
-    const d = mapping.target.bodyDepthMm.value;
+    const h = mapping.effective.installedMm ?? null;
+    const d = mapping.effective.bodyDepthMm ?? null;
     if (h !== null && h !== m.heightMm) { changes.push({ moduleId: m.id, field: 'heightMm', from: m.heightMm, to: h }); next = { ...next, heightMm: h }; }
     if (d !== null && d !== m.depthMm) { changes.push({ moduleId: m.id, field: 'depthMm', from: m.depthMm, to: d }); next = { ...next, depthMm: d }; }
     return next;
   });
-  const complete = lines.every((l) => l.mapping.kind === 'exact_function' || l.mapping.kind === 'approximate_function');
+  // « Non contractuel » exige une correspondance complète ET des règles toutes validées ; sinon « non qualifié ».
+  const complete = lines.every((l) => l.mapping.qualified);
   return {
     proposed: { ...content, layout: { ...content.layout, modules } },
     lines,
