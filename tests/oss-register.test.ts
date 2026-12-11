@@ -10,8 +10,9 @@ import { join } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname;
 const HEADER = 'nom;type;source;version_ou_commit;licence;licence_verifiee;assets;sbom;vulnerabilites;decision;motif;preuve';
 const DECISIONS = new Set(['BUILD', 'REUSE', 'BENCHMARK', 'HOLD', 'REJECT']);
-const TYPES = new Set(['DEPENDENCY_PROD', 'DEPENDENCY_DEV', 'CANDIDATE', 'METHOD']);
-const VERIF = new Set(['VERIFIEE_LOCK', 'VERIFIEE_CLONE', 'VERIFIEE_CLONE_R6', 'ANNONCEE']);
+// ASSET (P3b2b) : bibliothèque d'assets sans dépôt de code ; licence vérifiée sur sa page et registre par fichier (tests/assets-register.test.ts).
+const TYPES = new Set(['DEPENDENCY_PROD', 'DEPENDENCY_DEV', 'CANDIDATE', 'METHOD', 'ASSET']);
+const VERIF = new Set(['VERIFIEE_LOCK', 'VERIFIEE_CLONE', 'VERIFIEE_CLONE_R6', 'VERIFIEE_PAGE', 'ANNONCEE']);
 
 type Row = Record<'nom' | 'type' | 'source' | 'version' | 'licence' | 'verif' | 'decision' | 'motif' | 'preuve', string> & { fields: number };
 const [header, ...lines] = readFileSync(join(ROOT, 'docs/OSS_REGISTER.csv'), 'utf8').trimEnd().split('\n');
@@ -65,6 +66,7 @@ describe('registre OSS', () => {
       ...(DECISIONS.has(r.decision) ? [] : [`${r.nom} : décision ${r.decision}`]),
       ...(r.licence.trim() ? [] : [`${r.nom} : licence vide`]),
       ...(VERIF.has(r.verif) || (r.licence === 'ABSENTE' && r.verif === 'VERIFIEE_CLONE') ? [] : [`${r.nom} : vérification ${r.verif}`]),
+      ...((r.verif === 'VERIFIEE_PAGE') === (r.type === 'ASSET') || r.verif === 'ANNONCEE' ? [] : [`${r.nom} : vérification ${r.verif} pour le type ${r.type}`]),
       ...(r.motif.trim() && r.preuve.trim() ? [] : [`${r.nom} : motif ou preuve vide`]),
       ...(/^https:\/\//.test(r.source) ? [] : [`${r.nom} : source ${r.source}`]),
     ]);

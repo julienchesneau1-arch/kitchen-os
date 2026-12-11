@@ -9,6 +9,7 @@ import type { PDFFont, PDFPage, RGB } from 'pdf-lib';
 import type { ProjectContent, Room } from '@kitchenos/domain';
 import { valueOrNull } from '@kitchenos/domain';
 import { compositionById, HANDLE_SYSTEM_LABELS } from '@kitchenos/catalog';
+import { INDICATIVE_NOTE, presentationSummary } from '@kitchenos/materials';
 import { add, placeSpanOnWall, scale as vscale, wallRectangle } from '@kitchenos/geometry';
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
@@ -606,6 +607,17 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, fullContent:
       },
     ]),
   );
+
+  // Intentions de matières (P3b2b) : seulement si le client en a choisi ; dossiers sans présentation inchangés.
+  if (content.presentation) {
+    const sum = presentationSummary(content.presentation);
+    pages.push(
+      ...drawSections(ctx, 'Intentions de matières (indicatives)', snapshot, [
+        { title: 'Nature de ces choix', lines: [INDICATIVE_NOTE, `Ambiance lumineuse de présentation : ${sum.light.toLowerCase()}.`] },
+        ...sum.schemes.map((sc) => ({ title: `${sc.name}${sc.active ? ' (affichée)' : ''}`, lines: sc.lines })),
+      ]),
+    );
+  }
 
   // Découverte et préférences (S02)
   const disc = content.discovery;

@@ -11,8 +11,9 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { PlacedModule, Presentation, ProjectContent } from '@kitchenos/domain';
+import { activeScheme, describeAppearance, FROM_LABELS, GROUP_LABELS, groupOf, indexScheme, resolveAppearance } from '@kitchenos/materials';
 import { canonicalJson } from '@kitchenos/domain';
 import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/catalog';
 import type { CatalogVariant } from '@kitchenos/catalog';
@@ -26,7 +27,8 @@ import { applyProposal, DEFAULT_NEEDS, generateLayouts, refuseProposal } from '@
 import type { GenerationResult, LayoutProposal, Needs } from '@kitchenos/assist';
 import { centreOf, flaggedModules } from '../lib/studio-state';
 import type { StudioSession } from '../lib/studio-session';
-import { envelope, initSession, outcomeText, studioReducer, touchedModule } from '../lib/studio-session';
+import { envelope, outcomeText, touchedModule } from '../lib/studio-session';
+import { useHistoryKeys, useStudioDoc } from '../lib/use-studio-doc';
 import { canRedo, canUndo } from '../lib/history';
 import { newLocalId, nowIso } from '../lib/ids';
 import { downloadBytes } from '../lib/download';
@@ -90,23 +92,8 @@ export function StudioScreen() {
 type Pose = Pick<PlacedModule, 'xMm' | 'yMm' | 'rotationDeg'>;
 
 function Studio({ project }: { project: ReturnType<typeof useProject> }) {
-  const [session, dispatch] = useReducer(studioReducer, null, () => initSession(project.ws!.projectId, project.ws!.draft));
+  const [session, dispatch] = useStudioDoc(project);
   const c = session.cmd.doc;
-  // Session → brouillon local (écriture immédiate) ; brouillon changé ailleurs (reprise serveur) → session rechargée.
-  const written = useRef<ProjectContent>(c);
-  useEffect(() => {
-    if (project.ws && project.ws.draft !== c) {
-      written.current = c;
-      project.update(() => c);
-    }
-    // project.update est stable ; seule une nouvelle version du document déclenche l'écriture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [c]);
-  const draft = project.ws?.draft;
-  useEffect(() => {
-    if (draft && draft !== c && draft !== written.current) dispatch({ type: 'load', content: draft });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft]);
 
   const analysis = useMemo(() => analyzeRoom(c.room), [c.room]);
   const frames = analysis.frames;
@@ -179,19 +166,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
   const undo = () => { dispatch({ type: 'undo' }); setMsg('Annulé.'); };
   const redo = () => { dispatch({ type: 'redo' }); setMsg('Rétabli.'); };
 
-  // Raccourcis annuler/rétablir hors champs de saisie (le champ garde son propre annuler natif).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      if (!(e.ctrlKey || e.metaKey)) return;
-      const k = e.key.toLowerCase();
-      if (k === 'z') { e.preventDefault(); dispatch({ type: e.shiftKey ? 'redo' : 'undo' }); setMsg(e.shiftKey ? 'Rétabli.' : 'Annulé.'); }
-      else if (k === 'y') { e.preventDefault(); dispatch({ type: 'redo' }); setMsg('Rétabli.'); }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  useHistoryKeys(dispatch, setMsg);
 
   /** Enregistre la révision locale si le brouillon a changé, puis exporte le dossier W0 de CETTE révision. */
   const exportW0 = async () => {
@@ -284,7 +259,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
             }} />
           {show3d && (
             <div className="flex min-h-0 flex-col overflow-auto">
-              <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} onSelect={setSelected} onShowPlan={toggle3d} captureRef={capture} poseRef={pose3d} />
+              <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} onSelect={setSelected} onShowPlan={toggle3d} captureRef={capture} poseRef={pose3d} {...(shown.presentation ? { presentation: shown.presentation } : {})} />
             </div>
           )}
         </section>
@@ -300,7 +275,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
             </IconButton>
           </div>
           <div id="studio-panel-body" hidden={!panelOpen} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
-            {sel && <Inspector m={sel} send={send} onDone={() => setSelected(null)} scene={scene} dims={dragOrSelf(drag?.id, sel.id) ? dims : []} onClearance={setClearance}
+            {sel && <Inspector m={sel} send={send} onDone={() => setSelected(null)} scene={scene} dims={dragOrSelf(drag?.id, sel.id) ? dims : []} onClearance={setClearance} presentation={shown.presentation}
               results={evaluation.results.filter((r) => r.subject.kind === 'module' && r.subject.id === sel.id)} />}
             {/* Panneaux gardés montés (état des propositions conservé) mais un seul visible à la fois. */}
             <div hidden={sel !== null}>
@@ -853,9 +828,23 @@ function CoteField({ c, label, target, onCommit }: { c: Clearance; label: string
   );
 }
 
-function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
+/** Ligne « Aspect » de l'inspecteur (P3b2b) : même résolution que la 3D et l'écran Matières ; lien vers l'écran. */
+function AspectLine({ m, presentation }: { m: PlacedModule; presentation: Presentation | undefined }) {
+  const g = groupOf(m.family);
+  const r = presentation && g ? resolveAppearance(indexScheme(activeScheme(presentation)), 'fronts', m.id, g) : null;
+  return (
+    <p className="text-sm" data-testid="insp-aspect" data-from={r?.from ?? 'neutral'}>
+      <span className="font-semibold">Aspect de façade : </span>
+      {r ? <>{describeAppearance(r, 'fronts')} — {r.from === 'group' && g ? `groupe ${GROUP_LABELS[g]}` : FROM_LABELS[r.from]}</> : 'neutre'}
+      {' · '}<Link href="/matieres/" className="font-semibold underline">Matières</Link>
+    </p>
+  );
+}
+
+function Inspector({ m, send, onDone, results, scene, dims, onClearance, presentation }: {
   m: PlacedModule; send: Send; onDone: () => void; results: readonly RuleResult[];
   scene: Scene; dims: readonly Clearance[]; onClearance: (id: string, side: DimSide, v: number) => void;
+  presentation: Presentation | undefined;
 }) {
   const same = GENERIC_CATALOG.variants.filter((v) => v.family === m.family);
   const missing = DIM_SIDES.filter((s) => !dims.some((d) => d.side === s));
@@ -886,6 +875,7 @@ function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
         {same.map((v) => <option key={v.variantId} value={v.variantId}>{v.label}</option>)}
       </select>
       <FrontCompositionPicker m={m} onPick={(id) => send('module.set_front_composition', { id: m.id, compositionId: id, at: nowIso() }, 'Façade')} />
+      <AspectLine m={m} presentation={presentation} />
       <div className="grid grid-cols-3 gap-2">
         <NumField label="X (mm)" value={m.xMm} testId="insp-x" onCommit={(v) => send('module.set_pose', { id: m.id, xMm: v }, 'Position')} />
         <NumField label="Y (mm)" value={m.yMm} testId="insp-y" onCommit={(v) => send('module.set_pose', { id: m.id, yMm: v }, 'Position')} />

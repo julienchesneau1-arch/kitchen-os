@@ -62,18 +62,19 @@ export function SaveErrorBanner({ save, draftJson }: { save: LocalSave; draftJso
 }
 
 /** Bandeau du Studio : identité, projet, état d'enregistrement, annuler / rétablir, suite unique. */
-export function StudioHeader({ projectName, save, history }: {
+export function StudioHeader({ projectName, save, history, heading = 'Studio d’implantation', kicker = 'Studio' }: {
   projectName: string | null; save: LocalSave | null;
   history: { canUndo: boolean; canRedo: boolean; undo: () => void; redo: () => void } | null;
+  heading?: string; kicker?: string;
 }) {
   return (
     <header className="flex h-16 shrink-0 items-center gap-1 border-b border-ko-sand bg-ko-surface px-2 sm:gap-3 sm:px-5" data-testid="studio-header">
       <Wordmark className="hidden sm:inline-flex" />
       <Wordmark compact className="sm:hidden" />
-      <span className="hidden text-[11px] font-semibold uppercase tracking-[0.24em] text-ko-muted md:inline">Studio</span>
+      <span className="hidden text-[11px] font-semibold uppercase tracking-[0.24em] text-ko-muted md:inline">{kicker}</span>
       <span aria-hidden="true" className="mx-1 hidden h-8 w-px bg-ko-sand sm:block" />
       <div className="min-w-0 flex-1">
-        <h1 className="sr-only">Studio d’implantation</h1>
+        <h1 className="sr-only">{heading}</h1>
         <p className="truncate font-display text-[22px] leading-tight sm:text-[26px]" data-testid="project-title">{projectName?.trim() || 'Mon projet'}</p>
       </div>
       {save && <SaveStatus save={save} />}
@@ -93,12 +94,13 @@ export function StudioHeader({ projectName, save, history }: {
 }
 
 type StepState = 'done' | 'current' | 'todo';
-/** Étapes courtes, navigation libre (charte) : Pièce, Implantation, Présentation ; « Matières » arrive avec P3 (pas d'étape morte). */
-export function StepBar({ roomClosed }: { roomClosed: boolean }) {
+/** Étapes courtes, navigation libre (charte) : Pièce, Implantation, Matières (P3b2b), Présentation. */
+export function StepBar({ roomClosed, current = 'studio' }: { roomClosed: boolean; current?: 'studio' | 'matieres' }) {
   const steps: readonly { href: string; label: string; state: StepState; n: number }[] = [
     { href: '/room/', label: 'Pièce', state: roomClosed ? 'done' : 'todo', n: 1 },
-    { href: '/studio/', label: 'Implantation', state: 'current', n: 2 },
-    { href: '/dossier/', label: 'Présentation', state: 'todo', n: 3 },
+    { href: '/studio/', label: 'Implantation', state: current === 'studio' ? 'current' : 'todo', n: 2 },
+    { href: '/matieres/', label: 'Matières', state: current === 'matieres' ? 'current' : 'todo', n: 3 },
+    { href: '/dossier/', label: 'Présentation', state: 'todo', n: 4 },
   ];
   return (
     <nav aria-label="Étapes du projet" className="shrink-0 border-b border-ko-sand bg-ko-paper" data-testid="studio-steps">

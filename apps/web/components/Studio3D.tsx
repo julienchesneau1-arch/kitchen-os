@@ -12,9 +12,13 @@
  * - Perte du contexte WebGL : message, projet intact, reconstruction automatique à la restauration.
  * - Sans WebGL : axonométrie SVG (même géométrie) + description textuelle.
  * - Caméra et point de vue conservés entre deux affichages (`poseRef`, tenu par le Studio).
+ * - Présentation (P3b2b) : aspects résolus par élément (`looks.ts`), UV par pièce, matières et textures partagées
+ *   (`MaterialCache`), ambiances Jour / Fin de journée / Soir (`lighting.ts`). Sans présentation : rendu neutre de P3b1,
+ *   identique (mêmes lots, mêmes lumières, sans mappage tonal).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from 'react';
+import type { LightMood, Presentation } from '@kitchenos/domain';
 import type { Scene, WallAxis } from '@kitchenos/layout';
 import { wallAxes } from '@kitchenos/layout';
 import { ArrowLeft, Eye, Focus, Grid2x2, House, PanelTop, RotateCcw, RotateCw } from 'lucide-react';
@@ -28,7 +32,11 @@ import type { FrameOptions, OcclusionInput, V3, ViewPose, ViewPreset } from '../
 import { axonometricView } from '../lib/scene3d/axonometric';
 import { detailedGeometry, partStyleFor, styleOverridesFromSearch } from '../lib/scene3d/parts';
 import type { PartStyle } from '../lib/scene3d/parts';
-import { FrameMonitor, forcedTier, pixelRatioFor, TIERS } from '../lib/scene3d/quality';
+import { FrameMonitor, forcedTier, initialTier, pixelRatioFor, TEXTURE_LEVELS, TIERS } from '../lib/scene3d/quality';
+import { lookTable } from '../lib/scene3d/looks';
+import { MaterialCache } from '../lib/scene3d/material-cache';
+import type { TextureStats } from '../lib/scene3d/material-cache';
+import { moodLighting } from '../lib/scene3d/lighting';
 import type { QualityTier } from '../lib/scene3d/quality';
 import { IconButton } from './StudioChrome';
 
@@ -76,6 +84,11 @@ interface Engine {
   centre: { x: number; y: number };
   occ: OcclusionInput | null;
   requestRender: () => void;
+  cache: MaterialCache;
+  /** Lumières en place (neutres ou d'ambiance) et environnement d'ambiance (PMREM), recréés à la demande. */
+  lights: import('three').Object3D[];
+  env: import('three').WebGLRenderTarget | null;
+  shadows: boolean;
 }
 
 const FOV = 45;
@@ -171,30 +184,34 @@ function disposeObject(o: import('three').Object3D): void {
   });
 }
 
-/** Recrée les maillages depuis les lots purs (une matière par lot) ; traits d'appareils et contours de conflit. */
-function syncMeshes(e: Engine, batches: { meshes: readonly MeshBatch[]; lines: readonly LineBatch[] }, conflictEdges: Float32Array, jointEdges: Float32Array): void {
+/**
+ * Recrée les maillages depuis les lots purs ; matières tirées du cache (réutilisées, textures partagées) ; traits
+ * d'appareils et contours de conflit. Les matières des maillages appartiennent au cache : seule la géométrie est libérée ici.
+ */
+function syncMeshes(e: Engine, batches: { meshes: readonly MeshBatch[]; lines: readonly LineBatch[] }, conflictEdges: Float32Array, jointEdges: Float32Array, looks: ReadonlyMap<string, import('@kitchenos/materials').ResolvedAppearance> | null): void {
   const three = e.three;
-  for (const m of e.meshes) { e.root.remove(m.mesh); disposeObject(m.mesh); }
+  for (const m of e.meshes) { e.root.remove(m.mesh); m.mesh.geometry.dispose(); }
   for (const x of e.extras) { e.root.remove(x); disposeObject(x); }
   e.meshes = [];
   e.extras = [];
+  e.cache.begin();
   for (const b of batches.meshes) {
     const geo = new three.BufferGeometry();
     geo.setAttribute('position', new three.BufferAttribute(b.positions, 3));
     geo.setAttribute('normal', new three.BufferAttribute(b.normals, 3));
+    if (b.uvs) geo.setAttribute('uv', new three.BufferAttribute(b.uvs, 2));
     const spec = materialFor(NEUTRAL_APPEARANCE, b.slot);
     // Décalage de profondeur : sol derrière tout, volumes derrière les surfaces posées (façade, plan), traits devant.
     const offset = b.slot === 'floor' ? 3 : b.doubleSided ? 1 : b.slot === 'carcass' || b.slot === 'plinth' || b.slot === 'obstacle' ? 2 : 0;
-    const mat = new three.MeshStandardMaterial({
-      color: b.conflict ? DISPLAY_STATES.conflict.fill : spec.color, roughness: spec.roughness, metalness: spec.metalness,
-      transparent: spec.opacity < 1, opacity: spec.opacity, side: b.doubleSided ? three.DoubleSide : three.FrontSide,
-      polygonOffset: offset > 0, polygonOffsetFactor: offset, polygonOffsetUnits: offset,
-    });
+    const neutral = b.conflict ? { ...spec, fill: DISPLAY_STATES.conflict.fill } : spec;
+    const mat = e.cache.acquire({ slot: b.slot, doubleSided: b.doubleSided, offset, neutral, look: b.look ? (looks?.get(b.look) ?? null) : null });
     const mesh = new three.Mesh(geo, mat);
     mesh.name = b.key;
+    mesh.castShadow = mesh.receiveShadow = e.shadows;
     e.root.add(mesh);
     e.meshes.push({ mesh, batch: b });
   }
+  e.cache.end();
   const lines = (pos: Float32Array, mat: import('three').LineBasicMaterial | import('three').LineDashedMaterial, name: string) => {
     const geo = new three.BufferGeometry();
     geo.setAttribute('position', new three.BufferAttribute(pos, 3));
@@ -228,6 +245,82 @@ function setOutline(e: Engine, edges: Float32Array | null): void {
   e.outline = g;
 }
 
+/**
+ * Lumières : sans présentation, l'éclairage neutre de P3a2/P3b1 à l'identique (sans mappage tonal ni environnement) ;
+ * avec présentation, l'ambiance choisie (environnement RoomEnvironment pré-filtré une fois, soleil orienté, points du
+ * soir) en mappage tonal neutre. Ombres portées : palier 0 et ambiance de jour seulement.
+ */
+function applyLighting(e: Engine, scene: Scene, b: Geometry3D['bounds'], mood: LightMood | null, tier: QualityTier, RoomEnv: (new () => import('three').Scene) | null): void {
+  const three = e.three;
+  for (const l of e.lights) {
+    e.world.remove(l);
+    (l as import('three').DirectionalLight).shadow?.dispose();
+    (l as import('three').Light).dispose?.();
+  }
+  e.lights = [];
+  const add = (o: import('three').Object3D) => { e.world.add(o); e.lights.push(o); };
+  let shadows = false;
+  if (!mood || !RoomEnv) {
+    const L = NEUTRAL_LIGHTING;
+    add(new three.HemisphereLight(L.hemisphere.sky, L.hemisphere.ground, L.hemisphere.intensity));
+    const sun = new three.DirectionalLight(0xffffff, L.sun.intensity);
+    sun.position.set(...L.sun.direction);
+    add(sun);
+    e.world.background = new three.Color(BACKGROUND_3D);
+    e.world.environment = null;
+    e.renderer.toneMapping = three.NoToneMapping;
+    e.renderer.toneMappingExposure = 1;
+  } else {
+    const M = moodLighting(scene, mood);
+    if (!e.env) {
+      const pm = new three.PMREMGenerator(e.renderer);
+      e.env = pm.fromScene(new RoomEnv(), 0.04);
+      pm.dispose();
+    }
+    e.world.background = new three.Color(M.background);
+    e.world.environment = e.env.texture;
+    e.world.environmentIntensity = M.environment;
+    add(new three.HemisphereLight(M.hemisphere.sky, M.hemisphere.ground, M.hemisphere.intensity));
+    const c = b ? { x: (b.min.x + b.max.x) / 2, y: (b.min.y + b.max.y) / 2, z: 0 } : { x: 0, y: 0, z: 0 };
+    const diag = b ? Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) / 1000 : 8;
+    if (M.sun) {
+      const sun = new three.DirectionalLight(M.sun.color, M.sun.intensity);
+      const t = toWorld(c);
+      const d = M.sun.direction;
+      sun.position.set(t[0] + d.x * diag, t[1] + d.z * diag, t[2] - d.y * diag);
+      sun.target.position.set(...t);
+      shadows = M.shadows && TEXTURE_LEVELS[tier].shadows;
+      if (shadows) {
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        const h = diag / 2 + 0.5;
+        Object.assign(sun.shadow.camera, { left: -h, right: h, top: h, bottom: -h, near: 0.1, far: diag * 2.5 });
+        sun.shadow.camera.updateProjectionMatrix();
+        sun.shadow.bias = -0.0004;
+        sun.shadow.normalBias = 0.02;
+      }
+      add(sun);
+      add(sun.target);
+    }
+    for (const pt of M.points) {
+      const l = new three.PointLight(pt.color, pt.intensity, pt.distanceMm / 1000, 2);
+      l.position.set(...toWorld(pt.position));
+      add(l);
+    }
+    e.renderer.toneMapping = three.NeutralToneMapping;
+    e.renderer.toneMappingExposure = M.exposure;
+  }
+  e.renderer.shadowMap.enabled = shadows;
+  e.renderer.shadowMap.type = three.PCFSoftShadowMap;
+  if (e.shadows !== shadows) {
+    e.shadows = shadows;
+    for (const m of e.meshes) m.mesh.castShadow = m.mesh.receiveShadow = shadows;
+    e.cache.touch();
+  }
+}
+
+const texState = (t: TextureStats | null) => (!t || t.wanted === 0 ? 'none' : t.ready + t.errors < t.wanted ? 'loading' : t.errors ? 'partial' : 'ready');
+
 function bodyOf(g: Geometry3D | null, id: string) {
   return g?.prisms.find((p) => p.id === `${id}#body`) ?? null;
 }
@@ -249,8 +342,10 @@ const PRESETS: readonly { id: ViewPreset; label: string; short: string; Icon: ty
   { id: 'elevation', label: 'Élévation d’un mur', short: 'Élévation', Icon: PanelTop },
 ];
 
-export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPlan, captureRef, poseRef }: {
+export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPlan, captureRef, poseRef, presentation }: {
   scene: Scene; digest: string; flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null;
+  /** Présentation esthétique (`content.presentation`) ; absente = rendu neutre. Aucun effet sur la géométrie. */
+  presentation?: Presentation;
   onSelect?: (id: string | null) => void;
   /** Écran étroit : la 3D remplace le plan ; ce bouton y ramène (la sélection et le point de vue sont conservés). */
   onShowPlan?: () => void;
@@ -271,7 +366,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
   const axes = useMemo(() => wallAxes(scene), [scene]);
   const occ = useMemo(() => occlusionInput(scene), [scene]);
   const conflicted = useMemo(() => new Set([...flagged].filter(([, v]) => v === 'FAIL').map(([k]) => k)), [flagged]);
-  const batches = useMemo(() => meshBatches(rendered, { conflicted, openingWall: new Map(scene.openings.map((o) => [o.id, o.wallId])) }), [rendered, conflicted, scene.openings]);
+  const looks = useMemo(() => lookTable(scene, presentation), [scene, presentation]);
+  const batches = useMemo(() => meshBatches(rendered, { conflicted, openingWall: new Map(scene.openings.map((o) => [o.id, o.wallId])), ...(looks ? { lookOf: looks.lookOf } : {}) }), [rendered, conflicted, scene.openings, looks]);
+  const mood: LightMood | null = presentation ? presentation.light : null;
   const conflictEdges = useMemo(() => moduleEdges(geo, conflicted), [conflicted, geo]);
   const jointEdges = useMemo(() => moduleEdges(geo), [geo]);
   const marks = useMemo(() => moduleMarks(scene), [scene]);
@@ -287,6 +384,8 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
   const [tier, setTier] = useState<QualityTier>(0);
   const [hidden, setHidden] = useState<string[]>([]);
   const [axo, setAxo] = useState(0);
+  const [texStats, setTexStats] = useState<TextureStats | null>(null);
+  const roomEnv = useRef<(new () => import('three').Scene) | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -304,6 +403,8 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
       }
       const three = await import('three');
       const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
+      const { RoomEnvironment } = await import('three/examples/jsm/environments/RoomEnvironment.js');
+      roomEnv.current = RoomEnvironment;
       if (cancelled || !host.current) return;
       let renderer: import('three').WebGLRenderer;
       try {
@@ -315,7 +416,15 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
       }
       const el = host.current;
       const forced = forcedTier(window.location.search);
-      const monitor = new FrameMonitor(forced ?? 0);
+      // Palier de départ : imposé par l'URL, sinon selon les capacités annoncées (H-49), lues localement.
+      const nav = navigator as Navigator & { deviceMemory?: number };
+      const start = forced ?? initialTier({
+        maxTextureSize: Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 0,
+        hardwareConcurrency: typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
+        deviceMemory: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
+        coarsePointer: window.matchMedia?.('(pointer: coarse)').matches ?? false,
+      });
+      const monitor = new FrameMonitor(start);
       const size = { w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) };
       renderer.setPixelRatio(pixelRatioFor(monitor.tier, window.devicePixelRatio));
       renderer.setSize(size.w, size.h, false);
@@ -325,11 +434,6 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
       el.appendChild(canvas);
       const world = new three.Scene();
       world.background = new three.Color(BACKGROUND_3D);
-      const L = NEUTRAL_LIGHTING;
-      world.add(new three.HemisphereLight(L.hemisphere.sky, L.hemisphere.ground, L.hemisphere.intensity));
-      const sun = new three.DirectionalLight(0xffffff, L.sun.intensity);
-      sun.position.set(...L.sun.direction);
-      world.add(sun);
       // Repère pièce (mm, z haut) → monde three (m, Y haut) : UNE transformation, aucun arrondi.
       const root = new three.Group();
       root.rotation.x = -Math.PI / 2;
@@ -344,7 +448,11 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
         three, renderer, canvas, world, root, persp, ortho, cam: ortho, controls, meshes: [], extras: [], outline: null,
         view: { preset: 'dollhouse', wallId: null, halfHeight: 3 }, anim: null, size, monitor, lost: false, pristine: true,
         geo: null, axes: [], centre: { x: 0, y: 0 }, occ: null, requestRender: () => undefined,
+        cache: null as unknown as MaterialCache, lights: [], env: null, shadows: false,
       };
+      const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      const newCache = () => new MaterialCache(three, () => { setTexStats(e.cache.stats()); e.requestRender(); }, monitor.tier, maxAniso);
+      e.cache = newCache();
       let raf = 0;
       let last: number | null = null;
       let interacting = false;
@@ -406,7 +514,16 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
 
       // Perte / restauration du contexte : three gère son état interne ; la vue reconstruit ses maillages.
       const onLost = (ev: Event) => { ev.preventDefault(); e.lost = true; if (raf) cancelAnimationFrame(raf); raf = 0; setLost(true); };
-      const onRestored = () => { e.lost = false; setLost(false); setGen((g) => g + 1); };
+      // Restauration : cache et environnement purgés puis rechargés (textures renvoyées au nouveau contexte).
+      const onRestored = () => {
+        e.cache.dispose();
+        e.cache = newCache();
+        e.env?.dispose();
+        e.env = null;
+        e.lost = false;
+        setLost(false);
+        setGen((g) => g + 1);
+      };
       canvas.addEventListener('webglcontextlost', onLost);
       canvas.addEventListener('webglcontextrestored', onRestored);
 
@@ -441,9 +558,11 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
         canvas.removeEventListener('webglcontextrestored', onRestored);
         if (poseRef && e.geo) poseRef.current = currentPose(e);
         controls.dispose();
-        for (const m of e.meshes) disposeObject(m.mesh);
+        for (const m of e.meshes) m.mesh.geometry.dispose();
         for (const x of e.extras) disposeObject(x);
         if (e.outline) disposeObject(e.outline);
+        e.cache.dispose();
+        e.env?.dispose();
         renderer.dispose();
         // Libère le contexte tout de suite (nombre de contextes limité par le navigateur).
         renderer.forceContextLoss();
@@ -468,6 +587,14 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Lumières : ambiance de la présentation (ou neutre), palier (ombres), reconstruites après restauration du contexte.
+  useEffect(() => {
+    const e = eng.current;
+    if (mode !== 'webgl' || !e || e.lost) return;
+    applyLighting(e, scene, geo.bounds, mood, tier, roomEnv.current);
+    e.requestRender();
+  }, [mode, gen, mood, scene, tier, geo]);
+
   // Scène → maillages (et reconstruction après restauration du contexte). Premier passage : cadrage ou pose conservée.
   useEffect(() => {
     const e = eng.current;
@@ -477,7 +604,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     e.axes = axes;
     e.occ = occ;
     e.centre = geo.bounds ? { x: (geo.bounds.min.x + geo.bounds.max.x) / 2, y: (geo.bounds.min.y + geo.bounds.max.y) / 2 } : { x: 0, y: 0 };
-    syncMeshes(e, batches, conflictEdges, jointEdges);
+    e.cache.setTier(tier);
+    syncMeshes(e, batches, conflictEdges, jointEdges, looks?.looks ?? null);
+    setTexStats(e.cache.stats());
     if (geo.bounds) {
       // Cible bornée à la pièce (demi-diagonale + 0,5 m), distances et zooms bornés.
       const b = geo.bounds;
@@ -507,7 +636,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     }
     // `preset`/`wallId` : lus au premier passage seulement (ensuite pilotés par `goTo`).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [batches, conflictEdges, jointEdges, geo, axes, occ, mode, gen, captureRef, digest]);
+  }, [batches, conflictEdges, jointEdges, geo, axes, occ, mode, gen, captureRef, digest, tier, looks]);
 
   // Contour de sélection (forme, pas seulement couleur).
   useEffect(() => {
@@ -596,7 +725,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     <section className="panel flex h-full min-h-0 flex-col gap-2" aria-labelledby="v3d-h" data-testid="studio3d" data-render={mode} data-scene-digest={digest}
       data-meshes={meshesAttr} data-preset={preset} data-tier={tier} data-context={lost ? 'lost' : 'ok'} data-hidden-walls={hidden.join(',')}
       data-parts={pieces ? detail.parts.reduce((s, p) => s + p.parts.length, 0) : 0} data-parts-unknown={unknownFronts.size} data-parts-generic={genericFronts.size}
-      data-part-style={`${partStyle.handle}|${partStyle.gorge ? 'gorge' : '-'}|${partStyle.splashback ? 'credence' : '-'}`}>
+      data-part-style={`${partStyle.handle}|${partStyle.gorge ? 'gorge' : '-'}|${partStyle.splashback ? 'credence' : '-'}`}
+      data-light={mood ?? 'neutral'} data-looks={looks ? looks.looks.size : 0} data-textures={texStats ? `${texStats.ready}/${texStats.wanted}` : '0/0'}
+      data-textures-ready={texState(texStats)} data-gpu-textures={texStats?.textures ?? 0}>
       <div className="flex flex-wrap items-center gap-2">
         {onShowPlan && (
           <button type="button" onClick={onShowPlan} data-testid="view3d-plan"
@@ -625,7 +756,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
           </div>
         )}
       </div>
-      <p className="text-[11px] text-ko-muted"><span className="max-sm:hidden">Meubles génériques (socle, façades, poignées, plan), couleurs neutres : représentation indicative, ni matière ni validation ; socle, joints et épaisseurs sont des conventions d’affichage. Glisser : tourner ; molette ou pincement : zoomer ; clic : sélectionner ; clavier : flèches, + et −.</span>
+      <p className="text-[11px] text-ko-muted"><span className="max-sm:hidden">{presentation
+          ? 'Meubles génériques, aspects et lumière indicatifs : intentions esthétiques, ni matière réelle ni validation ; socle, joints et épaisseurs sont des conventions d’affichage.'
+          : 'Meubles génériques (socle, façades, poignées, plan), couleurs neutres : représentation indicative, ni matière ni validation ; socle, joints et épaisseurs sont des conventions d’affichage.'} Glisser : tourner ; molette ou pincement : zoomer ; clic : sélectionner ; clavier : flèches, + et −.</span>
         <span className="sm:hidden">Meubles génériques indicatifs, sans validation. Glisser : tourner ; pincer : zoomer ; toucher : sélectionner.</span>
         {scene.unplaced.length > 0 && <> {scene.unplaced.length} élément(s) non représenté(s) faute de position ou de dimension connue (jamais supposées).</>}
         {unknownFronts.size > 0 && <> {unknownFronts.size} meuble(s) à composition de façade non renseignée : façade d’un seul tenant, à préciser avec votre concepteur.</>}
@@ -710,7 +843,8 @@ function verifHooks(e: Engine) {
       g.rotation.copy(e.root.rotation);
       g.scale.copy(e.root.scale);
       ts.add(g);
-      const white = new three.MeshBasicMaterial({ color: 0xffffff });
+      // Passe d'identifiants : blanc pur, hors mappage tonal (ambiances P3b2b).
+      const white = new three.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
       const tmp: import('three').BufferGeometry[] = [];
       for (const { mesh, batch } of e.meshes) {
         // Masque de vérification : toutes les pièces du module sauf les poignées (saillie de style, D-R11-50).
@@ -763,6 +897,8 @@ function verifHooks(e: Engine) {
       return {
         preset: e.view.preset, wallId: e.view.wallId, projection: isOrtho(e.cam) ? 'orthographic' : 'perspective', position: [p.x, p.y, p.z],
         tier: e.monitor.tier, lost: e.lost, calls: e.renderer.info.render.calls, triangles: e.renderer.info.render.triangles,
+        textures: e.renderer.info.memory.textures, geometries: e.renderer.info.memory.geometries, cache: e.cache.stats(),
+        toneMapping: e.renderer.toneMapping, shadows: e.renderer.shadowMap.enabled,
         meshes: e.meshes.length, outline: e.outline !== null, hidden: updateHidden(e),
       };
     },

@@ -27,7 +27,7 @@ describe('Architecture', () => {
 
   it('[L1-ARCH-02] aucun paquet métier n’importe React, Next ou un client réseau', () => {
     const forbidden = /^(react|react-dom|next)(\/|$)|^(axios|node-fetch|undici)$|@anthropic-ai|openai|@supabase/;
-    for (const p of ['geometry', 'domain', 'rules', 'passport', 'fixtures', 'catalog', 'layout', 'assist']) {
+    for (const p of ['geometry', 'domain', 'rules', 'passport', 'fixtures', 'catalog', 'layout', 'assist', 'materials']) {
       for (const f of pkgSrc(p)) {
         const src = readFileSync(f, 'utf8');
         expect(imports(src).filter((s) => forbidden.test(s)), f).toEqual([]);
@@ -171,9 +171,16 @@ describe('Architecture', () => {
       ...readdirSync(join(ROOT, 'packages')).flatMap((p) => files(join(ROOT, 'packages', p, 'src'))),
       ...['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))),
     ].filter((f) => /['"]three(\/[^'"]*)?['"]/.test(readFileSync(f, 'utf8')));
-    expect(users.map((f) => f.replace(ROOT, ''))).toEqual(['apps/web/components/Studio3D.tsx']);
+    // P3b2b : le cache de matières nomme les types de three mais reçoit le module de Studio3D (injection), sans import à l'exécution.
+    const CACHE = 'apps/web/lib/scene3d/material-cache.ts';
+    expect(users.map((f) => f.replace(ROOT, ''))).toEqual(['apps/web/components/Studio3D.tsx', CACHE]);
     // Chargement différé uniquement (aucun import statique de three) : le premier écran n'embarque pas le moteur 3D.
     expect(imports(readFileSync(join(ROOT, 'apps/web/components/Studio3D.tsx'), 'utf8')).filter((s) => /^three/.test(s))).toEqual([]);
+    const cache = readFileSync(join(ROOT, CACHE), 'utf8');
+    expect(imports(cache).filter((s) => /^three/.test(s))).toEqual([]);
+    expect(cache).not.toMatch(/await\s+import\(\s*['"]three/);
+    const cacheUsers = ['app', 'components', 'lib'].flatMap((d) => files(join(ROOT, 'apps/web', d))).filter((f) => imports(readFileSync(f, 'utf8')).some((s) => s.endsWith('scene3d/material-cache')));
+    expect(cacheUsers.map((f) => f.replace(ROOT, ''))).toEqual(['apps/web/components/Studio3D.tsx']);
     const adr = readFileSync(join(ROOT, 'docs/adr/ADR-003-studio-3d-scene-unique.md'), 'utf8');
     for (const k of ['Coût', 'Licence', 'Export', 'Fidélité', 'Accessibilité']) expect(adr, k).toContain(k);
   });

@@ -14,6 +14,7 @@
     "@kitchenos/domain": "0.1.0",
     "@kitchenos/geometry": "0.1.0",
     "@kitchenos/layout": "0.1.0",
+    "@kitchenos/materials": "0.1.0",
     "@kitchenos/rules": "0.1.0",
     "pdf-lib": "1.17.1"
   },

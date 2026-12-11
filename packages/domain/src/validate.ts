@@ -3,7 +3,7 @@
  * future API). Une erreur ici = 422. Les contradictions géométriques (fermeture, ouverture
  * hors mur…) ne sont PAS des erreurs de schéma : elles relèvent du moteur de règles.
  */
-import { COMPOSITION_IDS, HANDLE_SYSTEMS, SCHEMA_VERSION } from './model';
+import { COMPOSITION_IDS, GRAIN_DIRECTIONS, HANDLE_SYSTEMS, LIGHT_MOODS, MAX_SCHEMES, PRESENTATION_GROUPS, PRESENTATION_SURFACES, ROOM_SURFACES, SCHEMA_VERSION, SURFACE_FINISHES } from './model';
 import type { ProjectContent } from './model';
 
 export interface Issue {
@@ -268,6 +268,7 @@ export function parseProjectContent(input: unknown): ParseResult<ProjectContent>
   validateDiscovery(v, input['discovery']);
   validateSources(v, input['sources']);
   validateLayout(v, input['layout']);
+  if ('presentation' in input) validatePresentation(v, input['presentation'], input['layout']);
   if (v.issues.length > 0) return { ok: false, issues: v.issues };
   return { ok: true, value: input as unknown as ProjectContent };
 }
@@ -446,5 +447,49 @@ function validateLayout(v: V, l: unknown): void {
     v.oneOf(m, 'state', ['existing', 'projected'], p);
     v.oneOf(m, 'mobility', MOBILITY, p);
     v.provenance(m['provenance'], `${p}.provenance`);
+  });
+}
+
+/** Identifiant d'aspect : forme seulement ; l'appartenance à la bibliothèque est vérifiée par les commandes et au rendu. */
+export const APPEARANCE_ID_RE = /^[a-z][a-z0-9-]{0,39}$/;
+const MODULE_SCOPE_RE = /^module:(.+)$/;
+
+/** Présentation (D-R11-55, additive) : stricte quand présente ; une portée `module:` doit viser un meuble existant. */
+function validatePresentation(v: V, pr: unknown, layout: unknown): void {
+  const P = '$.presentation';
+  if (!isObj(pr) || Object.keys(pr).sort().join() !== 'active,light,schemes,version') return v.err(P, 'type', 'présentation {version, light, active, schemes} attendue');
+  if (pr['version'] !== 1) v.err(`${P}.version`, 'version', 'version 1 attendue');
+  v.oneOf(pr, 'light', LIGHT_MOODS as readonly string[], P);
+  const schemes = pr['schemes'];
+  if (!Array.isArray(schemes) || schemes.length < 1 || schemes.length > MAX_SCHEMES) return v.err(`${P}.schemes`, 'type', `1 à ${MAX_SCHEMES} variantes attendues`);
+  const a = pr['active'];
+  if (!Number.isInteger(a) || (a as number) < 0 || (a as number) >= schemes.length) v.err(`${P}.active`, 'range', 'indice de variante active hors bornes');
+  const mods = isObj(layout) && Array.isArray(layout['modules']) ? new Set(layout['modules'].filter(isObj).map((m) => m['id'])) : new Set<unknown>();
+  const groups = new Set(PRESENTATION_GROUPS.map((g) => `group:${g}`));
+  schemes.forEach((sc, i) => {
+    const p = `${P}.schemes[${i}]`;
+    if (!isObj(sc) || Object.keys(sc).sort().join() !== 'assign,name') return v.err(p, 'type', 'variante {name, assign} attendue');
+    v.text(sc['name'], `${p}.name`, 1, 40);
+    const as = sc['assign'];
+    if (!Array.isArray(as) || as.length > LIMITS.maxEntities) return v.err(`${p}.assign`, 'type', `au plus ${LIMITS.maxEntities} affectations attendues`);
+    const seen = new Set<string>();
+    as.forEach((x, j) => {
+      const q = `${p}.assign[${j}]`;
+      if (!isObj(x) || Object.keys(x).sort().join() !== 'choice,scope,surface') return v.err(q, 'type', 'affectation {surface, scope, choice} attendue');
+      v.oneOf(x, 'surface', PRESENTATION_SURFACES as readonly string[], q);
+      const scope = x['scope'];
+      const mod = typeof scope === 'string' ? MODULE_SCOPE_RE.exec(scope) : null;
+      if (typeof scope !== 'string' || !(scope === 'all' || groups.has(scope) || mod)) v.err(`${q}.scope`, 'scope', 'portée all, group:<base|wall|tall|island> ou module:<id> attendue');
+      else if (mod && !mods.has(mod[1])) v.err(`${q}.scope`, 'unknown_module', 'portée sur un meuble absent de l’implantation');
+      else if (scope !== 'all' && (ROOM_SURFACES as readonly unknown[]).includes(x['surface'])) v.err(`${q}.scope`, 'scope', 'sol et murs : portée « all » seulement');
+      const key = `${String(x['surface'])}|${String(scope)}`;
+      if (seen.has(key)) v.err(q, 'duplicate', 'affectation en double pour cette surface et cette portée');
+      seen.add(key);
+      const c = x['choice'];
+      if (!isObj(c) || !Object.keys(c).every((k) => k === 'appearance' || k === 'finish' || k === 'grain')) return v.err(`${q}.choice`, 'type', 'choix {appearance, finish?, grain?} attendu');
+      if (typeof c['appearance'] !== 'string' || !APPEARANCE_ID_RE.test(c['appearance'])) v.err(`${q}.choice.appearance`, 'type', 'identifiant d’aspect [a-z0-9-] attendu');
+      if ('finish' in c) v.oneOf(c, 'finish', SURFACE_FINISHES as readonly string[], `${q}.choice`);
+      if ('grain' in c) v.oneOf(c, 'grain', GRAIN_DIRECTIONS as readonly string[], `${q}.choice`);
+    });
   });
 }

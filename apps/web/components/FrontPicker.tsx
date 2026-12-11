@@ -42,12 +42,12 @@ export function CompositionGlyph({ id }: { id: CompositionId }) {
   );
 }
 
-const optionClass = 'relative flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-ko-line bg-ko-surface px-2 py-1.5 text-sm text-ko-ink '
+export const optionClass = 'relative flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-ko-line bg-ko-surface px-2 py-1.5 text-sm text-ko-ink '
   + 'has-[:checked]:border-2 has-[:checked]:border-ko-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ko-focus';
 
 /** Radio native transparente couvrant tout le libellé : la cible tactile réelle fait la taille du libellé (≥ 44 px, L6-UX-02),
  *  clavier, focus et lecteurs d'écran conservés. `!` requis : `globals.css` fixe les radios à 1,125 rem (sélecteur plus spécifique). */
-const radioClass = 'absolute inset-0 m-0 !h-full !w-full cursor-pointer appearance-none rounded-lg opacity-0';
+export const radioClass = 'absolute inset-0 m-0 !h-full !w-full cursor-pointer appearance-none rounded-lg opacity-0';
 
 type SendFront = (compositionId: CompositionId | null) => void;
 

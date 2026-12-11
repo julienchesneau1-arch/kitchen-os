@@ -262,7 +262,9 @@ function mappingOf(content: ProjectContent, hasPlan: boolean, hasPng: boolean, u
     fronts
       ? { concept: 'Façades : composition et système de prise', status: 'APPROXIMATE', file: 'bom_csv', note: 'intention générique de l’utilisateur, proportions non documentées : à valider par le professionnel dans son catalogue' }
       : { concept: 'Façades : composition et système de prise', status: 'OMITTED', file: null, note: 'non renseignés par l’utilisateur' },
-    { concept: 'Finitions, matières', status: 'OMITTED', file: null, note: 'non modélisées dans cette version' },
+    content.presentation
+      ? { concept: 'Finitions, matières', status: 'APPROXIMATE', file: 'project_json', note: 'intentions esthétiques indicatives (aspects génériques, $.presentation) : ni matière réelle, ni produit, ni épaisseur ; finition réelle à choisir avec le professionnel' }
+      : { concept: 'Finitions, matières', status: 'OMITTED', file: null, note: 'non modélisées dans cette version' },
     { concept: 'Plan de travail (débord)', status: valueOrNull(content.layout.worktopOverhangMm) === null ? 'UNKNOWN' : 'EXACT', file: 'bom_csv', note: 'longueur et épaisseur non modélisées' },
     { concept: 'Plan 2D', status: hasPlan ? 'APPROXIMATE' : 'OMITTED', file: hasPlan ? 'plan_svg' : null, note: hasPlan ? 'dessin indicatif, cotes saisies font foi' : 'relevé non fermé : aucun plan dessiné' },
     { concept: 'Vue 3D', status: hasPng ? 'APPROXIMATE' : 'OMITTED', file: hasPng ? 'view_3d_png' : null, note: hasPng ? 'rendu indicatif de la scène' : 'vue 3D indisponible (motif au manifeste)' },
