@@ -220,3 +220,4 @@ export function dossierContent(): ProjectContent {
 
 export * from './corpus';
 export * from './layout';
+export * from './implantations';

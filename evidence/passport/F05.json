@@ -32,7 +32,7 @@
     "sourceSchemaVersion": 3,
     "layout": {
       "moduleCount": 0,
-      "sceneDigest": "sha256:653f3df996d22df3aa00a8e92c4aa8041c9bdef61626140b59d5381885b3b74f",
+      "sceneDigest": "sha256:c4f4ed7b5a0fa31426702824e7a26367e7f1856d644a511ef466eddd28c9c5f0",
       "catalog": {
         "id": "kitchenos-generic",
         "version": "0.1.0"
@@ -520,5 +520,5 @@
       "refusedProposals": []
     }
   },
-  "exportChecksum": "sha256:4b392d641510995bccb7e0b510c89819d71c528d4071fb8dba8c90f0c6391b4b"
+  "exportChecksum": "sha256:296139f5adc320ab86cce8b4fc55ff30e65cd2a0ece811cc3e60b70702e8c79e"
 }

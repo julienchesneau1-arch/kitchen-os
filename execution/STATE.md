@@ -1,19 +1,23 @@
 # État de reprise
 
-Date : 2026-12-11 (UTC ≈ 03:30) — reprise du 11/12 (dossier de Julien, SHA256 vérifiés, extrait hors Git dans `.private-data/reprise-1112/`)
-Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p2-maison-vivante` · base 6d93265 (fusion P2a, PR #5) — commit de la passe : voir `git log -1`
-Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91), P1.1 (57986a7) et P2a (6d93265) fusionnées ; P2b vérifiée (EV-R11-P2-10)
-Passe active : P2b Maison vivante → à fusionner ; gate « P2 qualifié » à présenter à Julien ; suivante : P3a scène fidèle et matières (`claude/r11-p3-matieres`)
-Tâche active : commit, push, PR et fusion de P2b
-Dernière preuve : EV-R11-P2-06 (captures avant/après) · EV-R11-P2-08 (UX 8/8) · EV-R11-P2-09 (mutations rouges) · EV-R11-P2-10 (verify)
+Date : 2026-12-11 — P3 autorisée par Julien (gate P2 du 11/12, sous réserve de sa revue visuelle des captures)
+Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p3a1-projection` · base a4e8b13 (fusion P2b, PR #6) — commit de la passe : voir `git log -1`
+Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91), P1.1 (57986a7), P2a (6d93265) et P2b (a4e8b13) fusionnées
+Passe active : P3a1 projection canonique commune 2D / 3D → à fusionner ; suivante : P3a2 3D fidèle, caméras, performance, repli (`claude/r11-p3a2-3d`)
+Sous-passes P3 (consigne Julien 11/12) : P3a1 projection commune · P3a2 3D fidèle · P3b matières · P3c Living Engine · P3d visite écran par clics ; aucune P4 avant qualification de P3
+Tâche active : commit, push, PR et fusion de P3a1
+Dernière preuve : EV-R11-P3A1-01..10 (verify : EV-R11-P3A1-07)
 Changements utilisateur non committés : aucun connu
-Livré par P2b :
-- identité « Maison vivante » : jetons en source unique, polices OFL auto-hébergées, icônes ISC, contraste AA calculé, reduced-motion (D-R11-27) ;
-- Studio plein écran : bandeau 64 px, étapes, « Continuer » unique, plan ≥ 70 % de la largeur, zoom/déplacement/ajuster, panneau 340 px repliable mémorisé, onglets Ajouter/Proposer/Projet/Contrôles, panneau inférieur mobile (D-R11-28) ;
-- cibles 44 px (D-R11-29) ; conflit icône + texte, compteur visible aussi pendant l'édition d'un meuble ;
-- défaut corrigé : rechargement immédiat du relevé sans perte (D-R11-30, L6-SAVE-02) ;
-- captures réelles avant/après (3 viewports × 8 états) et comparaison écart par écart aux maquettes (docs/DESIGN_P2B.md, D-R11-31).
-Prochaine action : gate P2 (rapport + captures à Julien), puis P3a — `geometryHash` distinct de `sceneDigest`, liaisons de matières, matières procédurales génériques, éclairage, perte de contexte WebGL → repli 2D (V9-S10), écran « Matières » ; cotation globale (D-R11-31) planifiée ensuite
+Livré par P3a1 :
+- 5 exigences du gate P2 dans la matrice (PRD-G2-01..05) ; G2-04 appareils physiques BLOCKED, G2-05 revue humaine NOT_RUN sans test rattaché ;
+- bandeau « Non enregistré » lisible en 390 px (PRD-G2-01) ;
+- scène `kitchenos.scene/2` (étiquettes, type et étendue de façade, plan de travail, sens d'ouverture) et `geometryHash` distinct de `sceneDigest` (D-R11-32) ;
+- chaînes de cotes par mur et cotation extérieure calculées depuis la scène, somme exacte, « ≈ » sans ajustement silencieux (D-R11-33, conventions PROPOSED à valider par des concepteurs) ;
+- symboles 2D génériques dérivés des seules étiquettes (D-R11-34) ;
+- une source, trois rendus : Studio (calque « Cotes extérieures », désactivé par défaut), W0 SVG, PDF à l'échelle normalisée choisie cotes comprises (D-R11-35) ;
+- implantations de référence fictives linéaire, L, U, îlot, biais, charge 100 modules (D-R11-36).
+Limites connues : sens d'ouverture des portes non dessiné (charnière absente du modèle) ; en 390 px les chaînes basses passent sous les commandes flottantes ; lignes de cote croisées aux angles rentrants.
+Prochaine action : P3a2 — baseline de performance du `Studio3D` actuel, puis 3D en mm exacts (murs sans intrusion, vrais trous d'ouverture), caméras, synchronisation de sélection, paliers de qualité, perte de contexte WebGL et repli axonométrique SVG.
 Blocages et décisions attendues (Julien) :
 - dépôt encore PUBLIC (D-R11-01) → sources R11, données R9, photos et maquettes restent hors Git ; des libellés d'exigences PRD citent des noms et quelques cotes fabricants ;
 - usage des cotes coexistantes 761/798 : implantation, nomenclature, affichage (Q-R11-01 · BR-DIM-USAGE) — attendu avec l'addendum R12 ;
@@ -22,4 +26,5 @@ Blocages et décisions attendues (Julien) :
 - catalogue industriel complet (R12) : intégration seulement en environnement privé et autorisé ;
 - accès Winner W1 (Q-R11-03) ; tests humains, appareils réels, partenaires réels : BLOCKED.
 - immersion : visite écran par clics uniquement, casque / WebXR en HOLD (reprise du 11/12 §7) ; R12 industriel non chargé sans accord ;
+- conventions de cotation extérieure (D-R11-33) : à faire relire par des concepteurs ; revue visuelle des captures P2 / P3a1 par Julien (PRD-G2-05) : NOT_RUN ;
 Verdict global : HOLD lancement (non qualifié, aucune autorisation de staging ni de pilote)

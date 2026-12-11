@@ -1,7 +1,8 @@
 /**
  * Rendu PDF déterministe du Passport (pdf-lib, polices standard, dates figées).
  * Mêmes entrées → mêmes octets : vérifié par empreinte « golden » en test.
- * Les cotes imprimées sont les valeurs SAISIES (relevé), jamais des valeurs recalculées.
+ * Les cotes du plan coté sont les valeurs SAISIES (relevé), jamais des valeurs recalculées. Les chaînes de cotes
+ * extérieures de la page d'implantation sont calculées depuis la scène canonique et signalées comme telles.
  */
 import { PDFDocument, StandardFonts, rgb, degrees, LineCapStyle } from 'pdf-lib';
 import type { PDFFont, PDFPage, RGB } from 'pdf-lib';
@@ -11,8 +12,8 @@ import { add, placeSpanOnWall, scale as vscale, wallRectangle } from '@kitchenos
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
-import { buildScene, wallAttachment } from '@kitchenos/layout';
-import type { Scene } from '@kitchenos/layout';
+import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
+import type { ExteriorDimensions, Scene } from '@kitchenos/layout';
 import type { PassportSnapshot } from './snapshot';
 import { buildReentrySheet, rowCells } from './reentry';
 import { budgetText, discoveryAnswers, dossierOverview, preferenceLines } from './dossier';
@@ -37,7 +38,7 @@ const FAMILY_FILL: Readonly<Record<string, RGB>> = {
 /** Remplace les caractères hors WinAnsi (polices standard PDF) ; jamais d'exception de rendu. */
 function makeSanitizer(font: PDFFont): (s: string) => string {
   const supported = new Set(font.getCharacterSet());
-  const map: Record<string, string> = { '≤': '<=', '≥': '>=', '−': '-', 'Δ': 'd', '→': '->', ' ': ' ', ' ': ' ' };
+  const map: Record<string, string> = { '≈': '~', '≤': '<=', '≥': '>=', '−': '-', 'Δ': 'd', '→': '->', ' ': ' ', ' ': ' ' };
   return (s) =>
     Array.from(s, (ch) => {
       const m = map[ch] ?? ch;
@@ -208,18 +209,66 @@ function drawPlan(ctx: Ctx, page: PDFPage, room: Room) {
 /* --------------------------- Implantation (L3) --------------------------- */
 
 /** Vue de dessus de l'implantation, dérivée de la SCÈNE unique (mêmes coordonnées que 2D/3D). */
+/** Corps des cotes extérieures imprimées (pt). */
+const DIM_PT = 6;
+
+/**
+ * Échelle d'impression de l'implantation, cotes extérieures comprises : la première échelle normalisée où le plan ET
+ * ses chaînes tiennent dans le cadre ; sinon échelle ajustée (non normalisée, signalée). Les chaînes dépendent de
+ * l'échelle (corps constant en points) : recalculées à chaque essai, O(k · n log n) avec k ≤ 8 + 12.
+ */
+export function chooseLayoutScale(scene: Scene, boxPt: { w: number; h: number }): { denominator: number; standard: boolean; ext: ExteriorDimensions; bbox: { minX: number; minY: number; w: number; h: number } } {
+  const base = scene.walls.flatMap((w) => [w.a, w.b]).concat(scene.modules.flatMap((m) => m.footprint));
+  const measure = (den: number) => {
+    const k = PT_PER_MM / den;
+    // Corps 6 pt ; premier niveau à 8 pt du mur, niveaux espacés de 8,5 pt (lisible à l'impression, compact).
+    const ext = exteriorDimensions(scene, { ...exteriorOptions(DIM_PT / 0.8 / k), firstOffsetMm: 8 / k, levelStepMm: 8.5 / k });
+    const xs = base.map((p) => p.x).concat(ext.bounds ? [ext.bounds.minX, ext.bounds.maxX] : []);
+    const ys = base.map((p) => p.y).concat(ext.bounds ? [ext.bounds.minY, ext.bounds.maxY] : []);
+    const minX = Math.min(...xs);
+    const minY = Math.min(...ys);
+    const bbox = { minX, minY, w: Math.max(1, Math.max(...xs) - minX), h: Math.max(1, Math.max(...ys) - minY) };
+    return { ext, bbox, fits: bbox.w * k <= boxPt.w && bbox.h * k <= boxPt.h, ratio: Math.max((bbox.w * k) / boxPt.w, (bbox.h * k) / boxPt.h) };
+  };
+  for (const den of PRINT_SCALES) {
+    const r = measure(den);
+    if (r.fits) return { denominator: den, standard: true, ext: r.ext, bbox: r.bbox };
+  }
+  let den: number = PRINT_SCALES[PRINT_SCALES.length - 1] ?? 200;
+  let r = measure(den);
+  for (let i = 0; i < 12 && !r.fits; i++) {
+    den = Math.ceil(den * r.ratio) + 1;
+    r = measure(den);
+  }
+  return { denominator: den, standard: false, ext: r.ext, bbox: r.bbox };
+}
+
+/** Texte centré en (c), tourné de `deg` (repère PDF y vers le haut, comme la pièce). */
+function centeredText(ctx: Ctx, page: PDFPage, s: string, c: { x: number; y: number }, size: number, deg: number, color: RGB, halo = false) {
+  const t = ctx.clean(s);
+  const tw = ctx.font.widthOfTextAtSize(t, size);
+  const a = (deg * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  if (halo) {
+    // Fond blanc sous le libellé : lisible au-dessus des symboles (équivalent du halo SVG).
+    const hw = tw / 2 + 1;
+    const hh = size * 0.6;
+    page.drawRectangle({ x: c.x - ux * hw + uy * hh, y: c.y - uy * hw - ux * hh, width: 2 * hw, height: 2 * hh, rotate: degrees(deg), color: rgb(1, 1, 1), opacity: 0.85 });
+  }
+  page.drawText(t, { x: c.x - ux * (tw / 2) + uy * size * 0.35, y: c.y - uy * (tw / 2) - ux * size * 0.35, size, font: ctx.font, color, rotate: degrees(deg) });
+}
+
 function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
-  const box = { x: MARGIN + 20, y: 90, w: PAGE[0] - 2 * MARGIN - 40, h: PAGE[1] - 90 - 110 };
+  // Cadre élargi (P3a1) : sous l'en-tête et au-dessus des trois lignes de légende.
+  const box = { x: MARGIN, y: 80, w: PAGE[0] - 2 * MARGIN, h: PAGE[1] - 80 - 92 };
   const pts = scene.walls.flatMap((w) => [w.a, w.b]).concat(scene.modules.flatMap((m) => m.footprint));
   if (pts.length < 2) {
     text(ctx, page, 'Implantation non traçable : relevé incomplet.', box.x, box.y + box.h / 2, 12, { color: RED });
     return;
   }
-  const minX = Math.min(...pts.map((p) => p.x));
-  const minY = Math.min(...pts.map((p) => p.y));
-  const w = Math.max(1, Math.max(...pts.map((p) => p.x)) - minX);
-  const h = Math.max(1, Math.max(...pts.map((p) => p.y)) - minY);
-  const sc = chooseScale(w, h, { w: box.w, h: box.h });
+  const sc = chooseLayoutScale(scene, { w: box.w, h: box.h });
+  const { minX, minY, w, h } = sc.bbox;
   const k = PT_PER_MM / sc.denominator;
   const ox = box.x + (box.w - w * k) / 2;
   const oy = box.y + (box.h - h * k) / 2;
@@ -233,7 +282,7 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
     const poly = ob.footprint.map(P);
     poly.forEach((q, i) => page.drawLine({ start: q, end: poly[(i + 1) % poly.length]!, thickness: 0.8, color: AMBER }));
   }
-  // Meubles au sol d'abord, puis meubles hauts (contour pointillé, au-dessus).
+  // Meubles au sol d'abord, puis meubles hauts (contour pointillé, au-dessus) ; symboles génériques de chaque module.
   const order = [...scene.modules].sort((a, b) => (a.zMin > 0 ? 1 : 0) - (b.zMin > 0 ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const m of order) {
     const poly = m.footprint.map(P);
@@ -241,22 +290,50 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
     const path = `M ${poly.map((q) => `${q.x} ${PAGE[1] - q.y}`).join(' L ')} Z`;
     if (high) page.drawSvgPath(path, { x: 0, y: PAGE[1], borderColor: OAK, borderWidth: 0.6, borderDashArray: [2, 2] });
     else page.drawSvgPath(path, { x: 0, y: PAGE[1], color: FAMILY_FILL[m.family ?? 'base'] ?? OAK, borderColor: OAK, borderWidth: 0.9 });
+    for (const pr of planSymbols(m).primitives) {
+      if (pr.kind === 'line') page.drawLine({ start: P(pr.a), end: P(pr.b), thickness: 0.4, color: MUTED, ...(pr.dashed ? { dashArray: [1.5, 1.5] } : {}) });
+      else if (pr.kind === 'poly') pr.pts.map(P).forEach((q, i, arr) => page.drawLine({ start: q, end: arr[(i + 1) % arr.length]!, thickness: 0.4, color: MUTED, ...(pr.dashed ? { dashArray: [1.5, 1.5] } : {}) }));
+      else if (pr.kind === 'circle') page.drawCircle({ ...P(pr.c), size: pr.r * k, borderColor: MUTED, borderWidth: 0.4 });
+      else centeredText(ctx, page, pr.text, P(pr.at), Math.max(4, pr.sizeMm * k), pr.angleDeg, MUTED);
+    }
     page.drawLine({ start: P(m.front.a), end: P(m.front.b), thickness: 1.8, color: OAK });
-    const c = poly.reduce((acc, q) => ({ x: acc.x + q.x / poly.length, y: acc.y + q.y / poly.length }), { x: 0, y: 0 });
-    // Étiquette posée seulement si elle tient dans l'emprise (sinon : voir la liste des modules).
-    const bw = Math.max(...poly.map((q) => q.x)) - Math.min(...poly.map((q) => q.x));
-    const bh = Math.max(...poly.map((q) => q.y)) - Math.min(...poly.map((q) => q.y));
-    const tw = ctx.font.widthOfTextAtSize(m.id, 6);
-    if (tw + 2 <= bw) text(ctx, page, m.id, c.x - tw / 2, c.y - 2, 6, { color: INK });
-    else if (tw + 2 <= bh) text(ctx, page, m.id, c.x + 2, c.y - tw / 2, 6, { color: INK, rotate: 90 });
+  }
+  // Libellés en dernier, dans l'axe du module, seulement s'ils tiennent dans l'emprise (sinon : liste des modules).
+  for (const m of order) {
+    const label = moduleLabel(m, 6 / k);
+    if (!label) continue;
+    const c = m.footprint.reduce((acc, q) => ({ x: acc.x + q.x / m.footprint.length, y: acc.y + q.y / m.footprint.length }), { x: 0, y: 0 });
+    centeredText(ctx, page, label, P(c), 6, readableAngle(m.rotationDeg), INK, true);
+  }
+  // Cotation extérieure (PRD-G2-02) : même source que le Studio et la W0 SVG.
+  for (const ch of sc.ext.chains) {
+    const a = P(ch.line[0]);
+    const b = P(ch.line[1]);
+    page.drawLine({ start: a, end: b, thickness: 0.35, color: INK });
+    for (const [p, q] of ch.extensions) page.drawLine({ start: P(p), end: P(q), thickness: 0.2, color: MUTED });
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+    const t = { x: ((d.x - d.y) / Math.SQRT2) * 2.2, y: ((d.x + d.y) / Math.SQRT2) * 2.2 };
+    for (const cut of [ch.segments[0]?.p0 ?? ch.line[0], ...ch.segments.map((sg) => sg.p1)]) {
+      const c = P(cut);
+      page.drawLine({ start: { x: c.x - t.x, y: c.y - t.y }, end: { x: c.x + t.x, y: c.y + t.y }, thickness: 0.6, color: INK });
+    }
+    for (const sg of ch.segments) {
+      if (sg.label.leader) page.drawLine({ start: P(sg.label.leader[0]), end: P(sg.label.leader[1]), thickness: 0.2, color: MUTED });
+      centeredText(ctx, page, sg.label.text, P(sg.label.at), DIM_PT, sg.label.angleDeg, INK);
+    }
   }
   const scaleLabel = sc.standard
     ? `Échelle 1:${sc.denominator} sur A4 — implantation préliminaire, ne pas mesurer sur le plan.`
     : `Échelle ajustée (~1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
   text(ctx, page, scaleLabel, MARGIN, 62, 8, { color: MUTED });
   text(ctx, page, 'Trait épais = façade. Pointillé = meuble haut. Bleu = ouvertures, ambre = éléments fixes. Modules génériques : dimensions à valider, aucun prix ni référence fabricant.', MARGIN, 50, 7, { color: MUTED });
+  if (sc.ext.chains.length) text(ctx, page, `${EXTERIOR_LEGEND_PDF}`, MARGIN, 40, 7, { color: MUTED });
   if (scene.unplaced.length) text(ctx, page, `Non représentés faute de données : ${scene.unplaced.map((u) => u.id).join(', ')}.`, MARGIN, 74, 8, { color: RED });
 }
+
+/** Légende des chaînes sur l'implantation imprimée (convention à valider par des concepteurs, D-R11-33). */
+const EXTERIOR_LEGEND_PDF = 'Cotes extérieures calculées depuis la scène, du mur vers l’extérieur : meubles bas, hauts (si différents), ouvertures, longueur du mur ; « ~ » = valeur non entière. Les cotes du relevé font foi.';
 
 /** Vue axonométrique filaire (indicative, non cotée), même scène. Projection isométrique 30°. */
 function drawLayoutAxo(ctx: Ctx, page: PDFPage, scene: Scene) {

@@ -19,7 +19,7 @@ Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code 
 |---|---|---|---|---|
 | packages/domain | BUILT | — | — | modèle canonique, révisions immuables, enveloppe de commandes, registre des règles métier non validées : vérité métier propre à KitchenOS (V8 §2 BUILD : source unique métier) |
 | packages/geometry | BUILT | — | — | SAT convexe en mm distinguant contact et pénétration, jugé par les oracles R5 (laboratoire Julien) ; aucune bibliothèque ne fournit la gradation H-12 contact / tolérance / conflit |
-| packages/layout | BUILT | — | openPlan3D | aimantation multi-candidats en mm (point fixe, départage par cap, hystérésis), construite en PR2 ; modules de cotation openPlan3D relus en P1.1 avant la cotation P2 : liés aux stores Svelte et au cm, donc non réutilisables tels quels |
+| packages/layout | BUILT | — | openPlan3D | aimantation multi-candidats en mm (point fixe, départage par cap, hystérésis), construite en PR2 ; modules de cotation openPlan3D relus en P1.1 avant la cotation P2 : liés aux stores Svelte et au cm, donc non réutilisables tels quels ; chaînes de cotes, cotation extérieure et symboles 2D de P3a1 construits en propre (mm, fonctions pures), aucune dépendance ni code amont |
 | packages/rules | BUILT | — | — | règles R-ROOM / R-OPEN / R-LAY versionnées avec preuve et statut UNKNOWN : logique métier validée par Julien (V8 §2 BUILD) |
 | packages/catalog | BUILT | — | — | catalogue générique et universel avec provenance par champ, cotes coexistantes et statut SILVER / QUARANTINE : aucun équivalent ouvert ne porte la provenance et l'incertitude |
 | packages/catalog-staging | BUILT | — | — | importeur privé du format R9 isolé du web (garde d'architecture) : format propre au projet |

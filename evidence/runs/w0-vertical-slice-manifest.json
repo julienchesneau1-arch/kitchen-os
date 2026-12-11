@@ -1,16 +1,16 @@
 {
   "render": "webgl",
-  "zipBytes": 71339,
+  "zipBytes": 81861,
   "manifest": {
     "format": "kitchenos.w0-manifest/1",
     "kind": "implantation",
-    "revisionId": "proj-db905a573f61@r1#1125f858507d",
-    "projectId": "proj-db905a573f61",
+    "revisionId": "proj-c4347badcd76@r1#0ea35851ae7e",
+    "projectId": "proj-c4347badcd76",
     "revision": 1,
     "schemaVersion": 3,
-    "revisionChecksum": "sha256:1125f858507d389b27ad6d30bcecf094b846ca5bf3b8df8dd3964a5454934080",
-    "sceneDigest": "sha256:948b2a1914569d130522f35d8093d3ebe7cd6af4c9880af2baab80029d8ce06c",
-    "generatedAt": "2026-12-11T03:09:47.298Z",
+    "revisionChecksum": "sha256:0ea35851ae7e88b61935ab8ad4f933f52f86ee9a26a2f1ec510c55f7ca636a82",
+    "sceneDigest": "sha256:323b73dc2b843adb1f0f0f9e7d140a2c0376baac54370f093fcc733a8a4f9c4c",
+    "generatedAt": "2026-12-11T07:31:05.878Z",
     "generator": {
       "name": "kitchenos-passport",
       "version": "0.3.0"
@@ -24,16 +24,16 @@
         "name": "passport-r1.pdf",
         "role": "pdf",
         "mediaType": "application/pdf",
-        "bytes": 31982,
-        "sha256": "sha256:68939356992c0ee8119a7379298e50c0a2217f0cf7add4076071508f10c2b068",
-        "revisionBinding": "métadonnées PDF : mots-clés revision:1, project:proj-db905a573f61, scene:sha256:948b2a1914569d130522f35d8093d3ebe7cd6af4c9880af2baab80029d8ce06c"
+        "bytes": 34046,
+        "sha256": "sha256:adb8c480855aec59f13518bcbee12201c675c7387f5663fdb3eeb834d6110215",
+        "revisionBinding": "métadonnées PDF : mots-clés revision:1, project:proj-c4347badcd76, scene:sha256:323b73dc2b843adb1f0f0f9e7d140a2c0376baac54370f093fcc733a8a4f9c4c"
       },
       {
         "name": "plan-r1.svg",
         "role": "plan_svg",
         "mediaType": "image/svg+xml",
-        "bytes": 2607,
-        "sha256": "sha256:066c1ff4ad3b9f6edf7bff52b3be7034fc43ed9e294510d6d31945e1222eeeb0",
+        "bytes": 10648,
+        "sha256": "sha256:1c2c2659ba1fde76944e758e70ee57f518c4b351708c5712d4f83aff81c4aa57",
         "revisionBinding": "attribut data-revision-id et <metadata>"
       },
       {
@@ -41,7 +41,7 @@
         "role": "view_3d_png",
         "mediaType": "image/png",
         "bytes": 9890,
-        "sha256": "sha256:0f252766415406889e7f28f2a224e469862518926a49e04896343237fc44c953",
+        "sha256": "sha256:2264390e265c44016bdc62933904a81be19809b4e824ca3e913886b5082a6953",
         "revisionBinding": "chunks PNG tEXt kitchenos:revisionId et kitchenos:sceneDigest"
       },
       {
@@ -49,15 +49,15 @@
         "role": "bom_csv",
         "mediaType": "text/csv;charset=utf-8",
         "bytes": 884,
-        "sha256": "sha256:768c238ce1fedac271ea6abe479afbf7915024773a1b1ccac952c18cbcda4152",
+        "sha256": "sha256:8c5ea7966e0d407cf62614d2874f23c199bd0bfc71f45fd449d1c3d0014e3e00",
         "revisionBinding": "colonne revision_id (chaque ligne)"
       },
       {
         "name": "projet-r1.kitchenos.json",
         "role": "project_json",
         "mediaType": "application/json",
-        "bytes": 17841,
-        "sha256": "sha256:57d491521228dcac92055b23638d700ab086d0f642de51f011382db2e7c70e3e",
+        "bytes": 18257,
+        "sha256": "sha256:08d1621cb73d7020cdece44dc7a142adf89ffeafbe3e06e58ed8d271407734fe",
         "revisionBinding": "champ revisionId"
       }
     ],

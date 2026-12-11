@@ -9,7 +9,7 @@
  * - Module : origine au coin ARRIÈRE GAUCHE, x le long de la largeur, y vers la façade ; rotation θ (CCW) autour de z.
  *   Un module adossé à un mur de direction d a θ = cap(d) : son axe y local = normale intérieure du mur.
  */
-import type { PlacedModule, ProjectContent, Provenance } from '@kitchenos/domain';
+import type { FrontKind, PlacedModule, ProjectContent, Provenance, SwingSpec } from '@kitchenos/domain';
 import { canonicalJson, sha256Hex, valueOrNull } from '@kitchenos/domain';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
 import { add, dot, placeSpanOnWall, rigid, scale, sub, vec, wallRectangle } from '@kitchenos/geometry';
@@ -20,7 +20,8 @@ export interface RoomGeometryInput {
   readonly trace: { readonly status: string; readonly points: readonly Vec2[] };
 }
 
-export const SCENE_FORMAT = 'kitchenos.scene/1' as const;
+/** scene/2 (P3a1) : modules avec étiquettes fonctionnelles et façade ; ouvertures avec sens d'ouverture connu ou null. */
+export const SCENE_FORMAT = 'kitchenos.scene/2' as const;
 
 const r3 = (n: number): number => Math.round(n * 1000) / 1000;
 const p3 = (p: Vec2): Vec2 => vec(r3(p.x) + 0, r3(p.y) + 0);
@@ -145,6 +146,8 @@ export interface SceneOpening {
   readonly b: Vec2;
   readonly zMin: number | null;
   readonly zMax: number | null;
+  /** Sens d'ouverture tel que saisi ; null = inconnu (aucun sens inventé). */
+  readonly swing: SwingSpec | null;
 }
 
 export interface SceneBox {
@@ -170,6 +173,12 @@ export interface SceneModule extends SceneBox {
   readonly heightMm: number;
   readonly elevationMm: number;
   readonly variantId: string | null;
+  /** Étiquettes fonctionnelles recopiées du module (jamais déduites ni fabricant). */
+  readonly tags: readonly string[];
+  readonly frontKind: FrontKind;
+  /** Partie ouvrante le long de x local [from ; to] (mm). */
+  readonly frontSpan: { readonly fromMm: number; readonly toMm: number };
+  readonly hasWorktop: boolean;
 }
 
 export interface Unplaced {
@@ -211,6 +220,10 @@ export function sceneModule(m: PlacedModule): SceneModule {
     heightMm: m.heightMm,
     elevationMm: m.elevationMm,
     variantId: m.catalogRef?.variantId ?? null,
+    tags: [...m.tags],
+    frontKind: m.front.kind,
+    frontSpan: { fromMm: m.front.spanFromMm, toMm: m.front.spanToMm },
+    hasWorktop: m.hasWorktop,
   };
 }
 
@@ -237,7 +250,7 @@ export function buildScene(content: Pick<ProjectContent, 'room' | 'layout'>, geo
     }
     const sill = valueOrNull(o.sillHeightMm);
     const h = valueOrNull(o.heightMm);
-    openings.push({ id: o.id, type: o.type, wallId: o.wallId, a: p3(sp.from), b: p3(sp.to), zMin: sill, zMax: sill !== null && h !== null ? sill + h : null });
+    openings.push({ id: o.id, type: o.type, wallId: o.wallId, a: p3(sp.from), b: p3(sp.to), zMin: sill, zMax: sill !== null && h !== null ? sill + h : null, swing: valueOrNull(o.swing) });
   }
   const obstacles: SceneBox[] = [];
   for (const ob of room.obstacles) {
@@ -269,6 +282,29 @@ export function buildScene(content: Pick<ProjectContent, 'room' | 'layout'>, geo
 /** Empreinte de la scène : prouve que 2D, 3D et dossier dérivent des mêmes coordonnées (PRD T09, M02-10). */
 export async function sceneDigest(scene: Scene): Promise<string> {
   return `sha256:${await sha256Hex(canonicalJson(scene))}`;
+}
+
+/**
+ * Projection GÉOMÉTRIQUE seule de la scène : murs, ouvertures, éléments fixes, modules (id, pose, dimensions,
+ * élévation, emprise). Exclut libellés, étiquettes, état, présentation (matières, ambiance, décor) : un changement
+ * esthétique ne peut pas la modifier (PRD V7-09, V9-S09, CHARTE). O(n).
+ */
+export function geometryOf(scene: Scene): unknown {
+  return {
+    units: scene.units,
+    walls: scene.walls.map((w) => ({ id: w.id, a: w.a, b: w.b, heightMm: w.heightMm })),
+    openings: scene.openings.map((o) => ({ id: o.id, wallId: o.wallId, a: o.a, b: o.b, zMin: o.zMin, zMax: o.zMax })),
+    obstacles: scene.obstacles.map((o) => ({ id: o.id, footprint: o.footprint, zMin: o.zMin, zMax: o.zMax })),
+    modules: scene.modules.map((m) => ({
+      id: m.id, xMm: m.xMm, yMm: m.yMm, rotationDeg: m.rotationDeg, widthMm: m.widthMm, depthMm: m.depthMm,
+      heightMm: m.heightMm, elevationMm: m.elevationMm, footprint: m.footprint,
+    })),
+  };
+}
+
+/** Empreinte géométrique (distincte de `sceneDigest`, qui couvre toute la représentation). */
+export async function geometryHash(scene: Scene): Promise<string> {
+  return `sha256:${await sha256Hex(canonicalJson(geometryOf(scene)))}`;
 }
 
 /* ------------------------------- Objets spatiaux (OBJ-01) ------------------------------- */
@@ -342,3 +378,6 @@ export function spatialObjects(content: Pick<ProjectContent, 'room' | 'layout'>,
 export * from './snap';
 export * from './exposure';
 export * from './dimensions';
+export * from './chains';
+export * from './exterior-dims';
+export * from './symbols';

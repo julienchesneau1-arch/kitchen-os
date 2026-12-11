@@ -18,7 +18,7 @@ import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/cata
 import type { CatalogVariant } from '@kitchenos/catalog';
 import type { Vec2 } from '@kitchenos/geometry';
 import { add, scale, vec } from '@kitchenos/geometry';
-import { buildScene, DIM_SIDES, footprint, moduleClearances, placeOnWall, poseForClearance, sceneDigest, snapPose } from '@kitchenos/layout';
+import { buildScene, DIM_SIDES, exteriorDimensions, exteriorOptions, footprint, moduleClearances, placeOnWall, planSymbols, poseForClearance, sceneDigest, snapPose } from '@kitchenos/layout';
 import type { Clearance, DimSide, Scene, SnapCandidate } from '@kitchenos/layout';
 import { analyzeRoom, evaluateProject, summarize } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
@@ -37,7 +37,8 @@ import { useProject } from '../lib/use-project';
 import { MeasuredInput } from './MeasuredInput';
 import { PhaseGuard, SyncBar } from './Shell';
 import { IconButton, SaveErrorBanner, StepBar, StudioHeader } from './StudioChrome';
-import { Box, Check, CircleHelp, Magnet, Minus, PanelRightClose, PanelRightOpen, Plus, Scan, TriangleAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { Box, Check, CircleHelp, Magnet, Minus, PanelRightClose, PanelRightOpen, Plus, Ruler, Scan, TriangleAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { ExteriorDimsLayer, ModuleSymbolLayer } from './PlanAnnotations';
 import { PLAN } from '../lib/plan-colors';
 
 const Studio3D = dynamic(() => import('./Studio3D').then((m) => m.Studio3D), { ssr: false, loading: () => <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p> });
@@ -65,6 +66,10 @@ const ORDER: RuleResult['status'][] = ['FAIL', 'UNKNOWN', 'PASS', 'NOT_APPLICABL
 const NEEDS_FR: Record<keyof Needs, string> = { sink: 'Évier', dishwasher: 'Lave-vaisselle', hob: 'Plaque de cuisson', fridge: 'Réfrigérateur', oven: 'Four en colonne' };
 const STRATEGY_FR: Record<string, string> = { linear: 'Linéaire', l_shape: 'En L', parallel: 'Parallèle' };
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
+/** Préférence locale du calque « Cotes extérieures » (affichage seulement). */
+const EXT_DIMS_KEY = 'kitchenos.studio.exterior-dims';
+/** Corps des cotes extérieures : 1,1 × l'unité d'annotation (≈ 12 px à l'écran). */
+const EXT_SCALE = 1.1;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 6;
 const ZOOM_STEP = 1.25;
@@ -435,15 +440,34 @@ function StudioPlan(props: {
     return () => ro.disconnect();
   }, []);
   const [view, setView] = useState({ zoom: 1, dx: 0, dy: 0 });
+  // Calque « Cotes extérieures » : préférence d'affichage locale (aucun effet sur le projet ni son empreinte).
+  const [extOn, setExtOn] = useState(false);
+  useEffect(() => { setExtOn(window.localStorage.getItem(EXT_DIMS_KEY) === '1'); }, []);
+  const toggleExt = () => setExtOn((v) => {
+    try { window.localStorage.setItem(EXT_DIMS_KEY, v ? '0' : '1'); } catch { /* stockage plein : préférence non retenue, affichage inchangé */ }
+    return !v;
+  });
   const rw = Math.max(maxX - minX, 500);
   const rh = Math.max(maxY - minY, 500);
   const mx = Math.min(28, box.w * 0.08);
   const my = Math.min(64, box.h * 0.2);
+  const sRoom = Math.max(1e-6, Math.min((box.w - 2 * mx) / rw, (box.h - 2 * my) / rh));
+  // Cadrage avec le calque : marges écran mesurées au cadrage de la pièce (tailles d'annotation constantes en pixels).
+  const extFit = useMemo(() => (extOn ? exteriorDimensions(scene, exteriorOptions((14 * EXT_SCALE) / sRoom)) : null), [extOn, scene, sRoom]);
+  const mL = extFit?.bounds ? Math.max(0, (minX - extFit.bounds.minX) * sRoom) : 0;
+  const mR = extFit?.bounds ? Math.max(0, (extFit.bounds.maxX - maxX) * sRoom) : 0;
+  const mB = extFit?.bounds ? Math.max(0, (minY - extFit.bounds.minY) * sRoom) : 0;
+  const mT = extFit?.bounds ? Math.max(0, (extFit.bounds.maxY - maxY) * sRoom) : 0;
   /** Pixels écran par mm au cadrage ajusté, puis au zoom courant. */
-  const sFit = Math.max(1e-6, Math.min((box.w - 2 * mx) / rw, (box.h - 2 * my) / rh));
+  // Plancher : la pièce garde au moins 55 % de sa taille de cadrage (petits écrans) ; au-delà, les chaînes sortent du
+  // cadre et restent atteignables par panoramique ou dézoom (jamais masquées par le calcul).
+  const sFit = Math.max(1e-6, sRoom * 0.55, Math.min((box.w - 2 * mx - mL - mR) / rw, (box.h - 2 * my - mB - mT) / rh));
   const sNow = sFit * view.zoom;
-  const cx = (minX + maxX) / 2 + view.dx;
-  const cy = -(minY + maxY) / 2 + view.dy;
+  /** Centre de cadrage (repère SVG) : pièce et, si affiché, calque des cotes extérieures. */
+  const baseCx = (minX - mL / sFit + maxX + mR / sFit) / 2;
+  const baseCy = -(minY - mB / sFit + maxY + mT / sFit) / 2;
+  const cx = baseCx + view.dx;
+  const cy = baseCy + view.dy;
   const vw = box.w / sNow;
   const vh = box.h / sNow;
   /** Annotations (traits, textes, cotes) à taille constante à l'écran (≈ 14 px), quel que soit le zoom. */
@@ -453,10 +477,10 @@ function StudioPlan(props: {
   const zoomBy = (k: number, at?: { x: number; y: number }) => setView((v) => {
     const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v.zoom * k));
     if (!at || zoom === v.zoom) return { ...v, zoom };
-    const ocx = (minX + maxX) / 2 + v.dx;
-    const ocy = -(minY + maxY) / 2 + v.dy;
+    const ocx = baseCx + v.dx;
+    const ocy = baseCy + v.dy;
     const r = v.zoom / zoom;
-    return { zoom, dx: at.x + (ocx - at.x) * r - (minX + maxX) / 2, dy: at.y + (ocy - at.y) * r + (minY + maxY) / 2 };
+    return { zoom, dx: at.x + (ocx - at.x) * r - baseCx, dy: at.y + (ocy - at.y) * r - baseCy };
   });
   const fit = () => setView({ zoom: 1, dx: 0, dy: 0 });
   const viewRef = useRef({ zoomBy });
@@ -499,6 +523,7 @@ function StudioPlan(props: {
   }, [preview, content.room.walls, frames]);
 
   const area = scene.traceStatus === 'closed' && scene.walls.length > 2 ? scene.walls.map((w) => w.a) : null;
+  const ext = useMemo(() => (extOn ? exteriorDimensions(scene, exteriorOptions(unit * EXT_SCALE)) : null), [extOn, scene, unit]);
   const pill = 'flex items-center gap-1 rounded-full border border-ko-sand bg-ko-surface px-1 text-sm text-ko-ink';
   return (
     <figure ref={frameRef} className="relative m-0 min-h-[240px] overflow-hidden rounded-ko border border-ko-sand" style={{ background: PLAN.background }} data-testid="plan-region">
@@ -579,12 +604,15 @@ function StudioPlan(props: {
               <polygon points={poly(sm.footprint)} fill={fill} fillOpacity={sm.family === 'wall' ? 0.75 : 1}
                 stroke={isSel ? PLAN.selected : flag === 'FAIL' ? PLAN.conflictStroke : PLAN.moduleStroke} strokeWidth={unit * (isSel ? 0.18 : flag === 'FAIL' ? 0.12 : 0.07)}
                 strokeDasharray={sm.family === 'wall' ? `${unit / 4} ${unit / 6}` : undefined} />
+              <ModuleSymbolLayer sym={planSymbols(sm)} unit={unit} />
               <line x1={sm.front.a.x} y1={-sm.front.a.y} x2={sm.front.b.x} y2={-sm.front.b.y} stroke={PLAN.front} strokeWidth={unit * 0.12} />
-              <text x={ctr.x} y={-ctr.y + (flag ? unit * 0.9 : 0)} fontSize={unit * 0.7} textAnchor="middle" dominantBaseline="middle" fill={PLAN.label} pointerEvents="none">{sm.id}</text>
+              <text x={ctr.x} y={-ctr.y + (flag ? unit * 0.9 : 0)} fontSize={unit * 0.7} textAnchor="middle" dominantBaseline="middle" fill={PLAN.label} pointerEvents="none"
+                stroke={PLAN.floor} strokeWidth={unit * 0.2} paintOrder="stroke">{sm.id}</text>
               {flag && <StatusMark kind={flag} x={ctr.x} y={-ctr.y - unit * 0.5} u={unit} id={sm.id} />}
             </g>
           );
         })}
+        {ext && <ExteriorDimsLayer ext={ext} fontMm={exteriorOptions(unit * EXT_SCALE).fontMm} />}
         <g data-testid="dims" pointerEvents="none">
           {props.dims.map((d) => {
             const n = vec(-d.dir.y * unit * 0.35, d.dir.x * unit * 0.35);
@@ -619,6 +647,10 @@ function StudioPlan(props: {
           <input type="checkbox" checked={props.snapOn} onChange={props.onToggleSnap} data-testid="snap-toggle" />
           <Magnet size={16} aria-hidden="true" />Aimantation
         </label>
+        <label className={`${pill} min-h-[44px] cursor-pointer px-3`}>
+          <input type="checkbox" checked={extOn} onChange={toggleExt} data-testid="ext-dims-toggle" aria-label="Cotes extérieures" />
+          <Ruler size={16} aria-hidden="true" /><span className="sm:hidden">Cotes</span><span className="hidden sm:inline">Cotes extérieures</span>
+        </label>
         <span className="rounded-full bg-ko-surface/90 px-3 py-1 text-sm text-ko-muted empty:hidden" data-testid="snap-target" aria-live="polite">
           {props.snap ? `Aimanté : ${SNAP_FR[props.snap.kind]}` : props.snapOn ? '' : 'Aimantation désactivée : position libre'}
         </span>
@@ -631,6 +663,7 @@ function StudioPlan(props: {
         <div className="absolute right-0 z-20 mt-2 w-[min(86vw,360px)] space-y-2 rounded-ko border border-ko-sand bg-ko-surface p-3 text-sm text-ko-ink">
           <p><strong>Clavier</strong> : Tab = module suivant · flèches = 10 mm (Maj : 100 mm) · r / R = rotation ±90° · Suppr = retirer · Échap = désélectionner · Ctrl+Z / Ctrl+Maj+Z = annuler / rétablir · + / − / 0 = zoom, recentrer.</p>
           <p><strong>Lecture</strong> : cotes argile = distance libre (mm) du module sélectionné ou déplacé jusqu’au mur, au voisin ou à l’élément fixe le plus proche, arrondie vers le bas au dixième ; aucune cote sans cible (jamais 0 par défaut). Trait épais = façade. Pointillés = meuble haut. Triangle « ! » et contour rouge = conflit certain (chevauchement, hors pièce, élément fixe, baie) ; « ? » = à vérifier. Bleu pointillé = aperçu d’une proposition (non appliquée).</p>
+          <p><strong>Cotes extérieures</strong> (à activer) : chaînes hors de la pièce, du mur vers l’extérieur — meubles bas, meubles hauts s’ils diffèrent, ouvertures, longueur du mur. Leur somme égale la longueur du mur ; « ≈ » = valeur non entière (exacte en infobulle). Symboles génériques : évier, plaque, hotte, LV (lave-vaisselle), F (four), R (réfrigérateur), tiroirs, angle, fileur — jamais une marque.</p>
           <p><strong>Gestes</strong> : glisser un module l’aimante (seuil 12 px à l’écran, quel que soit le zoom) au voisin, au mur ou à l’axe d’un autre module (îlot : axe seulement) ; la saisie au clavier ou dans le panneau n’est jamais aimantée. Glisser le fond déplace la vue ; la molette zoome.</p>
         </div>
       </details>
