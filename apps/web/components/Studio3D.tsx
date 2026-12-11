@@ -26,6 +26,8 @@ import { BACKGROUND_3D, DISPLAY_STATES, materialFor, NEUTRAL_APPEARANCE, NEUTRAL
 import { boxCorners, elevationPose, frameCorners, hiddenWalls, occlusionInput, PRESET_DIRECTIONS, presetPose, toWorld } from '../lib/scene3d/camera';
 import type { FrameOptions, OcclusionInput, V3, ViewPose, ViewPreset } from '../lib/scene3d/camera';
 import { axonometricView } from '../lib/scene3d/axonometric';
+import { DEFAULT_PART_STYLE, detailedGeometry, styleFromSearch } from '../lib/scene3d/parts';
+import type { PartStyle } from '../lib/scene3d/parts';
 import { FrameMonitor, forcedTier, pixelRatioFor, TIERS } from '../lib/scene3d/quality';
 import type { QualityTier } from '../lib/scene3d/quality';
 import { IconButton } from './StudioChrome';
@@ -182,7 +184,7 @@ function syncMeshes(e: Engine, batches: { meshes: readonly MeshBatch[]; lines: r
     geo.setAttribute('normal', new three.BufferAttribute(b.normals, 3));
     const spec = materialFor(NEUTRAL_APPEARANCE, b.slot);
     // Décalage de profondeur : sol derrière tout, volumes derrière les surfaces posées (façade, plan), traits devant.
-    const offset = b.slot === 'floor' ? 3 : b.doubleSided ? 1 : b.slot === 'carcass' || b.slot === 'obstacle' ? 2 : 0;
+    const offset = b.slot === 'floor' ? 3 : b.doubleSided ? 1 : b.slot === 'carcass' || b.slot === 'plinth' || b.slot === 'obstacle' ? 2 : 0;
     const mat = new three.MeshStandardMaterial({
       color: b.conflict ? DISPLAY_STATES.conflict.fill : spec.color, roughness: spec.roughness, metalness: spec.metalness,
       transparent: spec.opacity < 1, opacity: spec.opacity, side: b.doubleSided ? three.DoubleSide : three.FrontSide,
@@ -255,11 +257,18 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
   captureRef?: MutableRefObject<Capture3D | null>;
   poseRef?: MutableRefObject<SavedPose | null>;
 }) {
+  // Enveloppes canoniques : vérification, sélection, cadrage, joints et repli. Pièces : représentation seulement.
   const geo = useMemo(() => sceneGeometry3d(scene), [scene]);
+  const [partStyle] = useState<PartStyle>(() => (typeof window === 'undefined' ? DEFAULT_PART_STYLE : styleFromSearch(window.location.search)));
+  const detail = useMemo(() => detailedGeometry(scene, partStyle), [scene, partStyle]);
+  // `?pieces3d=0` (recette, mesures avant / après sur le même build) : rendu par enveloppes, celui de P3a2.
+  const [pieces] = useState(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('pieces3d') !== '0');
+  const rendered = pieces ? detail.geometry : geo;
+  const unknownFronts = useMemo(() => new Set(detail.parts.filter((p) => p.composition === 'unknown').map((p) => p.moduleId)), [detail]);
   const axes = useMemo(() => wallAxes(scene), [scene]);
   const occ = useMemo(() => occlusionInput(scene), [scene]);
   const conflicted = useMemo(() => new Set([...flagged].filter(([, v]) => v === 'FAIL').map(([k]) => k)), [flagged]);
-  const batches = useMemo(() => meshBatches(geo, { conflicted, openingWall: new Map(scene.openings.map((o) => [o.id, o.wallId])) }), [geo, conflicted, scene.openings]);
+  const batches = useMemo(() => meshBatches(rendered, { conflicted, openingWall: new Map(scene.openings.map((o) => [o.id, o.wallId])) }), [rendered, conflicted, scene.openings]);
   const conflictEdges = useMemo(() => moduleEdges(geo, conflicted), [conflicted, geo]);
   const jointEdges = useMemo(() => moduleEdges(geo), [geo]);
   const marks = useMemo(() => moduleMarks(scene), [scene]);
@@ -582,7 +591,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
   const elevWall = preset === 'elevation' ? (wallId ?? axes[0]?.wallId ?? null) : null;
   return (
     <section className="panel flex h-full min-h-0 flex-col gap-2" aria-labelledby="v3d-h" data-testid="studio3d" data-render={mode} data-scene-digest={digest}
-      data-meshes={meshesAttr} data-preset={preset} data-tier={tier} data-context={lost ? 'lost' : 'ok'} data-hidden-walls={hidden.join(',')}>
+      data-meshes={meshesAttr} data-preset={preset} data-tier={tier} data-context={lost ? 'lost' : 'ok'} data-hidden-walls={hidden.join(',')}
+      data-parts={pieces ? detail.parts.reduce((s, p) => s + p.parts.length, 0) : 0} data-parts-unknown={unknownFronts.size}
+      data-part-style={`${partStyle.handle}|${partStyle.gorge ? 'gorge' : '-'}|${partStyle.splashback ? 'credence' : '-'}`}>
       <div className="flex flex-wrap items-center gap-2">
         {onShowPlan && (
           <button type="button" onClick={onShowPlan} data-testid="view3d-plan"
@@ -611,9 +622,10 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
           </div>
         )}
       </div>
-      <p className="text-[11px] text-ko-muted"><span className="max-sm:hidden">Volumes génériques, couleurs neutres : ni rendu photoréaliste, ni matière, ni validation. Glisser : tourner ; molette ou pincement : zoomer ; clic : sélectionner ; clavier : flèches, + et −.</span>
-        <span className="sm:hidden">Volumes génériques indicatifs, sans validation. Glisser : tourner ; pincer : zoomer ; toucher : sélectionner.</span>
+      <p className="text-[11px] text-ko-muted"><span className="max-sm:hidden">Meubles génériques (socle, façades, poignées, plan), couleurs neutres : représentation indicative, ni matière ni validation ; socle, joints et épaisseurs sont des conventions d’affichage. Glisser : tourner ; molette ou pincement : zoomer ; clic : sélectionner ; clavier : flèches, + et −.</span>
+        <span className="sm:hidden">Meubles génériques indicatifs, sans validation. Glisser : tourner ; pincer : zoomer ; toucher : sélectionner.</span>
         {scene.unplaced.length > 0 && <> {scene.unplaced.length} élément(s) non représenté(s) faute de position ou de dimension connue (jamais supposées).</>}
+        {unknownFronts.size > 0 && <> {unknownFronts.size} meuble(s) à composition de façade non renseignée : façade d’un seul tenant, à préciser avec votre concepteur.</>}
         {geo.markers.length > 0 && <> {geo.markers.length} ouverture(s) sans hauteur ou allège connue : repère « à vérifier », aucun trou supposé.</>}
         {mode === 'webgl' && tier > 0 && <> Qualité d’affichage réduite automatiquement ({TIERS[tier].label}) pour rester fluide.</>}</p>
       {mode === 'loading' && <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p>}
@@ -639,7 +651,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
           {scene.modules.map((m, i) => (
             <li key={m.id} data-selected={m.id === selected ? 'true' : undefined}>
               {m.id === selected ? <strong>{m.id} (sélectionné)</strong> : m.id} : {Math.round(m.widthMm)} × {Math.round(m.depthMm)} × {Math.round(m.zMax - m.zMin)} mm, centre ({Math.round(marks[i]!.cx)} ; {Math.round(marks[i]!.cy)}) mm, haut à {Math.round(m.zMax)} mm
-              {flagged.get(m.id) === 'FAIL' ? ' — en conflit' : ''}
+              {flagged.get(m.id) === 'FAIL' ? ' — en conflit' : ''}{unknownFronts.has(m.id) ? ' — composition de façade non renseignée' : ''}
             </li>
           ))}
         </ul>
@@ -697,7 +709,8 @@ function verifHooks(e: Engine) {
       const white = new three.MeshBasicMaterial({ color: 0xffffff });
       const tmp: import('three').BufferGeometry[] = [];
       for (const { mesh, batch } of e.meshes) {
-        if (batch.slot !== 'carcass') continue;
+        // Masque de vérification : toutes les pièces du module sauf les poignées (saillie de style, D-R11-50).
+        if (batch.slot === 'handles') continue;
         for (const r of batch.owners) {
           if (r.ownerId !== ownerId) continue;
           const bg = new three.BufferGeometry();

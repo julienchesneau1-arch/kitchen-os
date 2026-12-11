@@ -47,7 +47,7 @@
 
 | Critère | three.js (retenu en bac à sable) | Solution 3D sous licence (moteur ou SDK de configurateur commercial) |
 |---|---|---|
-| **Coût** | 0 € de licence. Coût = temps de développement (vue L3 : 147 lignes pour `Studio3D.tsx` et 70 pour `three-scene.ts` ; après P3a2 : 754 lignes pour `Studio3D.tsx` et 994 lignes de couches pures `apps/web/lib/scene3d/` hors tests). | **[DONNÉE_MANQUANTE]** : aucun devis demandé, aucun éditeur contacté (interdit sans autorisation). |
+| **Coût** | 0 € de licence. Coût = temps de développement (vue L3 : 147 lignes pour `Studio3D.tsx` et 70 pour `three-scene.ts` ; après P3a2 : 754 lignes pour `Studio3D.tsx` et 994 lignes de couches pures `apps/web/lib/scene3d/` hors tests ; après P3b1 : 766 et 1 385, dont 383 pour `parts.ts`). | **[DONNÉE_MANQUANTE]** : aucun devis demandé, aucun éditeur contacté (interdit sans autorisation). |
 | **Licence** | MIT (vérifiée dans `node_modules/three/package.json` par `[L3-ARCH-02]`) ; version exacte épinglée. | Licence commerciale à négocier ; conditions de redistribution, de volume et de données inconnues. Achat = décision de Julien. |
 | **Export** | Aucun export 3D en L3 : le dossier contient le plan et une vue axonométrique calculée depuis la même scène. Un export glTF serait possible (module MIT de three), sans besoin exprimé. | Formats d’export propres à chaque produit : [DONNÉE_MANQUANTE]. Aucun format privé n’est rétroconçu (règle PRD). |
 | **Fidélité** | Volumes génériques (boîtes), couleurs indicatives, sans matière ni éclairage réaliste. Suffisant pour vérifier une implantation ; insuffisant pour une présentation commerciale photoréaliste. | Rendu réaliste probable, à vérifier sur pièce : [DONNÉE_MANQUANTE]. Risque : une fidélité visuelle supérieure à la fidélité des données (catalogue non validé). |
@@ -82,3 +82,17 @@
 - **Moteur** : three.js 0.187 inchangé, aucune nouvelle dépendance. Deux fonctions d’openPlan3D (MIT, SHA c8097c1) adaptées avec notice (`THIRD_PARTY_NOTICES.md`).
 - Repère inchangé : pièce (x, y, z) → three (x, z, −y), conversion mm → m par une seule échelle de groupe (0,001), sans arrondi.
 
+
+## Amendement P3b1 (11/12/2026, D-R11-50 à D-R11-53)
+
+- **Décision inchangée** : la scène canonique reste la seule source ; les pièces en sont une lecture, jamais un champ du projet.
+- **Nouvelle couche pure `apps/web/lib/scene3d/parts.ts`** (sans three, sans apparence, sans décor, contrôlée par `[PRD-G4-04][L7-3D-11]`) :
+  chaque module est décomposé en pièces typées (socle, caisson, portes, tiroirs, coulissants, façade d’appareil, poignées, gorge,
+  plan de travail, crédence, cuve, verre de plaque, hotte), identifiants stables, surface de matière, sens du fil et provenance
+  (canonique, catalogue, convention d’affichage, style).
+- **Deux niveaux en 3D** : l’enveloppe (`sceneGeometry3d`) reste la référence de vérification, de sélection, de cadrage, des joints
+  et du repli SVG ; le rendu dessine les pièces (`detailedGeometry`). `?pieces3d=0` rend les enveloppes de P3a2 sur le même build.
+- **Valeurs** : socle, épaisseurs, joints, plan de travail, poignées et pondération des rangées sont des conventions d’affichage
+  déclarées (H-40 à H-45), jamais des cotes de fabrication. Une composition inconnue donne une façade d’un seul tenant annoncée par
+  un texte ; aucun tiroir n’est inventé (D-R11-52, question à Julien).
+- **Aucune dépendance ajoutée** : three.js 0.187 inchangé ; aucun code tiers copié.

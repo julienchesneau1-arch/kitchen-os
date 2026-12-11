@@ -14,7 +14,8 @@ import { pointInPolygon } from '@kitchenos/geometry';
 import { STORAGE_KEY } from './helpers';
 
 const VIEW_KEY = 'kitchenos.studio.view3d';
-const SHOTS = 'evidence/screenshots/p3a2';
+// Captures vivantes (régénérées à chaque recette) ; celles de P3a2 restent figées dans `evidence/screenshots/p3a2/` (e69a5bb).
+const SHOTS = 'evidence/screenshots/p3';
 mkdirSync(SHOTS, { recursive: true });
 
 type Region = { minX: number; minY: number; maxX: number; maxY: number };
