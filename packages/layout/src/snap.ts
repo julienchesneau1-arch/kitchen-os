@@ -74,8 +74,22 @@ export function wallCandidates(frames: readonly (WallFrame | null)[], m: Mod, ce
     const along = dot(rel, f.dir);
     const d = Math.abs(dot(rel, f.inward) - m.depthMm / 2);
     if (d > maxMm || along < 0 || along > f.lengthMm || m.widthMm > f.lengthMm) return;
-    const off = Math.round(Math.min(Math.max(along - m.widthMm / 2, 0), Math.floor(f.lengthMm) - m.widthMm));
-    out.push({ kind: 'wall', ref: `wall:${i}`, pose: placeOnWall(f, off, 0, m.widthMm), distanceMm: d, order: start + out.length });
+    // Mur oblique : `placeOnWall` arrondit l'origine au mm entier vers la pièce, ce qui la décale jusqu'à ~1,5 mm le long
+    // du mur ; recalculer `off` depuis ce centre pouvait gagner 1 mm par ré-aimantage (dérive, L6-SNAP-02). On retient,
+    // parmi les abscisses voisines, la pose dont le centre est le plus proche du centre brut : une pose déjà adossée se
+    // retrouve donc elle-même (point fixe). Départage : écart quantifié au µm, puis abscisse la plus proche de l'idéal.
+    const maxOff = Math.floor(f.lengthMm) - m.widthMm;
+    const ideal = Math.min(Math.max(along - m.widthMm / 2, 0), maxOff);
+    let pose: Placement | null = null;
+    let best = Infinity;
+    for (let k = -2; k <= 2; k++) {
+      const off = Math.min(Math.max(Math.round(ideal) + k, 0), maxOff);
+      const p = placeOnWall(f, off, 0, m.widthMm);
+      const c = poseCentre(m, p);
+      const e = Math.round(Math.hypot(c.x - centre.x, c.y - centre.y) * 1e3) * 1e3 + Math.abs(off - ideal);
+      if (e < best) { best = e; pose = p; }
+    }
+    out.push({ kind: 'wall', ref: `wall:${i}`, pose: pose!, distanceMm: d, order: start + out.length });
   });
   return out;
 }

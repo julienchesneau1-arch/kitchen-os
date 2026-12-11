@@ -1,5 +1,5 @@
 $ npm audit --json
-# exit=0 durée=368 ms
+# exit=0 durée=364 ms
 
 {
   "auditReportVersion": 2,

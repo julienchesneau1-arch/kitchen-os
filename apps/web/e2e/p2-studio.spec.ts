@@ -252,3 +252,91 @@ test.describe('écran tactile (émulation Chromium, pas un appareil réel)', () 
     await page.screenshot({ path: `${SHOTS}/p2-tactile.png`, fullPage: true });
   });
 });
+
+/** Cotes affichées sur le plan pour le module sélectionné : côté → valeur (mm). */
+async function dimValues(page: Page): Promise<Record<string, string>> {
+  return page.getByTestId('dims').evaluate((g) => Object.fromEntries([...g.querySelectorAll('[data-testid^="dim-"]')]
+    .map((el) => [el.getAttribute('data-testid')!, el.getAttribute('data-value')!])));
+}
+
+async function stableDigest(page: Page): Promise<string> {
+  const plan = page.getByTestId('studio-plan');
+  await expect(plan).toHaveAttribute('data-scene-digest', /^sha256:/);
+  return (await plan.getAttribute('data-scene-digest'))!;
+}
+
+test('[L6-E2E-06][V9-S01][V7-08] largeur saisie au clavier : annuler / rétablir, puis rechargement — cotes 2D et empreinte de scène identiques', async ({ page }) => {
+  await openStudio(page);
+  await addOnWall(page, 1000);
+  const m = mod(page, 'mod-1');
+  await m.click();
+  await expect(page.getByTestId('inspector')).toBeVisible();
+  const before = { dims: await dimValues(page), digest: await stableDigest(page) };
+  expect(before.dims['dim-left']).toBe('1000');
+  // Clavier seul : ouvrir « Dimensions », saisir 800, valider par Entrée.
+  await page.getByText('Dimensions (modifier = « à valider »)').click();
+  const w = page.getByTestId('insp-w');
+  await w.focus();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('800');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('studio-message')).toHaveText('Dimensions : fait.');
+  await expect(page.getByTestId('dim-right')).toHaveAttribute('data-value', String(Number(before.dims['dim-right']) - 200));
+  await expect(page.getByTestId('dim-left')).toHaveAttribute('data-value', '1000'); // le coin d'origine ne bouge pas
+  await expect(page.getByTestId('studio-plan')).not.toHaveAttribute('data-scene-digest', before.digest);
+  const after = { dims: await dimValues(page), digest: await stableDigest(page) };
+  // Annuler : largeur, cotes et empreinte reviennent exactement ; rétablir : idem vers 800.
+  await page.getByTestId('studio-undo').click();
+  await expect(w).toHaveValue('600');
+  await expect(page.getByTestId('studio-plan')).toHaveAttribute('data-scene-digest', before.digest);
+  expect(await dimValues(page)).toEqual(before.dims);
+  await page.getByTestId('studio-redo').click();
+  await expect(w).toHaveValue('800');
+  await expect(page.getByTestId('studio-plan')).toHaveAttribute('data-scene-digest', after.digest);
+  expect(await dimValues(page)).toEqual(after.dims);
+  // Rechargement : même projection 2D et même empreinte (projet relu depuis le stockage local).
+  await expect(page.getByTestId('save-state')).toHaveAttribute('data-state', 'saved');
+  await page.reload();
+  await expect(page.getByTestId('studio')).toBeVisible();
+  await mod(page, 'mod-1').click();
+  await expect(page.getByTestId('insp-w')).toHaveValue('800');
+  expect(await stableDigest(page)).toBe(after.digest);
+  expect(await dimValues(page)).toEqual(after.dims);
+});
+
+test('[L6-E2E-07][V9-S03][V9-S01] mur oblique (F04) : cote dos = distance analytique au mur, saisie 50 mm jamais en deçà', async ({ page }) => {
+  await freshRoom(page);
+  await loadFixture(page, 'F04_TRAPEZOID');
+  await page.getByRole('link', { name: '4. Studio' }).click();
+  await expect(page.getByTestId('studio')).toBeVisible();
+  await studioAddTab(page);
+  await page.getByTestId('palette-variant').selectOption('gen-base-600');
+  await page.getByTestId('palette-wall').selectOption('3'); // mur 4 : de (700, 2400) à (0, 0), oblique
+  await page.getByTestId('palette-offset').fill('800');
+  await page.getByTestId('palette-add').click();
+  await expect(page.getByTestId('studio-message')).toHaveText('Ajout : fait.');
+  const m = mod(page, 'mod-1');
+  await m.click();
+  const back = page.getByTestId('dim-back');
+  await expect(back).toHaveAttribute('data-target', 'wall:w4');
+  // Oracle indépendant : distance des deux coins arrière à la droite du mur, normale intérieure (repère du plan).
+  const oracle = async (): Promise<number> => {
+    const [x, y, r] = await Promise.all(['data-x', 'data-y', 'data-rot'].map(async (a) => Number(await m.getAttribute(a))));
+    const t = (r! * Math.PI) / 180;
+    const n = { x: 2400 / 2500, y: -700 / 2500 }; // normale intérieure du mur (700,2400)→(0,0)
+    const dist = (px: number, py: number) => (px - 700) * n.x + (py - 2400) * n.y;
+    return Math.min(dist(x!, y!), dist(x! + 600 * Math.cos(t), y! + 600 * Math.sin(t)));
+  };
+  const v0 = Number(await back.getAttribute('data-value'));
+  expect(Math.abs(v0 - (await oracle()))).toBeLessThanOrEqual(0.001);
+  expect(v0).toBeGreaterThanOrEqual(0); // adossé : contact, jamais derrière le mur (arrondi vers la pièce)
+  expect(v0).toBeLessThan(1.5);
+  await page.getByTestId('cote-back').fill('50');
+  await page.getByTestId('cote-back').press('Enter');
+  await expect(page.getByTestId('studio-message')).toHaveText(/^Cote : 50 mm/);
+  const v1 = Number(await back.getAttribute('data-value'));
+  expect(Math.abs(v1 - (await oracle()))).toBeLessThanOrEqual(0.001);
+  expect(v1).toBeGreaterThanOrEqual(50);
+  expect(v1).toBeLessThan(51.5);
+  await page.screenshot({ path: `${SHOTS}/p2-cote-mur-oblique.png`, fullPage: true });
+});
