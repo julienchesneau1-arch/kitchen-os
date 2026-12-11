@@ -8,9 +8,9 @@ const ROOT = new URL('../../..', import.meta.url).pathname;
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
 
 describe('règles métier configurables', () => {
-  it('[L5-BIZ-01] registre : 8 règles issues des questions ouvertes, toutes NON VALIDÉES et non configurées ; exigences liées existantes', () => {
+  it('[L5-BIZ-01] registre : 9 règles issues des questions ouvertes, toutes NON VALIDÉES et non configurées ; exigences liées existantes', () => {
     const rules = Object.values(DEFAULT_BUSINESS_RULES);
-    expect(rules.map((r) => r.id)).toEqual(['BR-DIM-USAGE', 'BR-SIDE-FINISH', 'BR-FILLER', 'BR-CORNER-PLAN', 'BR-HEIGHTS-PLINTH', 'BR-DEPTH-660', 'BR-WORKTOP', 'BR-PRICING']);
+    expect(rules.map((r) => r.id)).toEqual(['BR-DIM-USAGE', 'BR-SIDE-FINISH', 'BR-FILLER', 'BR-CORNER-PLAN', 'BR-HEIGHTS-PLINTH', 'BR-DEPTH-660', 'BR-WORKTOP', 'BR-PRICING', 'BR-FRONT-COMPOSITION']);
     for (const r of rules) expect([r.status, r.value, r.owner, r.validatedBy, r.decisionRef]).toEqual(['NOT_VALIDATED', null, 'Julien', null, null]);
     expect(ruleIntegrityIssues(DEFAULT_BUSINESS_RULES)).toEqual([]);
     const ids = new Set(readFileSync(join(ROOT, 'docs/requirements.csv'), 'utf8').split('\n').map((l) => l.split(';')[0]));

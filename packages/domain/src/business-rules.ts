@@ -18,7 +18,8 @@ export type BusinessRuleId =
   | 'BR-HEIGHTS-PLINTH'
   | 'BR-DEPTH-660'
   | 'BR-WORKTOP'
-  | 'BR-PRICING';
+  | 'BR-PRICING'
+  | 'BR-FRONT-COMPOSITION';
 
 export type BusinessRuleStatus = 'NOT_VALIDATED' | 'VALIDATED';
 
@@ -57,6 +58,7 @@ export const DEFAULT_BUSINESS_RULES: BusinessRuleConfig = Object.freeze({
   'BR-DEPTH-660': open('BR-DEPTH-660', 'Disponibilité de la profondeur 660 par référence ; largeurs spéciales ?', ['R9 QUESTIONS_METIER Q6'], ['R9-CAT07']),
   'BR-WORKTOP': open('BR-WORKTOP', 'Plan de travail en L / U : règles de coupe, de jonction et de retour ?', ['Q-R11-02'], ['V9-S20']),
   'BR-PRICING': open('BR-PRICING', 'Tarifs autorisés et droits d’usage des catalogues ?', ['R9 QUESTIONS_METIER Q7', 'Q-R11-02'], ['V9-S21', 'R9-CAT10']),
+  'BR-FRONT-COMPOSITION': open('BR-FRONT-COMPOSITION', 'Compositions génériques de façades à proposer au particulier par famille et largeur (vantail mini / maxi, tiroirs autorisés), et proportions d’affichage des rangées ?', ['Julien 11/12 (D-R11-52 : composition générique choisie par le particulier, validation finale par le professionnel)', 'H-44', 'H-46'], ['PRD-G5-01']),
 });
 
 export type RuleState = 'UNSET' | 'CONFIGURED_NOT_VALIDATED' | 'VALIDATED';

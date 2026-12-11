@@ -3,10 +3,10 @@
  * redimensionner, supprimer un module ; débord du plan de travail. Aucune opération ne touche aux murs, ouvertures
  * ou éléments fixes. Toute position est arrondie au mm, toute rotation au centième de degré (contrat du modèle).
  */
-import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
+import type { CompositionId, HandleSystem, PlacedModule, ProjectContent } from '@kitchenos/domain';
 import { known, LIMITS, provenance, unknown } from '@kitchenos/domain';
 import type { Catalog, CatalogVariant } from '@kitchenos/catalog';
-import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/catalog';
+import { checkComposition, compositionPolicy, frontFromComposition, GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/catalog';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
 import { rigid, sub, vec } from '@kitchenos/geometry';
 import { localToRoom, placeOnWall, wallCandidates } from '@kitchenos/layout';
@@ -99,8 +99,43 @@ export function setDims(c: ProjectContent, id: string, dims: Partial<Dims>): Edi
       if (!Number.isInteger(v) || v < min || v > LIMITS.maxHeightMm) return `${k} : entier en mm attendu (${min} à ${LIMITS.maxHeightMm}).`;
     }
     const spanToMm = Math.min(m.front.spanToMm, next.widthMm);
-    return { ...m, ...next, front: { ...m.front, spanFromMm: Math.min(m.front.spanFromMm, spanToMm - 1), spanToMm } };
+    const front = { ...m.front, spanFromMm: Math.min(m.front.spanFromMm, spanToMm - 1), spanToMm };
+    // Composition choisie : débattement re-dérivé de la nouvelle portée (jamais conservé faux) ; une composition
+    // devenue hors plage reste choisie et R-LAY-013 la signale (aucune suppression silencieuse).
+    // Une composition n'existe que sur une portée complète (compositionTarget) : la portée suit la largeur.
+    const comp = m.front.composition;
+    if (!comp) return { ...m, ...next, front };
+    const full = { ...m.front, spanFromMm: 0, spanToMm: next.widthMm };
+    return { ...m, ...next, front: frontFromComposition({ widthMm: next.widthMm, front: full }, comp.id, m.front.clearanceMm.provenance.enteredAt) };
   });
+}
+
+/**
+ * Composition générique de façade (D-R11-52) : constructif, passe par le modèle canonique. `null` rend la façade de
+ * la variante (ou « non renseignée »). Combinaison incompatible → refus motivé, jamais d'ajustement.
+ */
+export function setFrontComposition(c: ProjectContent, id: string, compositionId: CompositionId | null, at: string, catalog: Catalog = GENERIC_CATALOG): Edit {
+  return patch(c, id, (m) => {
+    if (compositionId === null) {
+      if (!m.front.composition) return 'Aucune composition choisie sur ce module.';
+      const v = m.catalogRef ? variantById(catalog, m.catalogRef.variantId) : null;
+      if (v) {
+        const base = moduleFromVariant({ catalog, variant: v, id: m.id, at, placement: { xMm: m.xMm, yMm: m.yMm, rotationDeg: m.rotationDeg } });
+        if (v.widthMm === m.widthMm) return { ...m, front: base.front };
+      }
+      const { composition: _c, ...front } = m.front;
+      return { ...m, front };
+    }
+    const check = checkComposition(m, compositionId, compositionPolicy().policy);
+    if (!check.ok) return check.reason;
+    return { ...m, front: frontFromComposition(m, compositionId, at) };
+  });
+}
+
+/** Système de prise (constructif, D-R11-54) ; null = non renseigné (convention d'affichage barre, H-43). */
+export function setFrontSystem(c: ProjectContent, handle: HandleSystem | null): ProjectContent {
+  const { frontSystem: _f, ...layout } = c.layout;
+  return { ...c, layout: handle === null ? layout : { ...layout, frontSystem: { handle, source: 'user_generic' } } };
 }
 
 /** Change la variante en conservant l'identifiant et la position du module. */

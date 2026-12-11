@@ -10,7 +10,7 @@
 import type { Layout, Opening, PlacedModule, ProjectContent, Room } from '@kitchenos/domain';
 import { valueOrNull } from '@kitchenos/domain';
 import type { Catalog } from '@kitchenos/catalog';
-import { findVariant, matchesVariant } from '@kitchenos/catalog';
+import { checkComposition, compositionById, compositionPolicy, DRAWER_TRAVEL_MM, findVariant, GENERIC_PROPORTIONS_NOTE, HANDLE_SYSTEM_LABELS, hasDrawerRows, matchesVariant } from '@kitchenos/catalog';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
 import {
   add, clipHalfPlane, convexPenetrationMm, distance, distanceToBoundary, distanceToConvex, dot, intervalsOverlap, pointInPolygon, scale, sub, vec,
@@ -368,7 +368,9 @@ const LAY_DOOR_SWING: LayoutRuleDefinition = {
  * - tiroirs : rectangle de course = volume exact ;
  * - porte : quart(s) de disque exact(s) — 1 vantail (débattement = largeur ouvrante, charnière non documentée :
  *   les deux côtés sont possibles) ou 2 vantaux (débattement = demi-largeur, charnières aux extrémités) ;
- * - autre combinaison : seul le rectangle conservatif est connu → un contact ne vaut jamais FAIL, seulement UNKNOWN.
+ * - autre combinaison : seul le rectangle conservatif est connu → un contact ne vaut jamais FAIL, seulement UNKNOWN ;
+ * - composition générique MIXTE (tiroir + portes, D-R11-52, v1.2.0) : union du balayage des vantaux et du rectangle de
+ *   course des tiroirs (`DRAWER_TRAVEL_MM`) ; sans composition, comportement 1.1.0 inchangé.
  */
 type Sweep =
   | { readonly kind: 'rect' | 'envelope'; readonly zone: readonly Vec2[]; readonly zonePose: ReturnType<typeof frontZonePose> }
@@ -400,7 +402,7 @@ function sweepIntrusion(sw: Sweep, poly: readonly Vec2[]): { certain: number; po
 }
 
 const LAY_FRONT: LayoutRuleDefinition = {
-  id: 'R-LAY-007', version: '1.1.0', category: 'geometry',
+  id: 'R-LAY-007', version: '1.2.0', category: 'geometry',
   title: 'La façade peut s’ouvrir entièrement (débattement connu)',
   source: 'Géométrie déterministe ; débattement = donnée de variante (à valider, CAT-01) ; inconnu → jamais PASS (Atelier 03, M03-05) ; balayage exact ou enveloppe conservative (D-R11-14)', sourceStatus: 'DETERMINISTIC_GEOMETRY',
   requiredData: ['layout.modules[].front'],
@@ -416,6 +418,13 @@ const LAY_FRONT: LayoutRuleDefinition = {
         continue;
       }
       const sw = frontSweep(m, c);
+      // Composition mixte : les tiroirs balayent leur rectangle de course en plus des vantaux (union).
+      const comp = m.front.composition;
+      const sweeps: Sweep[] = [sw];
+      if (comp && m.front.kind === 'door' && hasDrawerRows(comp.id)) {
+        const zonePose = frontZonePose(m, DRAWER_TRAVEL_MM);
+        sweeps.push({ kind: 'rect', zone: footprint(zonePose), zonePose });
+      }
       // Cibles : modules et éléments fixes qui recoupent la hauteur de la façade, puis les murs.
       const targets: { label: string; poly: readonly Vec2[]; vert: Grade }[] = [];
       for (const o of ctx.pre.modules) {
@@ -436,20 +445,22 @@ const LAY_FRONT: LayoutRuleDefinition = {
         if (rank(gc) > rank(certain.g) || (rank(gc) === rank(certain.g) && depthC > certain.depth)) certain = { g: gc, depth: depthC, against: label };
         if (rank(gp) > rank(possible.g) || (rank(gp) === rank(possible.g) && depthP > possible.depth)) possible = { g: gp, depth: depthP, against: label };
       };
-      for (const t of targets) {
-        const x = sweepIntrusion(sw, t.poly);
-        take(x.certain, x.possible, t.vert, t.label);
-      }
-      if (ctx.pre.polygon) {
-        const poly = ctx.pre.polygon;
-        if (sw.kind === 'door') {
-          for (let i = 0; i < poly.length; i++) {
-            const x = sweepIntrusion(sw, [poly[i]!, poly[(i + 1) % poly.length]!]);
-            take(x.certain, x.possible, 'collision', 'le mur');
+      for (const s of sweeps) {
+        for (const t of targets) {
+          const x = sweepIntrusion(s, t.poly);
+          take(x.certain, x.possible, t.vert, t.label);
+        }
+        if (ctx.pre.polygon) {
+          const poly = ctx.pre.polygon;
+          if (s.kind === 'door') {
+            for (let i = 0; i < poly.length; i++) {
+              const x = sweepIntrusion(s, [poly[i]!, poly[(i + 1) % poly.length]!]);
+              take(x.certain, x.possible, 'collision', 'le mur');
+            }
+          } else {
+            const wall = outsideRoomMm(s.zone, poly, s.zonePose);
+            take(s.kind === 'rect' ? wall : 0, wall, 'collision', 'le mur');
           }
-        } else {
-          const wall = outsideRoomMm(sw.zone, poly, sw.zonePose);
-          take(sw.kind === 'rect' ? wall : 0, wall, 'collision', 'le mur');
         }
       }
       if (certain.g === 'collision') {
@@ -463,7 +474,8 @@ const LAY_FRONT: LayoutRuleDefinition = {
         out.push(res(this, 'UNKNOWN', 'warning', modSubject(m), `${m.label} : ${why} ${possible.against} (${fmt(possible.depth)} mm) — à vérifier, ni validé ni refusé.`,
           { measure: mm(possible.depth), evidence: [ev(ctx, m)], alternatives: ['Renseigner le côté de charnière', 'Déplacer le module ou l’objet en vis-à-vis'] }));
       } else {
-        out.push(res(this, 'PASS', 'info', modSubject(m), `${m.label} : façade dégagée sur ${c} mm (débattement de variante, à valider).`, { evidence: [ev(ctx, m)] }));
+        const extra = sweeps.length > 1 ? ` et ${DRAWER_TRAVEL_MM} mm de course de tiroir` : '';
+        out.push(res(this, 'PASS', 'info', modSubject(m), `${m.label} : façade dégagée sur ${c} mm${extra} (débattement ${comp ? 'de composition générique' : 'de variante'}, à valider).`, { evidence: [ev(ctx, m)] }));
       }
     }
     return out;
@@ -652,10 +664,49 @@ const LAY_CORNER: LayoutRuleDefinition = {
   },
 };
 
+/* ------------------------------- R-LAY-013 : choix génériques de façades ------------------------------- */
+
+
+/**
+ * Composition et système de prise choisis par l'utilisateur (D-R11-52, D-R11-54) : jamais PASS (choix générique,
+ * validation finale par le concepteur dans son catalogue). Aucun résultat tant que rien n'est choisi.
+ */
+const LAY_FRONT_CHOICE: LayoutRuleDefinition = {
+  id: 'R-LAY-013', version: '1.0.0', category: 'completeness',
+  title: 'Façades : composition générique et système de prise choisis, à valider par le concepteur',
+  source: 'Julien 11/12 (D-R11-52 : composition générique ≠ référence certifiée ; incidence dimensionnelle des poignées et gorges) ; H-44, H-46 ; BR-FRONT-COMPOSITION, BR-DIM-USAGE', sourceStatus: 'DECLARED_PRD',
+  requiredData: ['layout.modules[].front.composition', 'layout.frontSystem'],
+  evaluate(ctx) {
+    const out: RuleResult[] = [];
+    const pol = compositionPolicy();
+    for (const { m } of ctx.pre.modules) {
+      const comp = m.front.composition;
+      if (!comp) continue;
+      const label = compositionById(comp.id).label;
+      const check = checkComposition(m, comp.id, pol.policy);
+      out.push(check.ok
+        ? res(this, 'UNKNOWN', 'info', modSubject(m), `${m.label} : composition générique « ${label} » choisie. ${GENERIC_PROPORTIONS_NOTE}.`,
+            { evidence: [`${ev(ctx, m)}.front.composition`] })
+        : res(this, 'UNKNOWN', 'warning', modSubject(m), `${m.label} : composition « ${label} » hors des compatibilités proposées (${check.reason}) — conservée, à revoir avec votre concepteur (${pol.label}).`,
+            { evidence: [`${ev(ctx, m)}.front.composition`, `${ev(ctx, m)}.widthMm`], alternatives: ['Choisir une composition compatible', 'Faire valider par le concepteur'] }));
+    }
+    const fs = ctx.layout.frontSystem;
+    if (fs) {
+      const subject = { kind: 'room' as const, id: ctx.room.id };
+      out.push(fs.handle === 'gorge'
+        ? res(this, 'UNKNOWN', 'warning', subject, 'Système sans poignée (gorge) choisi : hauteurs de façades et de plan à valider avec votre concepteur (BR-DIM-USAGE ; données fabricants R12 en attente). Aucune cote modifiée.',
+            { evidence: ['layout.frontSystem'], alternatives: ['Garder des poignées', 'Faire valider le système par le concepteur'] })
+        : res(this, 'UNKNOWN', 'info', subject, `Système de prise « ${HANDLE_SYSTEM_LABELS[fs.handle].toLowerCase()} » choisi : modèle et saillie réels à valider avec votre concepteur.`,
+            { evidence: ['layout.frontSystem'] }));
+    }
+    return out;
+  },
+};
+
 export const LAYOUT_RULESET = Object.freeze({
   id: 'kitchenos-layout',
-  version: '0.2.0-P1',
-  rules: [LAY_BOUNDS, LAY_OVERLAP, LAY_OBSTACLES, LAY_DOORWAY, LAY_DOOR_SWING, LAY_WINDOW, LAY_FRONT, LAY_PASSAGE, LAY_CATALOG, LAY_SINK, LAY_CEILING, LAY_CORNER] as readonly LayoutRuleDefinition[],
+  version: '0.3.0-P3b2',
+  rules: [LAY_BOUNDS, LAY_OVERLAP, LAY_OBSTACLES, LAY_DOORWAY, LAY_DOOR_SWING, LAY_WINDOW, LAY_FRONT, LAY_PASSAGE, LAY_CATALOG, LAY_SINK, LAY_CEILING, LAY_CORNER, LAY_FRONT_CHOICE] as readonly LayoutRuleDefinition[],
 });
 
 export function evaluateLayout(content: Pick<ProjectContent, 'room' | 'layout'>, analysis: RoomAnalysis, params: RuleParams, catalog: Catalog): RuleResult[] {

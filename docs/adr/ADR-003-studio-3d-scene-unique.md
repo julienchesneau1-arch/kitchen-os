@@ -96,3 +96,20 @@
   déclarées (H-40 à H-45), jamais des cotes de fabrication. Une composition inconnue donne une façade d’un seul tenant annoncée par
   un texte ; aucun tiroir n’est inventé (D-R11-52, question à Julien).
 - **Aucune dépendance ajoutée** : three.js 0.187 inchangé ; aucun code tiers copié.
+
+## Amendement P3b2a (11/12/2026, D-R11-52 à D-R11-56) : couches géométrie / construction / apparence / textures
+
+- **Décision inchangée** : la scène canonique reste la seule source ; la 3D, la 2D, la nomenclature et le PDF en sont des lectures.
+- **Quatre couches séparées** (préparent le Surface Engine R4 sans l’implémenter) :
+  1. *géométrie canonique* : murs, ouvertures, enveloppes des modules — seule entrée de `geometryHash` ;
+  2. *construction* : choix constructifs de l’utilisateur portés par le modèle et vérifiés par les règles — composition générique
+     de façade (`front.composition`), système de prise (`layout.frontSystem`) ; plus tard épaisseurs réelles, chants, découpes (R4) ;
+  3. *apparence* : intentions esthétiques (`content.presentation`, P3b2b) — aspect, finition, veinage, lumière ; aucun effet sur les
+     couches 1 et 2 ;
+  4. *textures* : ressources graphiques et paliers de qualité (P3b2b), registre de licence et d’empreinte obligatoire.
+- `parts.ts` lit la couche 2 : rangées de la composition (provenance `user_generic`, note « proportions génériques ») prioritaires
+  sur le catalogue universel ; style de poignée dérivé du système de prise, l’URL de recette gardant la priorité.
+- Un aspect ne porte jamais d’épaisseur, de produit ni d’usage ; une épaisseur affichée reste une convention (H-41, H-42) tant que la
+  couche 2 ne la porte pas.
+- **Aucune dépendance ajoutée.**
+

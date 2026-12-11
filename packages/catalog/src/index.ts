@@ -76,6 +76,10 @@ export const FORBIDDEN_CATALOG_KEYS: readonly string[] = Object.freeze([
 const DOOR = 'Largeur de vantail = largeur du module (1 vantail) — géométrie, à valider';
 const DOOR2 = 'Largeur de vantail = largeur / 2 (2 vantaux) — géométrie, à valider';
 const DRAWER = 'Course de tiroir supposée 500 mm (proposition CTO) — à valider';
+/** Course de tiroir supposée (proposition CTO, à valider) : seule source, réutilisée par les compositions génériques. */
+export const DRAWER_TRAVEL_MM = 500;
+/** Justifications des débattements génériques (mêmes textes que les variantes). */
+export const FRONT_BASIS = Object.freeze({ door: DOOR, door2: DOOR2, drawer: DRAWER });
 const APPLIANCE = 'Débattement d’appareil inconnu : dépend du modèle choisi (jamais supposé)';
 const NONE = 'Sans façade ouvrante';
 
@@ -91,7 +95,7 @@ const v = (
 const CORNER = 'Angle : partie aveugle de 600 mm (devant laquelle passe la ligne perpendiculaire), porte de 300 mm — proposition CTO, à valider';
 const door = (w: number) => ({ kind: 'door' as const, clearanceMm: w, clearanceBasis: DOOR, spanFromMm: 0, spanToMm: w });
 const door2 = (w: number) => ({ kind: 'door' as const, clearanceMm: w / 2, clearanceBasis: DOOR2, spanFromMm: 0, spanToMm: w });
-const drawers = (w: number) => ({ kind: 'drawers' as const, clearanceMm: 500, clearanceBasis: DRAWER, spanFromMm: 0, spanToMm: w });
+const drawers = (w: number) => ({ kind: 'drawers' as const, clearanceMm: DRAWER_TRAVEL_MM, clearanceBasis: DRAWER, spanFromMm: 0, spanToMm: w });
 const appliance = (w: number) => ({ kind: 'appliance_door' as const, clearanceMm: null, clearanceBasis: APPLIANCE, spanFromMm: 0, spanToMm: w });
 const none = (w: number) => ({ kind: 'none' as const, clearanceMm: null, clearanceBasis: NONE, spanFromMm: 0, spanToMm: w });
 
@@ -267,3 +271,4 @@ export function moduleFromVariant(args: {
 }
 
 export * from './universal';
+export * from './compositions';

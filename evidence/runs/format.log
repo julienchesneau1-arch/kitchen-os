@@ -1,5 +1,5 @@
 $ node scripts/format-check.mjs
-# exit=0 durée=94 ms
+# exit=0 durée=68 ms
 
-format-check : 254 fichiers, 0 écart(s).
+format-check : 260 fichiers, 0 écart(s).
 

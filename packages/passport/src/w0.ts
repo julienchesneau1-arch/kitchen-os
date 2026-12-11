@@ -10,7 +10,7 @@
  */
 import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
 import { canonicalJson, revisionIdOf, sha256Hex, valueOrNull } from '@kitchenos/domain';
-import { GENERIC_CATALOG, variantById } from '@kitchenos/catalog';
+import { compositionById, GENERIC_CATALOG, GENERIC_TO_VALIDATE, HANDLE_SYSTEM_LABELS, variantById } from '@kitchenos/catalog';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { ExteriorDimensions, ModuleSymbol, Scene } from '@kitchenos/layout';
 import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, openingSwingSymbols, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
@@ -26,7 +26,8 @@ import { W0_COMPATIBILITY, W0_NOT_COMPATIBLE_LIMITATION, W0_TARGETS } from './w0
 
 export const W0_MANIFEST_FORMAT = 'kitchenos.w0-manifest/1' as const;
 export const W0_PROJECT_FORMAT = 'kitchenos.project/1' as const;
-export const W0_BOM_FORMAT = 'kitchenos.bom-fonctionnelle/1' as const;
+/** /2 (P3b2a, D-R11-55) : colonnes `composition_facade` et `systeme_prise` ajoutées en fin de ligne. */
+export const W0_BOM_FORMAT = 'kitchenos.bom-fonctionnelle/2' as const;
 
 export type MappingStatus = 'EXACT' | 'APPROXIMATE' | 'OMITTED' | 'UNSUPPORTED' | 'UNKNOWN';
 export type W0Role = 'pdf' | 'plan_svg' | 'view_3d_png' | 'bom_csv' | 'project_json';
@@ -199,7 +200,19 @@ export function planSvg(scene: Scene, revisionId: string, sceneDigest: string, t
 export const BOM_COLUMNS = [
   'revision_id', 'ligne', 'module_id', 'famille', 'libelle', 'variante_generique', 'largeur_mm', 'profondeur_mm', 'hauteur_mm',
   'hauteur_pose_mm', 'mur', 'position_mm', 'x_mm', 'y_mm', 'rotation_deg', 'etat', 'origine', 'reference_fabricant', 'statut_dimensions',
+  'composition_facade', 'systeme_prise',
 ] as const;
+
+/** Composition générique choisie (D-R11-52) : libellé + « générique, à valider » ; absente = NON_RENSEIGNEE (jamais supposée). */
+export function compositionCell(m: PlacedModule): string {
+  const c = m.front.kind === 'none' || m.front.kind === 'open' ? undefined : m.front.composition;
+  return c ? `${compositionById(c.id).label} (${GENERIC_TO_VALIDATE})` : 'NON_RENSEIGNEE';
+}
+/** Système de prise choisi pour toute la cuisine (D-R11-54) ; absent = NON_RENSEIGNE. */
+export function handleSystemCell(content: ProjectContent): string {
+  const s = content.layout.frontSystem;
+  return s ? `${HANDLE_SYSTEM_LABELS[s.handle]} (${GENERIC_TO_VALIDATE})` : 'NON_RENSEIGNE';
+}
 
 function dimsStatus(m: PlacedModule): string {
   const v = m.catalogRef ? variantById(GENERIC_CATALOG, m.catalogRef.variantId) : null;
@@ -217,10 +230,11 @@ export function bomCsv(content: ProjectContent, revisionId: string, frames: Retu
       revisionId, String(i + 1), m.id, m.family, m.label, m.catalogRef?.variantId ?? 'AUCUNE', String(m.widthMm), String(m.depthMm), String(m.heightMm),
       String(m.elevationMm), att ? walls[att.wallIndex]?.label ?? `mur ${att.wallIndex + 1}` : 'libre', att ? String(att.offsetMm) : 'NON_APPLICABLE',
       String(m.xMm), String(m.yMm), String(m.rotationDeg), m.state === 'existing' ? 'existant' : 'projeté', m.provenance.sourceType, 'NON_ATTRIBUEE', dimsStatus(m),
+      compositionCell(m), handleSystemCell(content),
     ];
   });
   const over = valueOrNull(content.layout.worktopOverhangMm);
-  const extra = [[revisionId, String(rows.length + 1), 'plan-de-travail', 'worktop', 'Débord du plan de travail', 'AUCUNE', 'INCONNU', over === null ? 'INCONNU' : String(over), 'INCONNU', 'INCONNU', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'projeté', content.layout.worktopOverhangMm.provenance.sourceType, 'NON_ATTRIBUEE', 'longueur et épaisseur non modélisées : à relever']];
+  const extra = [[revisionId, String(rows.length + 1), 'plan-de-travail', 'worktop', 'Débord du plan de travail', 'AUCUNE', 'INCONNU', over === null ? 'INCONNU' : String(over), 'INCONNU', 'INCONNU', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'NON_APPLICABLE', 'projeté', content.layout.worktopOverhangMm.provenance.sourceType, 'NON_ATTRIBUEE', 'longueur et épaisseur non modélisées : à relever', 'NON_APPLICABLE', 'NON_APPLICABLE']];
   const userCols = new Set([4, 10]);
   const line = (cells: readonly string[]) => cells.map((c, i) => csvField(c, userCols.has(i))).join(';');
   return `﻿${[line(BOM_COLUMNS), ...[...rows, ...(content.layout.modules.length ? extra : [])].map(line)].join('\r\n')}\r\n`;
@@ -238,13 +252,17 @@ const LIMITATIONS: readonly string[] = Object.freeze([
 function mappingOf(content: ProjectContent, hasPlan: boolean, hasPng: boolean, unknownPaths: readonly string[]): W0Manifest['mapping'] {
   const unk = (prefix: string) => unknownPaths.some((p) => p.startsWith(prefix));
   const withheld = content.sources.files.some((f) => !f.shareWithRecipient) || content.sources.inspirations.some((i) => !i.shareWithRecipient);
+  const fronts = content.layout.frontSystem !== undefined || content.layout.modules.some((m) => compositionCell(m) !== 'NON_RENSEIGNEE');
   return [
     { concept: 'Murs (longueurs, angles)', status: unk('$.room.walls') ? 'UNKNOWN' : 'EXACT', file: 'project_json', note: 'valeurs saisies avec provenance ; inconnues conservées (null ≠ 0)' },
     { concept: 'Ouvertures et éléments fixes', status: unk('$.room.openings') || unk('$.room.obstacles') ? 'UNKNOWN' : 'EXACT', file: 'project_json', note: 'position non renseignée = non représentée, jamais supposée' },
     { concept: 'Modules : dimensions et poses', status: content.layout.modules.length ? 'EXACT' : 'OMITTED', file: 'bom_csv', note: 'mm entiers, repère de la pièce, identifiants stables' },
     { concept: 'Références fabricant', status: 'UNSUPPORTED', file: null, note: 'catalogue générique ; aucune référence ni code concaténé' },
     { concept: 'Prix', status: 'UNSUPPORTED', file: null, note: 'aucun prix calculé par KitchenOS' },
-    { concept: 'Façades, finitions, matières', status: 'OMITTED', file: null, note: 'non modélisées dans cette version' },
+    fronts
+      ? { concept: 'Façades : composition et système de prise', status: 'APPROXIMATE', file: 'bom_csv', note: 'intention générique de l’utilisateur, proportions non documentées : à valider par le professionnel dans son catalogue' }
+      : { concept: 'Façades : composition et système de prise', status: 'OMITTED', file: null, note: 'non renseignés par l’utilisateur' },
+    { concept: 'Finitions, matières', status: 'OMITTED', file: null, note: 'non modélisées dans cette version' },
     { concept: 'Plan de travail (débord)', status: valueOrNull(content.layout.worktopOverhangMm) === null ? 'UNKNOWN' : 'EXACT', file: 'bom_csv', note: 'longueur et épaisseur non modélisées' },
     { concept: 'Plan 2D', status: hasPlan ? 'APPROXIMATE' : 'OMITTED', file: hasPlan ? 'plan_svg' : null, note: hasPlan ? 'dessin indicatif, cotes saisies font foi' : 'relevé non fermé : aucun plan dessiné' },
     { concept: 'Vue 3D', status: hasPng ? 'APPROXIMATE' : 'OMITTED', file: hasPng ? 'view_3d_png' : null, note: hasPng ? 'rendu indicatif de la scène' : 'vue 3D indisponible (motif au manifeste)' },

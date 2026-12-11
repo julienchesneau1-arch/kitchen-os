@@ -12,7 +12,9 @@ import { applyCommand, canonicalJson, COMMAND_SCHEMA_VERSION, commandState, cont
 import { analyzeRoom } from '@kitchenos/rules';
 import { vec } from '@kitchenos/geometry';
 import type { Edit } from './studio-state';
-import { addFree, addOnWall, changeVariant, nudge, removeModule, rotate, setDims, setOverhang, setPose } from './studio-state';
+import { addFree, addOnWall, changeVariant, nudge, removeModule, rotate, setDims, setFrontComposition, setFrontSystem, setOverhang, setPose } from './studio-state';
+import { isCompositionId } from '@kitchenos/catalog';
+import { HANDLE_SYSTEMS } from '@kitchenos/domain';
 import type { History } from './history';
 import { historyInit, historyPush, historyRedo, historyUndo } from './history';
 
@@ -83,6 +85,16 @@ export const STUDIO_HANDLERS: CommandHandlers<ProjectContent> = Object.freeze({
     const o = obj(p);
     if (!o || !isStr(o.id)) return bad('id attendu.');
     return fromEdit(removeModule(doc, o.id));
+  },
+  'module.set_front_composition': (doc, p) => {
+    const o = obj(p);
+    if (!o || !isStr(o.id) || !(o.compositionId === null || isCompositionId(o.compositionId)) || !isStr(o.at)) return bad('id, compositionId (ou null), at attendus.');
+    return fromEdit(setFrontComposition(doc, o.id, o.compositionId as Parameters<typeof setFrontComposition>[2], o.at));
+  },
+  'layout.set_front_system': (doc, p) => {
+    const o = obj(p);
+    if (!o || !(o.handle === null || (HANDLE_SYSTEMS as readonly unknown[]).includes(o.handle))) return bad(`handle parmi ${HANDLE_SYSTEMS.join('|')} ou null attendu.`);
+    return { ok: true, next: setFrontSystem(doc, o.handle as Parameters<typeof setFrontSystem>[1]) };
   },
   'layout.set_overhang': (doc, p) => {
     const o = obj(p);
