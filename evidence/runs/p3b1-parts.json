@@ -1,0 +1,102 @@
+{
+  "gpu": "Chromium headless + SwiftShader",
+  "maxCalls": 16,
+  "rows": [
+    {
+      "fixture": "LIN",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 4,
+      "calls": 8,
+      "meshes": 8
+    },
+    {
+      "fixture": "LIN",
+      "rendu": "apres",
+      "parts": 42,
+      "unknown": 4,
+      "calls": 13,
+      "meshes": 13
+    },
+    {
+      "fixture": "L",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 2,
+      "calls": 8,
+      "meshes": 10
+    },
+    {
+      "fixture": "L",
+      "rendu": "apres",
+      "parts": 63,
+      "unknown": 2,
+      "calls": 13,
+      "meshes": 15
+    },
+    {
+      "fixture": "U",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 4,
+      "calls": 8,
+      "meshes": 8
+    },
+    {
+      "fixture": "U",
+      "rendu": "apres",
+      "parts": 84,
+      "unknown": 4,
+      "calls": 13,
+      "meshes": 13
+    },
+    {
+      "fixture": "ILOT",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 4,
+      "calls": 8,
+      "meshes": 8
+    },
+    {
+      "fixture": "ILOT",
+      "rendu": "apres",
+      "parts": 53,
+      "unknown": 4,
+      "calls": 13,
+      "meshes": 13
+    },
+    {
+      "fixture": "OBL",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 2,
+      "calls": 8,
+      "meshes": 8
+    },
+    {
+      "fixture": "OBL",
+      "rendu": "apres",
+      "parts": 41,
+      "unknown": 2,
+      "calls": 13,
+      "meshes": 13
+    },
+    {
+      "fixture": "STRESS100",
+      "rendu": "avant",
+      "parts": 0,
+      "unknown": 0,
+      "calls": 7,
+      "meshes": 8
+    },
+    {
+      "fixture": "STRESS100",
+      "rendu": "apres",
+      "parts": 682,
+      "unknown": 0,
+      "calls": 10,
+      "meshes": 11
+    }
+  ]
+}

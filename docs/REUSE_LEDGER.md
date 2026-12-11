@@ -27,7 +27,7 @@ Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code 
 | packages/assist | BUILT | — | — | assistant déterministe à schéma fermé, sans modèle de langage : protocole propre (V7) |
 | packages/fixtures | BUILT | — | — | corpus SYNTHETIC de test, aucune donnée réelle |
 | packages/server | BUILT | @electric-sql/pglite | — | API bac à sable : révisions, idempotence, partages, outbox ; PGlite réutilisé comme base embarquée |
-| apps/web | ADAPTED | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | openPlan3D, Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC ; P3a2 : découpe des murs autour des ouvertures et cadrage de caméra adaptés d’openPlan3D (MIT, notice), Floorplay seulement consulté |
+| apps/web | ADAPTED | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | openPlan3D, Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC ; P3a2 : découpe des murs autour des ouvertures et cadrage de caméra adaptés d’openPlan3D (MIT, notice), Floorplay seulement consulté ; P3b1 : pièces paramétriques (`scene3d/parts.ts`) construites en propre, aucun code tiers, aucun dépôt employé |
 
 ## 2. Dépôts tiers utilisés ou consultés
 

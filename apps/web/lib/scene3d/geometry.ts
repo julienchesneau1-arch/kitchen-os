@@ -33,7 +33,10 @@ export const WALL_DISPLAY_THICKNESS_MM = 50;
 export interface Vec3 { readonly x: number; readonly y: number; readonly z: number }
 export type OwnerKind = 'room' | 'wall' | 'opening' | 'obstacle' | 'module';
 /** Emplacements de matière : l'apparence associe une matière à chacun, sans toucher la géométrie. */
-export type SurfaceSlot = 'walls' | 'floor' | 'carcass' | 'fronts' | 'worktop' | 'obstacle' | 'marker' | 'appliance';
+export type SurfaceSlot =
+  | 'walls' | 'floor' | 'carcass' | 'fronts' | 'worktop' | 'obstacle' | 'marker' | 'appliance'
+  // Pièces paramétriques (P3b1, `parts.ts`) : socle, poignées et gorges, crédence, inox, verre noir.
+  | 'plinth' | 'handles' | 'splashback' | 'inox' | 'glass';
 
 /** Prisme vertical : polygone CCW (mm, repère pièce) extrudé de z0 à z1 (mm). */
 export interface Prism {
@@ -224,7 +227,7 @@ function ccw(p: readonly Vec2[]): Vec2[] {
   return signedArea(p) >= 0 ? [...p] : [...p].reverse();
 }
 
-function boundsOf(prisms: readonly Prism[], facets: readonly Facet[]): Geometry3D['bounds'] {
+export function boundsOf(prisms: readonly Prism[], facets: readonly Facet[]): Geometry3D['bounds'] {
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   const take = (x: number, y: number, z: number) => {
     minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);

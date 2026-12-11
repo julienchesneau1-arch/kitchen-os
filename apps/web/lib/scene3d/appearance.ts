@@ -31,7 +31,7 @@ export interface Appearance {
   readonly slots: Readonly<Record<SurfaceSlot, MaterialSpec>>;
 }
 
-const m = (id: string, label: string, color: number, roughness = 0.8, opacity = 1): MaterialSpec => ({ id, label, color, roughness, metalness: 0, opacity });
+const m = (id: string, label: string, color: number, roughness = 0.8, opacity = 1, metalness = 0): MaterialSpec => ({ id, label, color, roughness, metalness, opacity });
 
 /** Apparence neutre « Maison vivante » : volumes lisibles, aucune matière suggérée comme réelle. */
 export const NEUTRAL_APPEARANCE: Appearance = {
@@ -46,6 +46,11 @@ export const NEUTRAL_APPEARANCE: Appearance = {
     obstacle: m('neutral-obstacle', 'Élément fixe', hex(c['warning-soft']), 0.8),
     marker: m('neutral-marker', 'Ouverture à vérifier', hex(c.sage), 0.9, 0.55),
     appliance: m('neutral-appliance', 'Silhouette d’appareil', hex(c.ink), 1),
+    plinth: m('neutral-plinth', 'Socle', hex(c.muted), 0.7),
+    handles: m('neutral-handles', 'Poignées et gorges', hex(c.ink), 0.45),
+    splashback: m('neutral-splashback', 'Crédence', hex(c['sage-soft']), 0.6),
+    inox: m('neutral-inox', 'Inox (équipement)', hex(c.sand), 0.35, 1, 0.35),
+    glass: m('neutral-glass', 'Verre noir (équipement)', hex(c.ink), 0.2),
   },
 };
 

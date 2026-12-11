@@ -9,7 +9,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "LIN",
@@ -17,7 +17,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "LIN",
@@ -25,7 +25,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "LIN",
@@ -33,7 +33,7 @@
       "px3d": 19200,
       "px2d": 19200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "LIN",
@@ -41,7 +41,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "LIN",
@@ -49,7 +49,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "LIN",
@@ -57,7 +57,7 @@
       "px3d": 5600,
       "px2d": 5600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "LIN",
@@ -73,7 +73,7 @@
       "px3d": 21600,
       "px2d": 21600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "L",
@@ -81,7 +81,7 @@
       "px3d": 19200,
       "px2d": 19200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 96
     },
     {
       "fixture": "L",
@@ -89,7 +89,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "L",
@@ -97,7 +97,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "L",
@@ -105,7 +105,7 @@
       "px3d": 8400,
       "px2d": 8400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "L",
@@ -113,7 +113,7 @@
       "px3d": 8400,
       "px2d": 8400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "L",
@@ -121,7 +121,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "L",
@@ -129,7 +129,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "L",
@@ -145,7 +145,7 @@
       "px3d": 8400,
       "px2d": 8400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "U",
@@ -153,7 +153,7 @@
       "px3d": 21600,
       "px2d": 21600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "U",
@@ -161,7 +161,7 @@
       "px3d": 19200,
       "px2d": 19200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "U",
@@ -169,7 +169,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "U",
@@ -177,7 +177,7 @@
       "px3d": 9600,
       "px2d": 9600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "U",
@@ -185,7 +185,7 @@
       "px3d": 9600,
       "px2d": 9600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "U",
@@ -193,7 +193,7 @@
       "px3d": 21600,
       "px2d": 21600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "U",
@@ -201,7 +201,7 @@
       "px3d": 8400,
       "px2d": 8400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "U",
@@ -209,7 +209,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "U",
@@ -217,7 +217,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "U",
@@ -233,7 +233,7 @@
       "px3d": 8400,
       "px2d": 8400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "U",
@@ -241,7 +241,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "U",
@@ -249,7 +249,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "U",
@@ -257,7 +257,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "ILOT",
@@ -265,7 +265,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "ILOT",
@@ -273,7 +273,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 36
     },
     {
       "fixture": "ILOT",
@@ -281,7 +281,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "ILOT",
@@ -289,7 +289,7 @@
       "px3d": 19200,
       "px2d": 19200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "ILOT",
@@ -297,7 +297,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "ILOT",
@@ -305,7 +305,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "ILOT",
@@ -313,7 +313,7 @@
       "px3d": 5600,
       "px2d": 5600,
       "iou": 1,
-      "triangles": 12
+      "triangles": 24
     },
     {
       "fixture": "ILOT",
@@ -329,23 +329,23 @@
       "px3d": 43200,
       "px2d": 43200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "OBL",
       "module": "o1",
-      "px3d": 14396,
+      "px3d": 14401,
       "px2d": 14400,
-      "iou": 0.99972,
-      "triangles": 12
+      "iou": 0.99965,
+      "triangles": 48
     },
     {
       "fixture": "OBL",
       "module": "o2",
-      "px3d": 14401,
+      "px3d": 14403,
       "px2d": 14400,
-      "iou": 0.99979,
-      "triangles": 12
+      "iou": 0.99965,
+      "triangles": 72
     },
     {
       "fixture": "OBL",
@@ -353,7 +353,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 48
     },
     {
       "fixture": "OBL",
@@ -361,7 +361,7 @@
       "px3d": 14400,
       "px2d": 14400,
       "iou": 1,
-      "triangles": 12
+      "triangles": 72
     },
     {
       "fixture": "OBL",
@@ -369,7 +369,7 @@
       "px3d": 19200,
       "px2d": 19200,
       "iou": 1,
-      "triangles": 12
+      "triangles": 60
     },
     {
       "fixture": "OBL",

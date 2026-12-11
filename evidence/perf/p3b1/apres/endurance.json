@@ -1,0 +1,107 @@
+{
+  "label": "apres",
+  "fixture": "U",
+  "minutes": 10,
+  "samples": [
+    {
+      "minute": 0.5,
+      "heapMb": 9.5,
+      "draws": 23833
+    },
+    {
+      "minute": 1,
+      "heapMb": 9.5,
+      "draws": 47883
+    },
+    {
+      "minute": 1.5,
+      "heapMb": 9.6,
+      "draws": 71897
+    },
+    {
+      "minute": 2,
+      "heapMb": 9.6,
+      "draws": 95936
+    },
+    {
+      "minute": 2.5,
+      "heapMb": 9.7,
+      "draws": 119944
+    },
+    {
+      "minute": 3,
+      "heapMb": 9.7,
+      "draws": 143959
+    },
+    {
+      "minute": 3.5,
+      "heapMb": 9.7,
+      "draws": 167978
+    },
+    {
+      "minute": 4,
+      "heapMb": 9.7,
+      "draws": 192027
+    },
+    {
+      "minute": 4.5,
+      "heapMb": 9.7,
+      "draws": 216043
+    },
+    {
+      "minute": 5,
+      "heapMb": 9.7,
+      "draws": 240065
+    },
+    {
+      "minute": 5.5,
+      "heapMb": 9.7,
+      "draws": 264059
+    },
+    {
+      "minute": 6,
+      "heapMb": 9.8,
+      "draws": 288060
+    },
+    {
+      "minute": 6.5,
+      "heapMb": 9.8,
+      "draws": 312114
+    },
+    {
+      "minute": 7,
+      "heapMb": 9.9,
+      "draws": 336151
+    },
+    {
+      "minute": 7.5,
+      "heapMb": 9.9,
+      "draws": 360079
+    },
+    {
+      "minute": 8,
+      "heapMb": 9.9,
+      "draws": 383964
+    },
+    {
+      "minute": 8.5,
+      "heapMb": 9.9,
+      "draws": 407818
+    },
+    {
+      "minute": 9,
+      "heapMb": 9.2,
+      "draws": 431741
+    },
+    {
+      "minute": 9.5,
+      "heapMb": 9.2,
+      "draws": 455580
+    },
+    {
+      "minute": 10,
+      "heapMb": 9.2,
+      "draws": 479466
+    }
+  ]
+}

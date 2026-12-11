@@ -117,6 +117,96 @@
 - **Limite** : scènes génériques sans texture ni décor, rendu logiciel émulé. Les passes P3b (matières), P3c (décor) et P3d (visite)
   ajoutent textures, lumières et objets : ces chiffres ne sont **pas acquis** pour elles, ni sur appareil réel.
 
+## P3b1 — pièces paramétriques, comparaison à la référence P3a2
+
+- **Méthode inchangée** : même harnais, même grille de 6 implantations × 4 profils, même conteneur. Build du commit de la passe
+  (`apps/web/lib/scene3d/parts.ts` sha256 4ecd9c1a…), `PERF_PASS=p3b1 PERF_LABEL=apres PERF_ENDURANCE_MIN=10 npm run perf:3d`,
+  `evidence/perf/p3b1/apres/`. « réf » = `evidence/perf/p3a/apres` (référence figée, D-R11-49), « p3b1 » = rendu par pièces.
+- Chromium headless + SwiftShader : émulation, **non représentatif** d'un appareil réel.
+
+| Profil | Cadence médiane réf → p3b1 (im/s) | Écart | 1re image médiane réf → p3b1 (ms) | Écart |
+|---|---|---|---|---|
+| desktop | 59,5 → 59,8 | +0,5 % | 489 → 476 | −2,6 % |
+| modeste-x4 | 59,5 → 59,5 | 0 % | 893 → 839 | −6,0 % |
+| modeste-x6 | 59,1 → 59,5 | +0,6 % | 1 232 → 1 160 | −5,8 % |
+| mobile-x4 | 58,6 → 59,5 | +1,4 % | 946 → 888 | −6,2 % |
+
+| Profil | Implantation | Modules | 1re image (ms) réf → p3b1 | Appels de dessin / rendu réf → p3b1 | Triangles / rendu réf → p3b1 | Images rendues /s réf → p3b1 | Image p95 (ms) réf → p3b1 | Tâches longues réf → p3b1 | Tas après orbite (Mo) réf → p3b1 |
+|---|---|---|---|---|---|---|---|---|---|
+| desktop | LIN | 8 | 546,3 → 545,5 | 8 → 13 | 176 → 562 | 59,5 → 59,8 | 16,7 → 16,7 | 0 → 0 | 8,8 → 9,1 |
+| desktop | L | 10 | 492 → 557 | 8 → 13 | 179 → 785 | 59,5 → 59,8 | 16,7 → 16,8 | 0 → 0 | 9 → 9,2 |
+| desktop | U | 14 | 479,7 → 467,1 | 8 → 13 | 269 → 1 066 | 59,3 → 59,8 | 16,8 → 16,8 | 0 → 0 | 9,1 → 9,4 |
+| desktop | ILOT | 9 | 469,5 → 470,2 | 8 → 13 | 191 → 694 | 59,5 → 59,8 | 16,7 → 16,7 | 0 → 0 | 8,9 → 9,1 |
+| desktop | OBL | 6 | 485,7 → 458,3 | 8 → 13 | 117 → 517 | 59,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,7 → 9 |
+| desktop | STRESS100 | 100 | 503,5 → 481,9 | 7 → 10 | 1 590 → 8 210 | 59,8 → 59,8 | 16,7 → 16,8 | 0 → 0 | 12 → 12,5 |
+| modeste-x4 | LIN | 8 | 846,9 → 838,2 | 8 → 13 | 175 → 561 | 59,5 → 59,5 | 16,8 → 16,8 | 0 → 0 | 8,8 → 9 |
+| modeste-x4 | L | 10 | 912 → 840,3 | 8 → 13 | 179 → 785 | 59,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,9 → 9,1 |
+| modeste-x4 | U | 14 | 864,9 → 849,8 | 8 → 13 | 267 → 1 065 | 59,3 → 59,5 | 16,8 → 16,8 | 0 → 0 | 9 → 9,3 |
+| modeste-x4 | ILOT | 9 | 907,5 → 812,2 | 8 → 13 | 189 → 694 | 59,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,8 → 9,1 |
+| modeste-x4 | OBL | 6 | 878,5 → 820,3 | 8 → 13 | 117 → 518 | 59,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,7 → 8,8 |
+| modeste-x4 | STRESS100 | 100 | 1 131,3 → 1 130,9 | 7 → 10 | 1 590 → 8 210 | 59,3 → 59,3 | 16,7 → 16,7 | 0 → 0 | 11,9 → 12,5 |
+| modeste-x6 | LIN | 8 | 1 173,8 → 1 083,4 | 8 → 13 | 169 → 560 | 59 → 59,5 | 16,7 → 16,8 | 0 → 0 | 8,6 → 8,9 |
+| modeste-x6 | L | 10 | 1 251,2 → 1 035,5 | 8 → 13 | 179 → 784 | 59,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,9 → 9 |
+| modeste-x6 | U | 14 | 1 261,2 → 1 156,2 | 8 → 13 | 264 → 1 064 | 58,5 → 59,5 | 16,7 → 16,7 | 0 → 0 | 8,9 → 9,3 |
+| modeste-x6 | ILOT | 9 | 1 213 → 1 164,3 | 8 → 13 | 187 → 691 | 59,3 → 59,5 | 16,8 → 16,8 | 0 → 0 | 8,7 → 9 |
+| modeste-x6 | OBL | 6 | 1 110,1 → 1 205,8 | 8 → 13 | 118 → 517 | 59,3 → 59,5 | 16,8 → 16,8 | 0 → 0 | 8,5 → 8,8 |
+| modeste-x6 | STRESS100 | 100 | 1 478,9 → 1 968,4 | 7 → 10 | 1 590 → 8 210 | 56,8 → 58,8 | 16,8 → 16,8 | 0 → 0 | 11,9 → 12,4 |
+| mobile-x4 | LIN | 8 | 932,1 → 893,9 | 8 → 13 | 168 → 560 | 58,5 → 59,5 | 16,8 → 16,7 | 0 → 0 | 8,7 → 9 |
+| mobile-x4 | L | 10 | 1 046,6 → 888,2 | 8 → 13 | 179 → 785 | 58,3 → 59,5 | 16,8 → 16,7 | 0 → 0 | 8,7 → 9,1 |
+| mobile-x4 | U | 14 | 971 → 834 | 8 → 13 | 263 → 1 060 | 58,8 → 59,8 | 16,7 → 16,7 | 0 → 0 | 9 → 9,2 |
+| mobile-x4 | ILOT | 9 | 960,7 → 901,2 | 8 → 13 | 185 → 691 | 59 → 59,5 | 16,7 → 16,8 | 0 → 0 | 8,8 → 9,1 |
+| mobile-x4 | OBL | 6 | 868,5 → 887,3 | 8 → 13 | 118 → 518 | 59,3 → 59,5 | 16,8 → 16,7 | 0 → 0 | 8,6 → 8,8 |
+| mobile-x4 | STRESS100 | 100 | 913,2 → 885,7 | 7 → 10 | 1 590 → 8 210 | 57,8 → 57,8 | 16,8 → 16,8 | 0 → 0 | 12 → 12,5 |
+
+| Profil | Implantation | JS 3D (o) réf → p3b1 | Perte de contexte : message réf → p3b1 | Rendu repris réf → p3b1 | Projet / empreinte intacts réf → p3b1 |
+|---|---|---|---|---|---|
+| desktop | LIN | 842 641 → 859 872 | oui → oui | oui → oui | oui → oui |
+| desktop | L | 467 678 → 861 751 | oui → oui | oui → oui | oui → oui |
+| desktop | U | 483 241 → 493 893 | oui → oui | oui → oui | oui → oui |
+| desktop | ILOT | 883 264 → 859 491 | oui → oui | oui → oui | oui → oui |
+| desktop | OBL | 483 241 → 523 798 | oui → oui | oui → oui | oui → oui |
+| desktop | STRESS100 | 851 099 → 893 916 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | LIN | 485 501 → 476 070 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | L | 442 518 → 493 893 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | U | 851 099 → 478 330 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | ILOT | 469 938 → 493 893 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | OBL | 885 524 → 493 893 | oui → oui | oui → oui | oui → oui |
+| modeste-x4 | STRESS100 | 483 241 → 491 633 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | LIN | 467 678 → 491 633 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | L | 483 241 → 491 633 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | U | 467 678 → 476 070 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | ILOT | 476 662 → 491 633 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | OBL | 483 241 → 485 054 | oui → oui | oui → oui | oui → oui |
+| modeste-x6 | STRESS100 | 467 678 → 447 008 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | LIN | 483 241 → 476 070 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | L | 467 678 → 482 794 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | U | 485 501 → 491 633 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | ILOT | 469 938 → 437 607 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | OBL | 483 241 → 476 070 | oui → oui | oui → oui | oui → oui |
+| mobile-x4 | STRESS100 | 483 241 → 450 629 | oui → oui | oui → oui | oui → oui |
+
+### Lecture P3b1
+
+- **Régressions significatives (seuils D-R11-49) : 0.** Perte de contexte : message, reprise, projet et empreinte intacts sur 24/24.
+- **Appels de dessin** 8 → 13 (7 → 10 à 100 modules) : cinq surfaces nouvelles (socle, poignées, crédence, inox, verre), un maillage
+  fusionné par surface. Le nombre dépend des surfaces, pas des modules ; il reste sous le double de la référence et sous le plafond
+  de 16 vérifié par `[PRD-G4-09][PRD-G4-11][L7-3D-10]`.
+- **Triangles** ×3 à ×5 (1 590 → 8 210 à 100 modules, 682 pièces) : boîtes simples, sans courbe.
+- **Cadence** : environ 60 images/s avant comme après. Le rendu logiciel plafonne à la fréquence d'affichage : la cadence ne
+  départage pas ces deux scènes et ne prédit rien pour les scènes texturées de P3b2.
+- **1re image** : médianes −3 à −6 % (bruit de mesure). Une cellule s'écartait : modeste ×6 à 100 modules, 1 479 → 1 968 ms
+  (+33 %). Répétée trois fois (`evidence/perf/p3b1/repet-1..3/`) : 1 648, 1 524 et 1 597 ms. Le 1 968 était un pic isolé ; le
+  surcoût est de +3 à +11 % à 100 modules sous ralentissement ×6 (médiane des quatre exécutions 1 622 ms, +9,7 %), dû à la
+  décomposition en pièces ; il reste sous le seuil de +20 %.
+  La variance des autres cellules n'est pas mesurée (une exécution chacune).
+- **Tas après orbite** +0,1 à +0,6 Mo.
+- **Endurance** : 10 min (la référence en compte 20), implantation U, desktop, `evidence/perf/p3b1/apres/endurance.json` :
+  20 relevés, tas entre 9,2 et 9,9 Mo, 9,5 au premier relevé, 9,2 au dernier ; **aucune dérive observée** ; 479 466 appels de
+  dessin cumulés.
+- **Poids** : JS statique 2 295 959 o (main e69a5bb, recompilé pour la comparaison) → 2 306 104 o (+10 145 o, +0,4 %). Morceau de
+  la vue 3D chargé à la demande : 38 874 → 47 266 o. three.js inchangé, aucune dépendance ajoutée.
+- **Non acquis** : appareils physiques (PRD-G2-04 BLOCKED), matières et textures (P3b2), décor (P3c), visite (P3d).
+
 ## Critères et statuts
 
 - PASS déterministes (dans `verify`) : appels de dessin plafonnés à 100 modules (`[L7-PERF-02]`), paliers de qualité (`[L7-PERF-03]`),
