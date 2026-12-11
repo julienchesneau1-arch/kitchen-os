@@ -26,7 +26,7 @@
 
 2. **Rendu 3D : three.js 0.187.0 (licence MIT), chargé à la demande.**
    - Il n’est chargé que par `apps/web/components/Studio3D.tsx`, par import dynamique, quand l’utilisateur ouvre la vue 3D. Le premier écran n’embarque pas le moteur (`[L3-ARCH-02]`).
-   - Le passage scène → boîtes est pur et testé sans navigateur (`apps/web/lib/three-scene.ts`).
+   - Le passage scène → géométrie 3D est pur et testé sans navigateur (`apps/web/lib/scene3d/geometry.ts` depuis P3a2 ; `three-scene.ts` supprimé, voir amendement).
      - Repère : pièce (x, y, z) → three (x, z, −y), en mètres ; la rotation θ devient `rotation.y = θ`.
    - Si la hauteur sous plafond est inconnue, les murs sont tracés au sol : aucune hauteur n’est inventée (`[L3-3D-02]`).
    - Sans WebGL : une description textuelle équivalente est affichée, avec la même empreinte de scène. Elle reste disponible même quand WebGL fonctionne.
@@ -47,7 +47,7 @@
 
 | Critère | three.js (retenu en bac à sable) | Solution 3D sous licence (moteur ou SDK de configurateur commercial) |
 |---|---|---|
-| **Coût** | 0 € de licence. Coût = temps de développement (vue actuelle : 147 lignes pour `Studio3D.tsx` et 70 pour `three-scene.ts`). | **[DONNÉE_MANQUANTE]** : aucun devis demandé, aucun éditeur contacté (interdit sans autorisation). |
+| **Coût** | 0 € de licence. Coût = temps de développement (vue L3 : 147 lignes pour `Studio3D.tsx` et 70 pour `three-scene.ts` ; après P3a2 : 754 lignes pour `Studio3D.tsx` et 994 lignes de couches pures `apps/web/lib/scene3d/` hors tests). | **[DONNÉE_MANQUANTE]** : aucun devis demandé, aucun éditeur contacté (interdit sans autorisation). |
 | **Licence** | MIT (vérifiée dans `node_modules/three/package.json` par `[L3-ARCH-02]`) ; version exacte épinglée. | Licence commerciale à négocier ; conditions de redistribution, de volume et de données inconnues. Achat = décision de Julien. |
 | **Export** | Aucun export 3D en L3 : le dossier contient le plan et une vue axonométrique calculée depuis la même scène. Un export glTF serait possible (module MIT de three), sans besoin exprimé. | Formats d’export propres à chaque produit : [DONNÉE_MANQUANTE]. Aucun format privé n’est rétroconçu (règle PRD). |
 | **Fidélité** | Volumes génériques (boîtes), couleurs indicatives, sans matière ni éclairage réaliste. Suffisant pour vérifier une implantation ; insuffisant pour une présentation commerciale photoréaliste. | Rendu réaliste probable, à vérifier sur pièce : [DONNÉE_MANQUANTE]. Risque : une fidélité visuelle supérieure à la fidélité des données (catalogue non validé). |
@@ -70,3 +70,15 @@
 - **Babylon.js** (Apache-2.0) : équivalent fonctionnel, plus lourd pour un besoin de boîtes.
 - **Recalculer la 3D directement depuis le modèle** : deux chemins de calcul, donc un risque de divergence. Contraire à T09.
 - **Rendu 3D côté serveur pour le PDF** : dépendance native ou navigateur headless dans le serveur. Une projection axonométrique vectorielle calculée depuis la scène suffit.
+
+## Amendement P3a2 (11/12/2026, D-R11-40 à D-R11-48)
+
+- **Décision inchangée** : une seule scène canonique (`buildScene`), la 3D en est une projection, jamais une seconde source de vérité. Julien (gate P3a1) en fait un principe non négociable (PRD-G3-01).
+- **Remplacement de `apps/web/lib/three-scene.ts`** par trois couches pures séparées (`apps/web/lib/scene3d/`) :
+  - `geometry.ts` : géométrie métier en mm exacts (murs extrudés vers l’extérieur, trous d’ouvertures, sol au polygone exact, sous-parties contenues dans l’enveloppe du module) ;
+  - `appearance.ts` : apparence (couleurs de la charte, états d’affichage), sans effet sur la géométrie ;
+  - `decor.ts` : emplacement réservé au décor (Living Engine P3c), vide en P3a2 ; hors BOM, hors W0, hors empreinte technique.
+- `camera.ts`, `mesh.ts`, `quality.ts`, `axonometric.ts` : caméras et murs masqués, fusion des maillages, paliers de qualité, repli axonométrique SVG sans GPU.
+- **Moteur** : three.js 0.187 inchangé, aucune nouvelle dépendance. Deux fonctions d’openPlan3D (MIT, SHA c8097c1) adaptées avec notice (`THIRD_PARTY_NOTICES.md`).
+- Repère inchangé : pièce (x, y, z) → three (x, z, −y), conversion mm → m par une seule échelle de groupe (0,001), sans arrondi.
+

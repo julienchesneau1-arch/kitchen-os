@@ -3,8 +3,13 @@
  * compris), placées sans chevauchement d'étiquettes. Une seule source pour le Studio, la W0 SVG et le PDF.
  *
  * Exactitude : les segments d'une chaîne partitionnent le mur ; la somme exacte des partiels = la longueur du mur.
- * Affichage au mm entier ; une valeur non entière est marquée « ≈ » avec la valeur exacte en titre, jamais ajustée
- * en silence pour « faire juste » (R11). Pur, déterministe ; O(n log n) (tri) + O(n) attendu (grille spatiale).
+ * Affichage au mm entier ; une valeur non entière est marquée « ≈ » (ou « env. » là où la police n'a pas « ≈ ») avec
+ * la valeur exacte en titre, jamais ajustée en silence pour « faire juste » (R11).
+ * Croisements (P3a2, gate P3a1) : deux chaînes de murs différents se croisent nécessairement près d'un angle rentrant ;
+ * la ligne placée en second est interrompue au croisement, et toute ligne est interrompue sous l'étiquette d'une autre
+ * chaîne (convention de dessin : une cote ne passe jamais sous un texte ni à travers une autre ligne de cote).
+ * Pur, déterministe ; placement O(n log n) (tri) + O(n) attendu (grille spatiale) ; interruptions O(C² + C·S),
+ * C chaînes (≤ 4 par mur) et S étiquettes.
  */
 import type { Vec2 } from '@kitchenos/geometry';
 import { add, dot, scale, sub, vec } from '@kitchenos/geometry';
@@ -19,6 +24,8 @@ export interface ExteriorOptions {
   readonly firstOffsetMm: number;
   /** Écart entre deux chaînes successives (mm de plan). */
   readonly levelStepMm: number;
+  /** Préfixe d'une valeur non entière (défaut « ≈ ») ; le PDF en polices standard (sans « ≈ ») passe « env. ». */
+  readonly approxPrefix?: string;
 }
 
 /** Options proportionnelles à une unité d'annotation (Studio : 14 px à l'écran ; PDF : corps en points). */
@@ -58,6 +65,8 @@ export interface PlacedChain {
   readonly level: number;
   readonly offsetMm: number;
   readonly line: readonly [Vec2, Vec2];
+  /** Parties DESSINÉES de `line` : interrompue aux croisements avec une chaîne placée avant et sous les étiquettes des autres chaînes. */
+  readonly strokes: readonly (readonly [Vec2, Vec2])[];
   readonly extensions: readonly (readonly [Vec2, Vec2])[];
   readonly segments: readonly PlacedDimSegment[];
   readonly totalMm: number;
@@ -144,6 +153,60 @@ class LabelGrid {
 
 const MAX_ROWS = 8;
 
+/** Paramètre (mm depuis p0) du croisement propre de [p0 ; p1] et [q0 ; q1] ; null si parallèles ou hors segments. */
+function crossingAt(p0: Vec2, p1: Vec2, q0: Vec2, q1: Vec2): number | null {
+  const r = sub(p1, p0);
+  const s = sub(q1, q0);
+  const den = r.x * s.y - r.y * s.x;
+  if (Math.abs(den) < 1e-12) return null;
+  const w = sub(q0, p0);
+  const t = (w.x * s.y - w.y * s.x) / den;
+  const v = (w.x * r.y - w.y * r.x) / den;
+  if (t <= 1e-9 || t >= 1 - 1e-9 || v <= 1e-9 || v >= 1 - 1e-9) return null;
+  return t * Math.hypot(r.x, r.y);
+}
+
+/** Intervalle (mm depuis p0) de [p0 ; p1] contenu dans le polygone convexe `poly` (Cyrus–Beck) ; null si disjoint. */
+function insideConvex(p0: Vec2, p1: Vec2, poly: readonly Vec2[]): readonly [number, number] | null {
+  const d = sub(p1, p0);
+  const L = Math.hypot(d.x, d.y);
+  if (L <= 0) return null;
+  const c = poly.reduce((acc, q) => add(acc, scale(q, 1 / poly.length)), vec(0, 0));
+  let t0 = 0;
+  let t1 = 1;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i]!;
+    const e = sub(poly[(i + 1) % poly.length]!, a);
+    let n = vec(e.y, -e.x);
+    if (dot(n, sub(c, a)) > 0) n = scale(n, -1); // normale sortante
+    const num = dot(n, sub(a, p0));
+    const den = dot(n, d);
+    if (Math.abs(den) < 1e-12) { if (num < 0) return null; continue; }
+    const t = num / den;
+    if (den < 0) t0 = Math.max(t0, t);
+    else t1 = Math.min(t1, t);
+    if (t0 >= t1) return null;
+  }
+  return [t0 * L, t1 * L];
+}
+
+/** Parties de [p0 ; p1] hors des intervalles bloqués (mm depuis p0). */
+function strokesOf(p0: Vec2, p1: Vec2, blocked: (readonly [number, number])[]): (readonly [Vec2, Vec2])[] {
+  const d = sub(p1, p0);
+  const L = Math.hypot(d.x, d.y);
+  if (L <= 0) return [];
+  const u = scale(d, 1 / L);
+  const out: (readonly [Vec2, Vec2])[] = [];
+  let from = 0;
+  for (const [a, b] of [...blocked].sort((x, y) => x[0] - y[0])) {
+    if (a > from + 1e-9) out.push([add(p0, scale(u, from)), add(p0, scale(u, Math.min(a, L)))]);
+    from = Math.max(from, b);
+    if (from >= L) break;
+  }
+  if (from < L - 1e-9) out.push([add(p0, scale(u, from)), p1]);
+  return out;
+}
+
 /**
  * Place toutes les chaînes de cotes extérieures. Relevé non fermé → aucune cote (jamais de cote sur un plan
  * non traçable). Ordre de placement déterministe : murs, puis chaînes de l'intérieur vers l'extérieur.
@@ -176,7 +239,7 @@ export function exteriorDimensions(scene: Scene, opts: ExteriorOptions): Exterio
       const v = s.toMm - s.fromMm;
       const approx = !isInt(v);
       // Sous le demi-millimètre, l'entier afficherait « 0 » : valeur exacte au µm, toujours marquée « ≈ ».
-      const value = `${approx ? '≈ ' : ''}${approx && Math.round(v) === 0 ? fmtExact(v) : fmtInt(v)}`;
+      const value = `${approx ? (opts.approxPrefix ?? '≈ ') : ''}${approx && Math.round(v) === 0 ? fmtExact(v) : fmtInt(v)}`;
       // Chaîne « total » : nom du mur en tête (lisible hors de la pièce, jamais masqué par les meubles).
       const text = ch.role === 'total' && name ? `${short(name)} : ${value}` : value;
       const title = `${ROLE_FR[ch.role]}${ch.role === 'total' && name ? ` ${name}` : ''} — ${KIND_FR[s.kind]}${s.refIds.length ? ` (${s.refIds.join(', ')})` : ''} : ${fmtExact(v)} mm`;
@@ -205,14 +268,32 @@ export function exteriorDimensions(scene: Scene, opts: ExteriorOptions): Exterio
     });
     const shown = segments.reduce((acc, s) => acc + Math.round(s.valueMm), 0);
     placed.push({
-      wallId: ch.wallId, role: ch.role, level, offsetMm: offset, line, extensions, segments, totalMm: ch.lengthMm,
+      wallId: ch.wallId, role: ch.role, level, offsetMm: offset, line, strokes: [line], extensions, segments, totalMm: ch.lengthMm,
       displaySumConsistent: shown === Math.round(ch.lengthMm),
     });
     pts.push(line[0], line[1]);
     offset += opts.levelStepMm + (maxRow + 1) * rowStep;
     level++;
   }
+  // Interruptions : croisement avec une chaîne d'un autre mur placée AVANT (la première reste continue) ; passage sous
+  // l'étiquette d'une chaîne d'un autre mur. Marges proportionnelles au corps du texte.
+  const gap = f * 0.45;
+  const withStrokes = placed.map((c, i) => {
+    const blocked: (readonly [number, number])[] = [];
+    placed.forEach((o, j) => {
+      if (o.wallId === c.wallId) return;
+      if (j < i) {
+        const t = crossingAt(c.line[0], c.line[1], o.line[0], o.line[1]);
+        if (t !== null) blocked.push([t - gap, t + gap]);
+      }
+      for (const sg of o.segments) {
+        const iv = insideConvex(c.line[0], c.line[1], sg.label.box);
+        if (iv) blocked.push([iv[0] - f * 0.15, iv[1] + f * 0.15]);
+      }
+    });
+    return blocked.length ? { ...c, strokes: strokesOf(c.line[0], c.line[1], blocked) } : c;
+  });
   const xs = pts.map((p) => p.x);
   const ys = pts.map((p) => p.y);
-  return { chains: placed, collisions, unplacedOpenings, bounds: { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) } };
+  return { chains: withStrokes, collisions, unplacedOpenings, bounds: { minX: Math.min(...xs), minY: Math.min(...ys), maxX: Math.max(...xs), maxY: Math.max(...ys) } };
 }

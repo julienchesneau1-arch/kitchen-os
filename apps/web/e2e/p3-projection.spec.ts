@@ -29,6 +29,40 @@ async function addVariant(page: Page, variantId: string, wall: number, offset: n
 
 const values = (page: Page, sel: string) => page.locator(`${sel} [data-testid="ext-dim"]`).evaluateAll((els) => els.map((e) => Number(e.getAttribute('data-value'))));
 
+type Box = { x: number; y: number; w: number; h: number };
+const meets = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const rects = (page: Page, sel: string): Promise<Box[]> => page.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
+/** Commandes du plan (cibles ≥ 44 px) : aucune étiquette ni aucun trait de cote extérieure ne doit passer dessous. */
+async function controlBoxes(page: Page): Promise<Box[]> {
+  const sel = ['label:has([data-testid="snap-toggle"])', 'label:has([data-testid="ext-dims-toggle"])', '[data-testid="plan-help"] > summary', '[data-testid="toggle-3d"]', '[role="group"][aria-label="Zoom du plan"]'];
+  const out: Box[] = [];
+  for (const s of sel) out.push(...(await rects(page, s)));
+  expect(out).toHaveLength(5);
+  for (const b of out) expect(b.w).toBeGreaterThanOrEqual(44);
+  return out;
+}
+/** Partie visible d'une boîte : le SVG du plan découpe son contenu à la zone du plan. */
+const clip = (b: Box, a: Box): Box | null => {
+  const x = Math.max(b.x, a.x);
+  const y = Math.max(b.y, a.y);
+  const w = Math.min(b.x + b.w, a.x + a.w) - x;
+  const h = Math.min(b.y + b.h, a.y + a.h) - y;
+  return w > 0 && h > 0 ? { x, y, w, h } : null;
+};
+async function expectNoControlOverlap(page: Page): Promise<void> {
+  const ctrl = await controlBoxes(page);
+  for (const c of ctrl) expect(c.h).toBeGreaterThanOrEqual(44);
+  const ar = (await page.getByTestId('plan-area').boundingBox())!;
+  const area = { x: ar.x, y: ar.y, w: ar.width, h: ar.height };
+  const labels = await rects(page, '[data-testid="ext-dim"]');
+  const strokes = await rects(page, '[data-testid="ext-stroke"]');
+  expect(labels.length).toBeGreaterThan(0);
+  const visible = [...labels, ...strokes].map((b) => clip(b, area));
+  expect(visible.filter((b) => b !== null).length).toBeGreaterThan(0);
+  const hits = visible.flatMap((b, i) => (b ? ctrl.filter((c) => meets(b, c)).map(() => i) : []));
+  expect(hits, 'cote sous une commande du plan').toEqual([]);
+}
+
 test.describe('desktop 1440', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -91,6 +125,20 @@ test.describe('desktop 1440', () => {
     await page.getByTestId('ext-dims-toggle').check();
     await page.screenshot({ path: `${SHOTS}/p3-plan-symboles-1440.png` });
   });
+
+  test('[PRD-G3-03][PRD-G3-04][L7-UI-04] 1440 : aucune cote sous une commande ; débattements de porte et fenêtre dessinés depuis le relevé', async ({ page }) => {
+    await openStudioF01(page);
+    await addBaseOnWall(page, 700);
+    await page.getByTestId('studio-done').click();
+    await page.getByTestId('ext-dims-toggle').check();
+    await expect(page.getByTestId('ext-dims')).toBeVisible();
+    await expectNoControlOverlap(page);
+    // Débattement : sens et charnière saisis au relevé (F01) ; fenêtre en pointillé ; titre lisible, pas de couleur seule.
+    await expect(page.getByTestId('swing-door1')).toHaveAttribute('data-side', 'into_room');
+    await expect(page.getByTestId('swing-door1').locator('title')).toHaveText(/porte, ouverture vers la pièce, charnière côté début du mur \(relevé\)/);
+    await expect(page.getByTestId('swing-win1')).toHaveAttribute('stroke-dasharray', /\d/);
+    await expect(page.getByTestId('swing-door1')).not.toHaveAttribute('stroke-dasharray', /./);
+  });
 });
 
 test.describe('mobile 390', () => {
@@ -137,5 +185,27 @@ test.describe('mobile 390', () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `${SHOTS}/p3-plan-cotes-390.png` });
+  });
+  test('[PRD-G3-03][L7-UI-05] 390 : commandes en barre sous le plan, aucune cote dessous, étiquettes dans la zone du plan', async ({ page }) => {
+    await openStudioF01(page);
+    await addBaseOnWall(page, 700);
+    await addVariant(page, 'gen-wall-600', 0, 2800);
+    await page.getByTestId('studio-done').click();
+    await page.getByTestId('ext-dims-toggle').check();
+    await expect(page.getByTestId('ext-dims')).toBeVisible();
+    await expectNoControlOverlap(page);
+    const area = (await page.getByTestId('plan-area').boundingBox())!;
+    const bar = (await page.getByTestId('plan-toolbar').boundingBox())!;
+    expect(bar.y).toBeGreaterThanOrEqual(area.y + area.height - 0.5); // barre sous la zone du plan, jamais par-dessus
+    expect(bar.height).toBeLessThanOrEqual(56); // une seule rangée de cibles 44 px en 390
+    // Largeur : toutes les étiquettes dans la zone ; hauteur : plancher 55 % → les chaînes extrêmes peuvent sortir du
+    // cadre (découpées, atteignables par panoramique ou dézoom), jamais masquées par une commande.
+    for (const b of await rects(page, '[data-testid="ext-dim"]')) {
+      expect(b.x).toBeGreaterThanOrEqual(area.x - 0.5);
+      expect(b.x + b.w).toBeLessThanOrEqual(area.x + area.width + 0.5);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: `${SHOTS}/p3a2-plan-cotes-390.png` });
   });
 });

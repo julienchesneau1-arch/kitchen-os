@@ -1,0 +1,383 @@
+{
+  "mmPerPx": 5,
+  "threshold": 0.99,
+  "gpu": "Chromium headless + SwiftShader",
+  "modules": [
+    {
+      "fixture": "LIN",
+      "module": "f1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "t1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "b1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "s1",
+      "px3d": 19200,
+      "px2d": 19200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "d1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "p1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "h1",
+      "px3d": 5600,
+      "px2d": 5600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "LIN",
+      "module": "v1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "c1",
+      "px3d": 21600,
+      "px2d": 21600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "s1",
+      "px3d": 19200,
+      "px2d": 19200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "d1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "b1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "h1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "h2",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "p1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "b2",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "v1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "L",
+      "module": "h3",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "c1",
+      "px3d": 21600,
+      "px2d": 21600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "s1",
+      "px3d": 19200,
+      "px2d": 19200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "d1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "b1",
+      "px3d": 9600,
+      "px2d": 9600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "b2",
+      "px3d": 9600,
+      "px2d": 9600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "c2",
+      "px3d": 21600,
+      "px2d": 21600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "h1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "p1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "b3",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "v1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "h3",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "f1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "t1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "U",
+      "module": "b5",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "f1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "t1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "b1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "s1",
+      "px3d": 19200,
+      "px2d": 19200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "d1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "p1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "h1",
+      "px3d": 5600,
+      "px2d": 5600,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "v1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "ILOT",
+      "module": "i1",
+      "px3d": 43200,
+      "px2d": 43200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "o1",
+      "px3d": 14396,
+      "px2d": 14400,
+      "iou": 0.99972,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "o2",
+      "px3d": 14401,
+      "px2d": 14400,
+      "iou": 0.99979,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "b1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "p1",
+      "px3d": 14400,
+      "px2d": 14400,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "b2",
+      "px3d": 19200,
+      "px2d": 19200,
+      "iou": 1,
+      "triangles": 12
+    },
+    {
+      "fixture": "OBL",
+      "module": "v1",
+      "px3d": 8400,
+      "px2d": 8400,
+      "iou": 1,
+      "triangles": 12
+    }
+  ]
+}

@@ -147,6 +147,13 @@ describe('Architecture', () => {
     }
   });
 
+  it('[PRD-G3-05][L7-3D-05] couches 3D séparées : la géométrie n’importe ni l’apparence ni le décor ; ni l’une ni l’autre n’importe la W0, le Passport, le domaine, la scène, les règles ou le catalogue', () => {
+    const dir = join(ROOT, 'apps/web/lib/scene3d');
+    const of = (f: string) => imports(readFileSync(join(dir, f), 'utf8'));
+    expect(of('geometry.ts').filter((x) => /appearance|decor/.test(x))).toEqual([]);
+    for (const f of ['appearance.ts', 'decor.ts']) expect(of(f).filter((x) => /@kitchenos\/(passport|domain|layout|rules|catalog)/.test(x)), f).toEqual([]);
+  });
+
   it('[L3-ARCH-02][PRD-ARC-07] 3D : three.js épinglé, licence MIT vérifiée, chargé à la demande par la seule vue 3D ; ADR-003 couvre les 5 critères', () => {
     const web = JSON.parse(readFileSync(join(ROOT, 'apps/web/package.json'), 'utf8')) as { dependencies: Record<string, string> };
     expect(web.dependencies['three']).toMatch(/^\d+\.\d+\.\d+$/);

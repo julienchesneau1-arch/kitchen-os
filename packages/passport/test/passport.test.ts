@@ -34,7 +34,10 @@ async function passport(c: ProjectContent, revision = 3) {
 // P3a1 (2026-12-11, 2e mise à jour) : page « Implantation — vue de dessus » avec cotation extérieure, symboles et
 // légende (PRD-G2-02/03), cadre élargi. Pages comparées à l'ancien rendu (pdftotext page par page) : seules les pages 4
 // (implantation) et 6 (empreinte de scène) changent ; page 4 revue visuellement (pdftoppm, EVIDENCE).
-const GOLDEN_F01_SHA256 = 'cf47c80ad5b7a168872a4b6c4563de010ac4032a791d48c00d37ef55e6e24468';
+// P3a2 (2026-12-11) : débattement des ouvertures (même source que R-LAY-005), traits de cote interrompus aux croisements,
+// marque « env. » au lieu de « ~ ». Comparaison page par page (texte + pixels à 60 dpi) avec le rendu de main 528a255 :
+// seule la page 4 change, sur F01, F01 linéaire, F02 (L) et F04 ; page 4 revue visuellement (EVIDENCE EV-R11-P3A2).
+const GOLDEN_F01_SHA256 = '3418d83000b25217220eb8c7e391fec61533e7a687cff63cc3b2b7247880ab73';
 
 describe('Passport — instantané', () => {
   it('[T27] budget inconnu : listé comme inconnu, jamais 0', async () => {

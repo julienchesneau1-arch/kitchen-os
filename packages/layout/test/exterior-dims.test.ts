@@ -7,6 +7,7 @@ import { dot, length, pointInPolygon, sub } from '@kitchenos/geometry';
 import type { ProjectContent } from '@kitchenos/domain';
 import { buildScene, exteriorDimensions, exteriorOptions, geometryHash, sceneDigest, wallChains } from '../src/index';
 import type { Scene } from '../src/index';
+import type { Vec2 } from '@kitchenos/geometry';
 
 const OPTS = exteriorOptions(60);
 
@@ -19,6 +20,35 @@ function sceneWith(fixture: keyof typeof ROOM_FIXTURES, specs: readonly ModuleSp
 
 const values = (scene: Scene, wallId: string, role: string) =>
   wallChains(scene).find((ch) => ch.wallId === wallId && ch.role === role)?.segments.map((s) => [Math.round((s.toMm - s.fromMm) * 1000) / 1000, s.kind]);
+
+/** Croisement propre de deux segments (extrémités exclues, tolérance µm). */
+function properCross(p0: Vec2, p1: Vec2, q0: Vec2, q1: Vec2): boolean {
+  const r = sub(p1, p0);
+  const t = sub(q1, q0);
+  const den = r.x * t.y - r.y * t.x;
+  if (Math.abs(den) < 1e-12) return false;
+  const w = sub(q0, p0);
+  const a = (w.x * t.y - w.y * t.x) / den;
+  const b = (w.x * r.y - w.y * r.x) / den;
+  return a > 1e-6 && a < 1 - 1e-6 && b > 1e-6 && b < 1 - 1e-6;
+}
+/** Le segment entre-t-il dans le polygone convexe (intérieur strict) ? */
+function entersConvex(p0: Vec2, p1: Vec2, poly: readonly Vec2[]): boolean {
+  const mid = { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2 };
+  return pointInPolygon(p0, poly) || pointInPolygon(p1, poly) || pointInPolygon(mid, poly) || poly.some((a, i) => properCross(p0, p1, a, poly[(i + 1) % poly.length]!));
+}
+/** Défauts de tracé entre chaînes de murs différents : traits qui se croisent, traits sous une étiquette. */
+function strokeDefects(ext: ReturnType<typeof exteriorDimensions>, useLines = false): { crossings: number; underLabel: number } {
+  let crossings = 0;
+  let underLabel = 0;
+  const st = (c: (typeof ext.chains)[number]) => (useLines ? [c.line] : c.strokes);
+  ext.chains.forEach((c, i) => ext.chains.forEach((o, j) => {
+    if (o.wallId === c.wallId) return;
+    if (j > i) for (const a of st(c)) for (const b of st(o)) if (properCross(a[0], a[1], b[0], b[1])) crossings++;
+    for (const a of st(c)) for (const sg of o.segments) if (entersConvex(a[0], a[1], sg.label.box)) underLabel++;
+  }));
+  return { crossings, underLabel };
+}
 
 const LINEAR: ModuleSpec[] = [
   { id: 'b1', variantId: 'gen-base-600', wall: 0, offsetMm: 0 },
@@ -168,5 +198,67 @@ describe('placement des cotes extérieures (PRD-G2-02)', () => {
       ),
       { numRuns: 120, seed: 1112 },
     );
+  });
+  it('[PRD-G3-03][L7-DIM-08] angle rentrant (L) : aucune cote ne croise une cote d\'un autre mur ni ne passe sous son étiquette ; traits = parties de la ligne', () => {
+    const specs: ModuleSpec[] = [
+      { id: 'a1', variantId: 'gen-base-600', wall: 1, offsetMm: 0 },
+      { id: 'a2', variantId: 'gen-base-600', wall: 2, offsetMm: 0 },
+      { id: 'a3', variantId: 'gen-base-600', wall: 2, offsetMm: 1300 },
+      { id: 'a4', variantId: 'gen-wall-600', wall: 2, offsetMm: 600 },
+      { id: 'a5', variantId: 'gen-base-600', wall: 3, offsetMm: 600 },
+    ];
+    const { scene } = sceneWith('F02_L', specs);
+    const ext = exteriorDimensions(scene, OPTS);
+    // Le cas est réel : les lignes brutes se croisent à l'angle rentrant (sinon le test ne prouverait rien).
+    expect(strokeDefects(ext, true).crossings).toBeGreaterThan(0);
+    expect(strokeDefects(ext)).toEqual({ crossings: 0, underLabel: 0 });
+    for (const ch of ext.chains) {
+      const d = sub(ch.line[1], ch.line[0]);
+      const L = length(d);
+      for (const [a, b] of ch.strokes) for (const p of [a, b]) {
+        const v = sub(p, ch.line[0]);
+        expect(Math.abs(v.x * d.y - v.y * d.x) / L).toBeLessThan(1e-6); // colinéaire
+        const t = dot(v, d) / (L * L);
+        expect(t).toBeGreaterThanOrEqual(-1e-9);
+        expect(t).toBeLessThanOrEqual(1 + 1e-9);
+      }
+    }
+    // Rectangle F01 : aucun croisement à éviter, chaque chaîne reste d'un seul trait.
+    const rect = exteriorDimensions(sceneWith('F01_RECT', LINEAR).scene, OPTS);
+    expect(rect.chains.every((c) => c.strokes.length === 1 && c.strokes[0] === c.line)).toBe(true);
+  });
+
+  it('[PRD-G3-03][L7-DIM-09] propriété (fast-check) : implantations aléatoires F02 (L) et F04 — zéro croisement inter-murs, zéro trait sous étiquette', () => {
+    const variants = ['gen-base-300', 'gen-base-600', 'gen-sink-800', 'gen-wall-600', 'gen-tall-600', 'gen-filler-50'] as const;
+    fc.assert(
+      fc.property(
+        fc.constantFrom('F02_L' as const, 'F04_TRAPEZOID' as const, 'F01_RECT' as const),
+        fc.array(fc.record({ v: fc.constantFrom(...variants), wall: fc.nat(5), off: fc.integer({ min: 0, max: 3200 }) }), { maxLength: 12 }),
+        (fx, raw) => {
+          const c0 = content(fx.slice(0, 3), ROOM_FIXTURES[fx]);
+          const a = analyzeRoom(c0.room);
+          const specs: ModuleSpec[] = raw
+            .map((r, i) => ({ id: `m${i}`, variantId: r.v, wall: r.wall % a.frames.length, offsetMm: r.off }))
+            .filter((x) => a.frames[x.wall] && x.offsetMm + 800 <= a.frames[x.wall]!.lengthMm);
+          const c = withLayout(c0, placeModules(a.frames, specs));
+          const ext = exteriorDimensions(buildScene(c, analyzeRoom(c.room)), OPTS);
+          expect(strokeDefects(ext)).toEqual({ crossings: 0, underLabel: 0 });
+        },
+      ),
+      { numRuns: 80, seed: 1211 },
+    );
+  });
+
+  it('[PRD-G3-02][L7-DIM-10] préfixe des cotes non entières paramétrable : « env. » pour le PDF, aucun « ≈ » résiduel', () => {
+    const { scene } = sceneWith('F04_TRAPEZOID', [{ id: 'o1', variantId: 'gen-base-600', wall: 3, offsetMm: 400 }]);
+    const ext = exteriorDimensions(scene, { ...OPTS, approxPrefix: 'env. ' });
+    const labels = ext.chains.flatMap((c) => c.segments.map((s) => s.label));
+    expect(labels.some((l) => l.approx)).toBe(true);
+    for (const l of labels) {
+      expect(l.text.includes('≈')).toBe(false);
+      expect(/(^|: )env\. /.test(l.text)).toBe(l.approx);
+    }
+    // Défaut inchangé pour l'écran et la W0 (« ≈ » + valeur exacte en titre).
+    expect(exteriorDimensions(scene, OPTS).chains.flatMap((c) => c.segments).some((s) => s.label.text.includes('≈ '))).toBe(true);
   });
 });

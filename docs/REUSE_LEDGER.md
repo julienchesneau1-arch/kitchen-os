@@ -9,13 +9,13 @@ Règles appliquées (PRD V8 §2–§3, consigne Julien du 10/12) :
 - « concept consulté » = lecture du code, **aucune ligne copiée** ; l'implémentation KitchenOS est originale et testée ;
 - un dépôt n'est cité en concept que s'il a été réellement lu avant la conception du composant (pas de justification a posteriori).
 
-Bilan au 10/12/2026 : **0 composant ADAPTED** (aucun code tiers copié ni modifié dans le dépôt).
+Bilan au 11/12/2026 : **1 composant ADAPTED** (apps/web : deux fonctions d’openPlan3D, MIT, adaptées en P3a2 avec notice dans `THIRD_PARTY_NOTICES.md` ; aucun autre code tiers copié ni modifié).
 
 ## 1. Composants KitchenOS
 
 Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code tiers adapté (SHA et licence permissive exigés) · `REUSED` = composant tiers intégré tel quel.
 
-| composant | statut | dépendances tierces directes | concepts consultés (sans code copié) | motif |
+| composant | statut | dépendances tierces directes | sources consultées ou adaptées (code adapté seulement si statut ADAPTED) | motif |
 |---|---|---|---|---|
 | packages/domain | BUILT | — | — | modèle canonique, révisions immuables, enveloppe de commandes, registre des règles métier non validées : vérité métier propre à KitchenOS (V8 §2 BUILD : source unique métier) |
 | packages/geometry | BUILT | — | — | SAT convexe en mm distinguant contact et pénétration, jugé par les oracles R5 (laboratoire Julien) ; aucune bibliothèque ne fournit la gradation H-12 contact / tolérance / conflit |
@@ -27,7 +27,7 @@ Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code 
 | packages/assist | BUILT | — | — | assistant déterministe à schéma fermé, sans modèle de langage : protocole propre (V7) |
 | packages/fixtures | BUILT | — | — | corpus SYNTHETIC de test, aucune donnée réelle |
 | packages/server | BUILT | @electric-sql/pglite | — | API bac à sable : révisions, idempotence, partages, outbox ; PGlite réutilisé comme base embarquée |
-| apps/web | BUILT | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC |
+| apps/web | ADAPTED | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | openPlan3D, Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC ; P3a2 : découpe des murs autour des ouvertures et cadrage de caméra adaptés d’openPlan3D (MIT, notice), Floorplay seulement consulté |
 
 ## 2. Dépôts tiers utilisés ou consultés
 
@@ -57,7 +57,7 @@ Statuts : `UTILISÉ` (décision REUSE au registre OSS) · `CONSULTÉ` (BENCHMARK
 | postcss | 8.5.34 | MIT | UTILISÉ | styles |
 | autoprefixer | 10.4.27 | MIT | UTILISÉ | styles |
 | replica-skill | 77c9436fb3d18c3d58169efb8caf4fe906b0dc51 | MIT | UTILISÉ | méthode réécrite en procédure originale (docs/REPLICA_METHOD.md), aucun script exécuté |
-| openPlan3D | c8097c1d0fa0db2f7d3d3bc51f1e18c990391e74 | MIT | CONSULTÉ | tests amont exécutés en R6 ; modules snapStep, dimensionEditing, openingClearDistance et wallClearSpan relus en P1.1 avant la cotation P2, aucun code copié ; adaptateur de format différé |
+| openPlan3D | c8097c1d0fa0db2f7d3d3bc51f1e18c990391e74 | MIT | UTILISÉ | tests amont exécutés en R6 ; modules de cotation relus en P1.1 (aucun code copié) ; P3a2 : `segmentsAroundOpenings` → `wallPieces` et `frameScene` → `frameCorners` adaptés dans apps/web/lib/scene3d avec notice MIT, cas de test transposés ; éditeur Svelte non migré, aucune dépendance ajoutée |
 | polygon-clipping | 82b0ac2c35304bfea9cac24eabcbda32a808ee55 | MIT | CONSULTÉ | spike de découpe exécuté en R6 ; réservé aux opérations booléennes si le SAT ne suffit pas, non requis à ce jour |
 | Ketchup | ce46249d8d6b1d681bf448822cd36527c6a0c1d8 | Apache-2.0 | CONSULTÉ | licence et structure vérifiées en P1.1 ; l’enveloppe de commandes KitchenOS a été construite en PR2 sans lecture de ce code ; comparaison détaillée NOT_RUN |
 | cabinet-drafter | e7b71f3dd7e8cf60c6807cb53e846b720b8a4b35 | MIT | CONSULTÉ | licence vérifiée en P1.1 ; comparaison de nomenclature NOT_RUN |

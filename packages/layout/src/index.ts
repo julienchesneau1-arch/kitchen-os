@@ -381,3 +381,4 @@ export * from './dimensions';
 export * from './chains';
 export * from './exterior-dims';
 export * from './symbols';
+export * from './swing';

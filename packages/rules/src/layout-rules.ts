@@ -16,7 +16,7 @@ import {
   add, clipHalfPlane, convexPenetrationMm, distance, distanceToBoundary, distanceToConvex, dot, intervalsOverlap, pointInPolygon, scale, sub, vec,
 } from '@kitchenos/geometry';
 import type { SceneBox } from '@kitchenos/layout';
-import { buildScene, footprint, localToRoom, roomToLocal } from '@kitchenos/layout';
+import { buildScene, footprint, localToRoom, roomToLocal, swingQuarter } from '@kitchenos/layout';
 import type { RoomAnalysis, RuleParams } from './analyze';
 import type { RuleDefinition, RuleResult, RuleStatus, Severity } from './rules';
 
@@ -329,8 +329,8 @@ const LAY_DOOR_SWING: LayoutRuleDefinition = {
           { alternatives: ['Renseigner le sens d’ouverture et le côté de la charnière'] }));
         continue;
       }
-      const h = sw.hinge === 'wall_start' ? add(f.start, scale(f.dir, off)) : add(f.start, scale(f.dir, off + w));
-      const u = sw.hinge === 'wall_start' ? f.dir : scale(f.dir, -1);
+      // Source unique du débattement (P3a2) : mêmes opérations que les symboles de plan, aucune seconde mécanique.
+      const { h, u } = swingQuarter(f.start, f.dir, f.inward, off, w, sw.hinge);
       const sill = valueOrNull(o.sillHeightMm);
       const oh = valueOrNull(o.heightMm);
       let conflicts = 0;
