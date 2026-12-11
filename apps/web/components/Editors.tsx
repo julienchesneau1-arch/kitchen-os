@@ -21,7 +21,7 @@ export function WallsEditor({ content, dispatch }: { content: ProjectContent; di
           <button type="button" className="btn" onClick={() => confirmPreset(dispatch, 'l_shape')}>Gabarit en L</button>
         </div>
       </div>
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-ko-muted">
         Longueur intérieure de chaque mur en millimètres. Angle intérieur au bout du mur (90° = coin rentrant habituel, 270° = coin saillant). Champ vide = inconnu.
       </p>
       <ol className="space-y-2">
@@ -75,7 +75,7 @@ export function OpeningsEditor({ content, dispatch }: { content: ProjectContent;
   return (
     <section className="panel space-y-3" aria-labelledby="open-h">
       <h2 id="open-h" className="text-sm font-semibold">Portes et fenêtres</h2>
-      <p className="text-xs text-stone-600">Position = distance depuis le début du mur jusqu’au premier tableau. Allège = hauteur du bas de l’ouverture.</p>
+      <p className="text-xs text-ko-muted">Position = distance depuis le début du mur jusqu’au premier tableau. Allège = hauteur du bas de l’ouverture.</p>
       <div className="flex flex-wrap items-end gap-2">
         <label className="text-xs">Type
           <select className="field" value={type} onChange={(e) => setType(e.target.value as OpeningType)}>
@@ -91,7 +91,7 @@ export function OpeningsEditor({ content, dispatch }: { content: ProjectContent;
       </div>
       <ul className="space-y-3">
         {openings.map((o) => (
-          <li key={o.id} className="rounded border border-stone-200 p-2" data-testid={`opening-row-${o.id}`}>
+          <li key={o.id} className="rounded border border-ko-sand p-2" data-testid={`opening-row-${o.id}`}>
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <strong className="text-sm">{o.id}</strong>
               <select aria-label={`Type de ${o.id}`} className="field w-auto" value={o.type} onChange={(e) => dispatch({ type: 'openingMeta', id: o.id, patch: { type: e.target.value as OpeningType } })}>
@@ -145,7 +145,7 @@ export function ObstaclesEditor({ content, dispatch }: { content: ProjectContent
       </div>
       <ul className="space-y-3">
         {obstacles.map((o) => (
-          <li key={o.id} className="rounded border border-stone-200 p-2">
+          <li key={o.id} className="rounded border border-ko-sand p-2">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <strong className="text-sm">{o.label}</strong>
               <select aria-label={`Mur de ${o.label}`} className="field w-auto" value={o.placement.wallId} onChange={(e) => dispatch({ type: 'obstacleMeta', id: o.id, patch: { wallId: e.target.value } })}>
@@ -168,9 +168,9 @@ export function ObstaclesEditor({ content, dispatch }: { content: ProjectContent
           </li>
         ))}
       </ul>
-      <div className="border-t border-stone-200 pt-3">
+      <div className="border-t border-ko-sand pt-3">
         <h3 className="text-xs font-semibold">Changements de niveau (marche)</h3>
-        <p className="text-[11px] text-stone-600">Non représentés en 2D : ils sont signalés et bloquent tout export technique, jamais le dessin.</p>
+        <p className="text-[11px] text-ko-muted">Non représentés en 2D : ils sont signalés et bloquent tout export technique, jamais le dessin.</p>
         <div className="mt-1 flex gap-2">
           <label className="sr-only" htmlFor="step-desc">Description du changement de niveau</label>
           <input id="step-desc" className="field" placeholder="ex. marche vers le séjour" value={step} onChange={(e) => setStep(e.target.value)} />
@@ -198,7 +198,7 @@ export function BudgetEditor({ content, dispatch }: { content: ProjectContent; d
   return (
     <section className="panel space-y-2" aria-labelledby="budget-h">
       <h2 id="budget-h" className="text-sm font-semibold">Budget déclaré (facultatif)</h2>
-      <p className="text-xs text-stone-600">Enveloppe que vous déclarez. KitchenOS ne calcule aucun prix : le professionnel établit le devis.</p>
+      <p className="text-xs text-ko-muted">Enveloppe que vous déclarez. KitchenOS ne calcule aucun prix : le professionnel établit le devis.</p>
       {v?.mode === 'range' && (
         <p className="text-xs" data-testid="budget-range">
           Fourchette déclarée : {Math.round(v.minCents / 100)} à {Math.round(v.maxCents / 100)} EUR {v.taxBasis}. Saisir un montant ci-dessous la remplace.

@@ -105,18 +105,18 @@ function Dossier({ project }: { project: ReturnType<typeof useProject> }) {
       <section className="panel space-y-2 text-sm" aria-labelledby="st-h">
         <h2 id="st-h" className="text-sm font-semibold">État du projet</h2>
         <p data-testid="project-status" data-status={view?.status ?? ''}>{view ? STATUS_FR[view.status] : 'Chargement…'}</p>
-        {view?.origin === 'partner_link' && <p className="text-xs text-stone-600">Origine : lien partenaire{view.originRef ? ` (${view.originRef})` : ''}.</p>}
+        {view?.origin === 'partner_link' && <p className="text-xs text-ko-muted">Origine : lien partenaire{view.originRef ? ` (${view.originRef})` : ''}.</p>}
       </section>
 
       <section className="panel space-y-3" aria-labelledby="pp-h">
         <h2 id="pp-h" className="text-sm font-semibold">Passport (révision figée)</h2>
-        {dirty && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="dossier-dirty">Votre brouillon contient des modifications non synchronisées : le Passport portera sur la révision serveur {link.revision}.</p>}
+        {dirty && <p className="rounded bg-ko-warning-soft px-2 py-1 text-xs text-ko-warning" data-testid="dossier-dirty">Votre brouillon contient des modifications non synchronisées : le Passport portera sur la révision serveur {link.revision}.</p>}
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void generate()} data-testid="generate-passport">
           Générer le Passport de la révision {link.revision}
         </button>
-        <p role="status" aria-live="polite" className="min-h-[1rem] text-xs text-stone-700" data-testid="dossier-message">{msg}</p>
-        {passports.length === 0 ? <p className="text-sm text-stone-600">Aucun Passport généré.</p> : (
-          <ul className="divide-y divide-stone-100 text-sm" data-testid="passport-list">
+        <p role="status" aria-live="polite" className="min-h-[1rem] text-xs text-ko-muted" data-testid="dossier-message">{msg}</p>
+        {passports.length === 0 ? <p className="text-sm text-ko-muted">Aucun Passport généré.</p> : (
+          <ul className="divide-y divide-ko-sand text-sm" data-testid="passport-list">
             {[...passports].reverse().map((p) => (
               <li key={p.passportId} className="flex flex-wrap items-center gap-2 py-1.5" data-status={p.status}>
                 <span className="mr-auto">Révision {p.revision} · {p.status === 'ready' ? 'prêt' : p.status === 'queued' ? 'en cours' : 'échec'} · {p.createdAt.slice(0, 16).replace('T', ' ')}</span>
@@ -132,7 +132,7 @@ function Dossier({ project }: { project: ReturnType<typeof useProject> }) {
       {latest && <SharePreview link={link} passport={latest} />}
       {latest && !active && <ShareForm link={link} passport={latest} onDone={async (m, url) => { setCreated(url); setMsg(m); await refresh(); }} />}
       {created && (
-        <div className="panel space-y-1 border-emerald-300 bg-emerald-50 text-xs" data-testid="share-created">
+        <div className="panel space-y-1 border-ko-sage bg-ko-sage-soft text-xs" data-testid="share-created">
           <p>Lien de consultation (à transmettre vous-même ; affiché une seule fois) :</p>
           <input readOnly className="field font-mono" value={created} aria-label="Lien de partage" data-testid="share-link" onFocus={(e) => e.target.select()} />
           <p><Link href="/sandbox/outbox/" className="underline">Voir l’e-mail dans la boîte d’envoi bac à sable</Link> (non envoyé).</p>
@@ -160,7 +160,7 @@ function SharePreview({ link, passport }: { link: { ownerToken: string; projectI
         <li data-testid="preview-files">{pub.content.sources.files.length} fichier(s) : {pub.content.sources.files.map((f) => `${f.label} (${FILE_KIND_FR[f.kind]})`).join(', ') || 'aucun'}</li>
         <li>{pub.content.sources.inspirations.length} lien(s) d’inspiration</li>
       </ul>
-      <p className="text-stone-700" data-testid="preview-private">Reste privé : {hiddenFiles.length} fichier(s){hiddenFiles.length ? ` (${hiddenFiles.map((f) => f.label).join(', ')})` : ''}, {hiddenInsp.length} lien(s).
+      <p className="text-ko-muted" data-testid="preview-private">Reste privé : {hiddenFiles.length} fichier(s){hiddenFiles.length ? ` (${hiddenFiles.map((f) => f.label).join(', ')})` : ''}, {hiddenInsp.length} lien(s).
         Pour changer, modifiez les permissions dans « Sources », synchronisez et générez un nouveau Passport.</p>
     </section>
   );
@@ -191,12 +191,12 @@ function ShareForm({ link, passport, onDone }: { link: { ownerToken: string; pro
         <label className="text-xs">Validité (jours, 1 à {SHARE_POLICY.maxExpiryDays})
           <input className="field mt-1" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} /></label>
       </div>
-      <label className="flex items-start gap-2 rounded bg-stone-50 p-2 text-xs">
+      <label className="flex items-start gap-2 rounded bg-ko-paper p-2 text-xs">
         <input type="checkbox" className="mt-0.5" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="consent" />
-        <span>{SHARE_POLICY.consentStatement} <span className="text-stone-500">(texte {SHARE_POLICY.consentVersion})</span></span>
+        <span>{SHARE_POLICY.consentStatement} <span className="text-ko-muted">(texte {SHARE_POLICY.consentVersion})</span></span>
       </label>
       <button type="button" className="btn btn-primary" disabled={!consent || !email.trim()} onClick={() => void share()}>Partager avec ce destinataire</button>
-      {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
+      {err && <p role="alert" className="text-xs text-ko-danger">{err}</p>}
     </section>
   );
 }
@@ -206,7 +206,7 @@ function Grants({ link, grants, onChange }: { link: { ownerToken: string }; gran
   return (
     <section className="panel space-y-2 text-sm" aria-labelledby="gr-h">
       <h2 id="gr-h" className="text-sm font-semibold">Partages</h2>
-      <ul className="divide-y divide-stone-100" data-testid="grant-list">
+      <ul className="divide-y divide-ko-sand" data-testid="grant-list">
         {[...grants].reverse().map((g) => (
           <li key={g.grantId} className="space-y-1 py-2" data-status={g.status}>
             <div className="flex flex-wrap items-center gap-2">
@@ -219,7 +219,7 @@ function Grants({ link, grants, onChange }: { link: { ownerToken: string }; gran
                 }}>Révoquer</button>
               )}
             </div>
-            <p className="text-xs text-stone-600">Consentement {g.consentVersion} du {g.consentAt.slice(0, 16).replace('T', ' ')}.
+            <p className="text-xs text-ko-muted">Consentement {g.consentVersion} du {g.consentAt.slice(0, 16).replace('T', ' ')}.
               Accès : {g.accessLog && g.accessLog.length ? g.accessLog.map((l) => `${l.at.slice(0, 16).replace('T', ' ')} ${ACTION_FR[l.action] ?? l.action} (${l.outcome})`).join(' ; ') : 'aucun'}.</p>
           </li>
         ))}

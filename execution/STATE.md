@@ -1,19 +1,19 @@
 # État de reprise
 
-Date : 2026-12-11 (UTC ≈ 02:30) — reprise du 11/12 (dossier de Julien, SHA256 vérifiés, extrait hors Git dans `.private-data/reprise-1112/`)
-Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p2-studio` · base 57986a7 (fusion P1.1, PR #4) — commit de la passe : voir `git log -1`
-Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91) et P1.1 (57986a7) fusionnées ; P2a vérifiée (EV-R11-P2-03)
-Passe active : P2a Studio 2D — interaction → à fusionner ; suivante : P2b Maison vivante (`claude/r11-p2-maison-vivante`)
-Tâche active : commit, push, PR et fusion de P2a
-Dernière preuve : EV-R11-P2-01 (dérive mur oblique rouge → vert) · EV-R11-P2-02 (E2E P2 7/7) · EV-R11-P2-03 (verify 10/10)
+Date : 2026-12-11 (UTC ≈ 03:30) — reprise du 11/12 (dossier de Julien, SHA256 vérifiés, extrait hors Git dans `.private-data/reprise-1112/`)
+Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p2-maison-vivante` · base 6d93265 (fusion P2a, PR #5) — commit de la passe : voir `git log -1`
+Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91), P1.1 (57986a7) et P2a (6d93265) fusionnées ; P2b vérifiée (EV-R11-P2-10)
+Passe active : P2b Maison vivante → à fusionner ; gate « P2 qualifié » à présenter à Julien ; suivante : P3a scène fidèle et matières (`claude/r11-p3-matieres`)
+Tâche active : commit, push, PR et fusion de P2b
+Dernière preuve : EV-R11-P2-06 (captures avant/après) · EV-R11-P2-08 (UX 8/8) · EV-R11-P2-09 (mutations rouges) · EV-R11-P2-10 (verify)
 Changements utilisateur non committés : aucun connu
-Livré par P2a :
-- cotes exactes sur 4 côtés, éditables au clavier et au tactile, jamais 0 par défaut, côtés « Côté / Dos / Façade » (D-R11-22) ;
-- tiroir contextuel unique, une action primaire par contexte, onglets ARIA itinérants (D-R11-23, D-R11-25) ;
-- sauvegarde locale réelle, erreur de stockage visible + téléchargement de secours, reprise après crash du rendu (D-R11-24) ;
-- 20 modules contigus sans dérive (L6-ROW-01) ; dérive résiduelle de ré-aimantation sur mur oblique trouvée et corrigée (D-R11-26, L6-SNAP-02) ;
-- largeur au clavier + annuler/rétablir + rechargement : projection et empreinte identiques (L6-E2E-06) ; mur oblique coté contre oracle analytique (L6-E2E-07).
-Prochaine action : P2b — inventaire OSS (tableau installé/manquant/candidat), jetons Maison vivante, polices OFL auto-hébergées, bandeau 64 px, étapes, groupe flottant, panneau repliable, panneau inférieur mobile, captures 1440/1024/390 comparées aux maquettes (hors Git)
+Livré par P2b :
+- identité « Maison vivante » : jetons en source unique, polices OFL auto-hébergées, icônes ISC, contraste AA calculé, reduced-motion (D-R11-27) ;
+- Studio plein écran : bandeau 64 px, étapes, « Continuer » unique, plan ≥ 70 % de la largeur, zoom/déplacement/ajuster, panneau 340 px repliable mémorisé, onglets Ajouter/Proposer/Projet/Contrôles, panneau inférieur mobile (D-R11-28) ;
+- cibles 44 px (D-R11-29) ; conflit icône + texte, compteur visible aussi pendant l'édition d'un meuble ;
+- défaut corrigé : rechargement immédiat du relevé sans perte (D-R11-30, L6-SAVE-02) ;
+- captures réelles avant/après (3 viewports × 8 états) et comparaison écart par écart aux maquettes (docs/DESIGN_P2B.md, D-R11-31).
+Prochaine action : gate P2 (rapport + captures à Julien), puis P3a — `geometryHash` distinct de `sceneDigest`, liaisons de matières, matières procédurales génériques, éclairage, perte de contexte WebGL → repli 2D (V9-S10), écran « Matières » ; cotation globale (D-R11-31) planifiée ensuite
 Blocages et décisions attendues (Julien) :
 - dépôt encore PUBLIC (D-R11-01) → sources R11, données R9, photos et maquettes restent hors Git ; des libellés d'exigences PRD citent des noms et quelques cotes fabricants ;
 - usage des cotes coexistantes 761/798 : implantation, nomenclature, affichage (Q-R11-01 · BR-DIM-USAGE) — attendu avec l'addendum R12 ;

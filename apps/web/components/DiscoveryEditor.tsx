@@ -24,7 +24,7 @@ type Upd = (fn: (d: Discovery) => Discovery) => void;
 
 function StateNote({ m }: { m: Measured<unknown> }) {
   const t = m.kind === 'known' ? 'Répondu' : m.unknownReason === 'client_does_not_know' ? 'Je ne sais pas' : 'Pas encore répondu';
-  return <span className="badge bg-stone-100 text-stone-700" data-state={m.kind === 'known' ? 'known' : m.unknownReason}>{t}</span>;
+  return <span className="badge bg-ko-sand-soft text-ko-muted" data-state={m.kind === 'known' ? 'known' : m.unknownReason}>{t}</span>;
 }
 
 /** Question à choix unique : options + « je ne sais pas » + « effacer ». */
@@ -66,7 +66,7 @@ export function DiscoveryEditor({ project }: { project: ProjectApi }) {
         <Choice<BackKitchen> id="backKitchen" label={DISCOVERY_QUESTIONS_FR.backKitchen} value={d.backKitchen} options={BACK_KITCHEN_FR} onChange={(m) => upd((x) => ({ ...x, backKitchen: m }))} />
       </section>
       <Tradeoffs d={d} upd={upd} />
-      <p className="text-xs text-stone-600">
+      <p className="text-xs text-ko-muted">
         Le budget (facultatif) se déclare à l’étape « Relevé », après vos souhaits. Aucune question ne sert à vous profiler :
         seules vos réponses explicites figurent dans le dossier.
       </p>
@@ -112,7 +112,7 @@ function MotivationHousehold({ d, upd }: { d: Discovery; upd: Upd }) {
           <label>Adultes <input className="field ml-1 w-20" inputMode="numeric" value={adults} onChange={(e) => setAdults(e.target.value)} onBlur={() => commitHousehold(adults, children)} /></label>
           <label>Enfants <input className="field ml-1 w-20" inputMode="numeric" value={children} onChange={(e) => setChildren(e.target.value)} onBlur={() => commitHousehold(adults, children)} /></label>
         </div>
-        {hhError && <p role="alert" className="text-xs text-red-700">{hhError}</p>}
+        {hhError && <p role="alert" className="text-xs text-ko-danger">{hhError}</p>}
       </fieldset>
     </section>
   );
@@ -161,7 +161,7 @@ function Wishlist({ d, upd }: { d: Discovery; upd: Upd }) {
   return (
     <section className="panel space-y-3" aria-labelledby="wish-h">
       <h2 id="wish-h" className="text-sm font-semibold">Liste de souhaits, appareils, contraintes et style</h2>
-      <p className="text-xs text-stone-600">Notez tout ce qui compte, même incertain : « Non tranché » reste visible dans le dossier.</p>
+      <p className="text-xs text-ko-muted">Notez tout ce qui compte, même incertain : « Non tranché » reste visible dans le dossier.</p>
       <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto] sm:items-end">
         <label className="text-xs">Élément<input className="field mt-1" value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} placeholder="Ex. : îlot, lave-vaisselle, pas de poignées" /></label>
@@ -176,12 +176,12 @@ function Wishlist({ d, upd }: { d: Discovery; upd: Upd }) {
         <button type="button" className="btn" onClick={add} disabled={!label.trim()}>Ajouter</button>
       </div>
       {d.preferences.length === 0 ? (
-        <p className="text-sm text-stone-600" data-testid="wishlist-empty">Aucun élément pour l’instant.</p>
+        <p className="text-sm text-ko-muted" data-testid="wishlist-empty">Aucun élément pour l’instant.</p>
       ) : (
-        <ul className="divide-y divide-stone-100" data-testid="wishlist">
+        <ul className="divide-y divide-ko-sand" data-testid="wishlist">
           {d.preferences.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 py-1.5 text-sm">
-              <span className="badge bg-stone-100">{PREF_TYPE_FR[p.type]}{p.applianceAction ? ` · ${APPLIANCE_ACTION_FR[p.applianceAction]}` : ''}</span>
+              <span className="badge bg-ko-sand-soft">{PREF_TYPE_FR[p.type]}{p.applianceAction ? ` · ${APPLIANCE_ACTION_FR[p.applianceAction]}` : ''}</span>
               <span className="mr-auto">{p.label}</span>
               <label className="text-xs"><span className="sr-only">Priorité de {p.label}</span>
                 <select className="field w-auto" value={p.priority} onChange={(e) => patch(p.id, { priority: e.target.value as PreferencePriority })}>

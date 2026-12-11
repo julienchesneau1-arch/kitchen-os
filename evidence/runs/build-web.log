@@ -1,23 +1,23 @@
 $ npm run build -w @kitchenos/web
-# exit=0 durée=3234 ms
+# exit=0 durée=3977 ms
 
 
 > @kitchenos/web@0.1.0 build
 > NEXT_TELEMETRY_DISABLED=1 next build
 
 [1m[38;2;173;127;168m▲ Next.js 16.5.1[39m[22m (Turbopack)
-[32m[1m✓[22m[39m Running next.config.mjs took 19ms
+[32m[1m✓[22m[39m Running next.config.mjs took 16ms
 
 [37m[1m [22m[39m Creating an optimized production build ...
-[32m[1m✓[22m[39m Compiled successfully in 177ms
+[32m[1m✓[22m[39m Compiled successfully in 249ms
 [37m[1m [22m[39m Running TypeScript ...
-[37m[1m [22m[39m Finished TypeScript in 1902ms ...
+[37m[1m [22m[39m Finished TypeScript in 2.3s ...
 [37m[1m [22m[39m Collecting page data using 3 workers ...
 [37m[1m [22m[39m Generating static pages using 3 workers (0/12) ...
 [37m[1m [22m[39m Generating static pages using 3 workers (3/12) 
 [37m[1m [22m[39m Generating static pages using 3 workers (6/12) 
 [37m[1m [22m[39m Generating static pages using 3 workers (9/12) 
-[32m[1m✓[22m[39m Generating static pages using 3 workers (12/12) in 264ms
+[32m[1m✓[22m[39m Generating static pages using 3 workers (12/12) in 337ms
 [37m[1m [22m[39m Finalizing page optimization ...
 
 [4mRoute (app)[24m

@@ -9,6 +9,7 @@ import { valueOrNull } from '@kitchenos/domain';
 import { add, placeSpanOnWall, scale, wallRectangle } from '@kitchenos/geometry';
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
+import { PLAN } from '../lib/plan-colors';
 
 declare global {
   interface Window {
@@ -75,10 +76,10 @@ export function PlanSvg({ room }: { room: Room }) {
         tabIndex={0}
         onKeyDown={onKey}
         viewBox={viewBox}
-        className="h-[46vh] min-h-[260px] w-full touch-none rounded bg-stone-50"
+        className="h-[46vh] min-h-[260px] w-full touch-none rounded bg-ko-paper"
       >
         {analysis.area.ok && (
-          <polygon points={pts.slice(0, -1).map((p) => `${p.x},${-p.y}`).join(' ')} fill="#efe3d0" opacity={0.6} />
+          <polygon points={pts.slice(0, -1).map((p) => `${p.x},${-p.y}`).join(' ')} fill={PLAN.floor} />
         )}
         {room.walls.map((wall, i) => {
           const f = analysis.frames[i];
@@ -91,8 +92,8 @@ export function PlanSvg({ room }: { room: Room }) {
           const L = valueOrNull(wall.lengthMm);
           return (
             <g key={wall.id} data-testid={`wall-${wall.id}`}>
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#1f1d1a" strokeWidth={unit * 0.22} strokeLinecap="round" />
-              <text x={mid.x} y={mid.y} fontSize={unit} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${ang} ${mid.x} ${mid.y})`} fill={L === null ? '#b91c1c' : '#1f1d1a'}>
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={PLAN.wall} strokeWidth={unit * 0.22} strokeLinecap="round" />
+              <text x={mid.x} y={mid.y} fontSize={unit} textAnchor="middle" dominantBaseline="middle" transform={`rotate(${ang} ${mid.x} ${mid.y})`} fill={L === null ? PLAN.unknown : PLAN.label}>
                 {wall.label} · {L === null ? '?' : `${fmt(L)} mm`}
               </text>
             </g>
@@ -109,8 +110,8 @@ export function PlanSvg({ room }: { room: Room }) {
           const b = S(sp.to);
           return (
             <g key={o.id} data-testid={`opening-${o.id}`}>
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#faf8f4" strokeWidth={unit * 0.9} />
-              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#1d4ed8" strokeWidth={unit * 0.3} />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={PLAN.background} strokeWidth={unit * 0.9} />
+              <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={PLAN.opening} strokeWidth={unit * 0.3} />
             </g>
           );
         })}
@@ -121,24 +122,24 @@ export function PlanSvg({ room }: { room: Room }) {
           const od = valueOrNull(ob.depthMm);
           if (!f || off === null || ow === null || od === null || !placeSpanOnWall(f, off, ow).ok) return null;
           const poly = wallRectangle(f, off, ow, od).map(S);
-          return <polygon key={ob.id} points={poly.map((p) => `${p.x},${p.y}`).join(' ')} fill="#fde68a" stroke="#a16207" strokeWidth={unit * 0.1} />;
+          return <polygon key={ob.id} points={poly.map((p) => `${p.x},${p.y}`).join(' ')} fill={PLAN.obstacleFill} stroke={PLAN.obstacleStroke} strokeWidth={unit * 0.1} />;
         })}
         {t.status === 'not_closed' && pts.length > 1 && (
           <g data-testid="closure-gap">
-            <line x1={S(pts[pts.length - 1]!).x} y1={S(pts[pts.length - 1]!).y} x2={S(pts[0]!).x} y2={S(pts[0]!).y} stroke="#b91c1c" strokeWidth={unit * 0.25} strokeDasharray={`${unit / 2} ${unit / 4}`} />
+            <line x1={S(pts[pts.length - 1]!).x} y1={S(pts[pts.length - 1]!).y} x2={S(pts[0]!).x} y2={S(pts[0]!).y} stroke={PLAN.unknown} strokeWidth={unit * 0.25} strokeDasharray={`${unit / 2} ${unit / 4}`} />
             {/* Repères aux deux extrémités : l'écart reste visible même s'il est petit devant la pièce. */}
-            <circle cx={S(pts[pts.length - 1]!).x} cy={S(pts[pts.length - 1]!).y} r={unit * 0.45} fill="none" stroke="#b91c1c" strokeWidth={unit * 0.15} />
-            <circle cx={S(pts[0]!).x} cy={S(pts[0]!).y} r={unit * 0.45} fill="none" stroke="#b91c1c" strokeWidth={unit * 0.15} />
+            <circle cx={S(pts[pts.length - 1]!).x} cy={S(pts[pts.length - 1]!).y} r={unit * 0.45} fill="none" stroke={PLAN.unknown} strokeWidth={unit * 0.15} />
+            <circle cx={S(pts[0]!).x} cy={S(pts[0]!).y} r={unit * 0.45} fill="none" stroke={PLAN.unknown} strokeWidth={unit * 0.15} />
           </g>
         )}
-        {pts[0] && <circle cx={S(pts[0]).x} cy={S(pts[0]).y} r={unit * 0.4} fill="#8c5f31"><title>Origine (début du Mur 1)</title></circle>}
+        {pts[0] && <circle cx={S(pts[0]).x} cy={S(pts[0]).y} r={unit * 0.4} fill={PLAN.origin}><title>Origine (début du Mur 1)</title></circle>}
       </svg>
-      <p className="mt-2 text-xs text-stone-600">
+      <p className="mt-2 text-xs text-ko-muted">
         {t.status === 'closed' && analysis.area.ok && <>Surface : <strong data-testid="area">{(analysis.area.areaMm2 / 1e6).toFixed(2).replace('.', ',')} m²</strong>. </>}
         {t.status === 'not_closed' && (
-          <strong className="text-red-700" data-testid="closure">Écart de fermeture : {fmt(t.closureErrorMm ?? 0)} mm — non corrigé. </strong>
+          <strong className="text-ko-danger" data-testid="closure">Écart de fermeture : {fmt(t.closureErrorMm ?? 0)} mm — non corrigé. </strong>
         )}
-        {t.status === 'incomplete' && <strong className="text-red-700">Relevé incomplet : tracé interrompu au mur {(t.firstUnknownIndex ?? 0) + 1}. </strong>}
+        {t.status === 'incomplete' && <strong className="text-ko-danger">Relevé incomplet : tracé interrompu au mur {(t.firstUnknownIndex ?? 0) + 1}. </strong>}
         Cotes = valeurs saisies. Zoom : touches + / − / 0 sur le plan.
       </p>
     </figure>

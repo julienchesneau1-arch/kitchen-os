@@ -56,7 +56,7 @@ export function MeasuredInput({ label, value, unit, integer, min, max, onCommit,
 
   return (
     <div className={compact ? '' : 'space-y-0.5'}>
-      <label htmlFor={id} className={compact ? 'sr-only' : 'block text-xs font-medium text-stone-700'}>
+      <label htmlFor={id} className={compact ? 'sr-only' : 'block text-xs font-medium text-ko-muted'}>
         {label}
       </label>
       <div className="flex items-center gap-1">
@@ -72,10 +72,10 @@ export function MeasuredInput({ label, value, unit, integer, min, max, onCommit,
           aria-describedby={error ? `${id}-err` : hint ? `${id}-hint` : undefined}
           onChange={(e) => handle(e.target.value)}
         />
-        <span className="text-xs text-stone-500" aria-hidden="true">{unit}</span>
+        <span className="text-xs text-ko-muted" aria-hidden="true">{unit}</span>
       </div>
-      {error && <p id={`${id}-err`} role="alert" className="text-xs text-red-700">{error}</p>}
-      {!error && hint && <p id={`${id}-hint`} className="text-[11px] text-amber-800">{hint}</p>}
+      {error && <p id={`${id}-err`} role="alert" className="text-xs text-ko-danger">{error}</p>}
+      {!error && hint && <p id={`${id}-hint`} className="text-[11px] text-ko-warning">{hint}</p>}
     </div>
   );
 }

@@ -281,7 +281,7 @@ V7-10;PRD V7 §8;P3;Caméra et variante → même caméra de comparaison, aucune
 V7-11;PRD V7 §8;P5;Réponse d'assistant tardive après modification → jamais appliquée à la nouvelle révision;DECLARED;CTO;NOT_RUN;propositions non liées à la révision — P5
 V7-12;PRD V7 §8;P5;Panne IA → parcours manuel complet;DECLARED;CTO;PARTIAL;aucun service IA · parcours libre testé (L3-AI-08) · simulation de panne — P5
 V7-13;PRD V7 §8;P3;Perte WebGL → plan 2D, données conservées, récupération si possible;DECLARED;CTO;NOT_RUN;perte de contexte non simulée — P3
-V7-14;PRD V7 §8;P2;Hors ligne / crash / reconnexion → reprise, conflits visibles, aucune perte silencieuse;DECLARED;CTO;PARTIAL;crash du processus de rendu + reprise sans perte testés (L6-E2E-04) · arrêt brutal du navigateur entier (écriture disque) non simulable en headless — NOT_RUN
+V7-14;PRD V7 §8;P2;Hors ligne / crash / reconnexion → reprise, conflits visibles, aucune perte silencieuse;DECLARED;CTO;PARTIAL;crash du processus de rendu + reprise sans perte testés (L6-E2E-04) · rechargement immédiat du relevé sans perte (L6-SAVE-02) · arrêt brutal du navigateur entier (écriture disque) non simulable en headless — NOT_RUN
 V7-15;PRD V7 §8;P7;Appareil modeste → benchmarks froid/chaud et session longue, p95 mémoire/FPS;DECLARED;Julien;BLOCKED;aucun appareil modeste réel (conteneur cloud headless)
 V7-16;PRD V7 §8;P7;Matrice navigateurs réels (iOS Safari, Android Chrome, Chrome/Firefox/Safari/Edge) · non testé ≠ supporté;DECLARED;Julien;BLOCKED;seul Chromium headless disponible · autres navigateurs NOT_RUN
 V7-17;PRD V7 §8;P2;Accessibilité clavier/tactile/zoom → tâches réalisables sans glisser;DECLARED;CTO;PARTIAL;clavier complet + tactile émulé CDP (tap, glisser, saisie de cote — L6-E2E-05) · appareil tactile réel non testé
@@ -338,11 +338,11 @@ V10-C15;PRD V10 §recette;P7;Test humain concepteurs et temps total;DECLARED;Jul
 V10-C16;PRD V10 §recette;P1;Catalogue non autorisé filtré, aucune donnée fabricant en public;DECLARED;CTO;PARTIAL;bundle scanné (L5-BUNDLE-01/02), staging non importable par le web (L5-STG-04), L2-ARCH-03 · dépôt encore public (D-R11-01)
 V10-C17;PRD V10 §recette;P4;Modèle esthétique inconnu → proposition non contractuelle;DECLARED;CTO;NOT_RUN;StyleIntent — P4
 V11-UX01;PRD V11 §recette;P7;Action suivante identifiée sans recherche (test humain);DECLARED;Julien;BLOCKED;test humain non organisé
-V11-UX02;PRD V11 §recette;P2;Une action primaire et un seul panneau contextuel;DECLARED;CTO;PARTIAL;Studio : un seul panneau contextuel et un seul primaire par contexte (L6-E2E-02) · écrans Accueil/Explore/Connect — P4
+V11-UX02;PRD V11 §recette;P2;Une action primaire et un seul panneau contextuel;DECLARED;CTO;PARTIAL;Studio : un seul panneau contextuel et un seul primaire par contexte (L6-E2E-02), plan ≥ 70 % de la largeur à 1440 (L6-UX-01), panneau repliable mémorisé (L6-UX-05), panneau inférieur unique en 390 (L6-UX-08) · écrans Accueil/Explore/Connect — P4
 V11-UX03;PRD V11 §recette;P4;CTA stable par contexte;DECLARED;CTO;NOT_RUN;P4
 V11-UX04;PRD V11 §recette;P4;Retour libre, aucune perte;DECLARED;CTO;NOT_RUN;P4
 V11-UX05;PRD V11 §recette;P4;Diversité esthétique de la galerie;DECLARED;CTO;NOT_RUN;P4
-V11-UX06;PRD V11 §recette;P4;Contraste AA, clavier, zoom, tactile;DECLARED;CTO;PARTIAL;écrans L2/L3 contrôlés · nouveaux écrans V11 — P4 · tactile réel non testé
+V11-UX06;PRD V11 §recette;P4;Contraste AA, clavier, zoom, tactile;DECLARED;CTO;PARTIAL;écrans L2/L3 contrôlés · jetons « Maison vivante » AA calculés (L6-UX-06) · Studio : cibles ≥ 44 px en 390 (L6-UX-02), conflit icône + texte (L6-UX-04), reduced-motion (L6-UX-03) · nouveaux écrans V11 — P4 · tactile réel non testé
 V11-UX07;PRD V11 §recette;P3;Repli 2D;DECLARED;CTO;NOT_RUN;perte WebGL non simulée — P3
 V11-UX08;PRD V11 §recette;P2;Sauvegarde et états réseau visibles, aucun faux toast;DECLARED;CTO;PARTIAL;sauvegarde locale réelle : erreur de stockage visible + téléchargement de secours (L6-SAVE-01, L6-E2E-03) · écrans V11 — P4
 V11-UX09;PRD V11 §recette;P1;Aucun fabricant ni tarif non autorisé côté B2C;DECLARED;CTO;;L5-BUNDLE-01/02 (BUNDLE-02 NOT_RUN si la liste privée hors Git est absente)

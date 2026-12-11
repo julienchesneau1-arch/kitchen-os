@@ -1,5 +1,5 @@
 $ npm run build:server
-# exit=0 durée=216 ms
+# exit=0 durée=252 ms
 
 
 > kitchenos@0.1.0 build:server

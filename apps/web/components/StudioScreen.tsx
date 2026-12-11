@@ -11,7 +11,7 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
 import { canonicalJson } from '@kitchenos/domain';
 import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/catalog';
@@ -35,35 +35,49 @@ import { arrowDeg, clearanceDone, clearanceLabel, fmtDim, SIDE_ROLE, targetLabel
 import type { Capture3D } from './Studio3D';
 import { useProject } from '../lib/use-project';
 import { MeasuredInput } from './MeasuredInput';
-import { Page, PhaseGuard, SyncBar } from './Shell';
+import { PhaseGuard, SyncBar } from './Shell';
+import { IconButton, SaveErrorBanner, StepBar, StudioHeader } from './StudioChrome';
+import { Box, Check, CircleHelp, Magnet, Minus, PanelRightClose, PanelRightOpen, Plus, Scan, TriangleAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { PLAN } from '../lib/plan-colors';
 
 const Studio3D = dynamic(() => import('./Studio3D').then((m) => m.Studio3D), { ssr: false, loading: () => <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p> });
 
 const VIEW_KEY = 'kitchenos.studio.view3d';
 const SNAP_KEY = 'kitchenos.studio.snap';
+const PANEL_KEY = 'kitchenos.studio.panel';
 /** Envoi d'une commande du Studio : type, charge utile (horodatage inclus), libellé affiché, options d'enveloppe. */
 type Send = (kind: string, payload: unknown, label: string, opts?: Parameters<typeof envelope>[4] & { readonly done?: string }) => void;
 const FAMILY_FR: Record<string, string> = { base: 'Meubles bas', wall: 'Meubles hauts', tall: 'Colonnes', island: 'Îlot', filler: 'Fileurs' };
 const STATUS_STYLE: Record<RuleResult['status'], string> = {
-  FAIL: 'bg-red-100 text-red-800', UNKNOWN: 'bg-amber-100 text-amber-900', PASS: 'bg-emerald-100 text-emerald-800', NOT_APPLICABLE: 'bg-stone-100 text-stone-700',
+  FAIL: 'bg-ko-danger-soft text-ko-danger', UNKNOWN: 'bg-ko-warning-soft text-ko-warning', PASS: 'bg-ko-sage-soft text-ko-ink', NOT_APPLICABLE: 'bg-ko-sand-soft text-ko-muted',
 };
-const STATUS_FR: Record<RuleResult['status'], string> = { FAIL: 'FAIL', UNKNOWN: 'INCONNU', PASS: 'PASS', NOT_APPLICABLE: 'N/A' };
+const STATUS_FR: Record<RuleResult['status'], string> = { FAIL: 'Conflit', UNKNOWN: 'À vérifier', PASS: 'OK', NOT_APPLICABLE: 'Sans objet' };
+/** Badge de statut : pictogramme + texte (jamais la couleur seule, charte R11). */
+function StatusBadge({ status }: { status: RuleResult['status'] }) {
+  return (
+    <span className={`badge mr-1 ${STATUS_STYLE[status]}`}>
+      {status === 'FAIL' ? <TriangleAlert size={12} aria-hidden="true" /> : status === 'UNKNOWN' ? <CircleHelp size={12} aria-hidden="true" /> : status === 'PASS' ? <Check size={12} aria-hidden="true" /> : <Minus size={12} aria-hidden="true" />}
+      {STATUS_FR[status]}
+    </span>
+  );
+}
 const ORDER: RuleResult['status'][] = ['FAIL', 'UNKNOWN', 'PASS', 'NOT_APPLICABLE'];
 const NEEDS_FR: Record<keyof Needs, string> = { sink: 'Évier', dishwasher: 'Lave-vaisselle', hob: 'Plaque de cuisson', fridge: 'Réfrigérateur', oven: 'Four en colonne' };
 const STRATEGY_FR: Record<string, string> = { linear: 'Linéaire', l_shape: 'En L', parallel: 'Parallèle' };
 const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR');
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 6;
+const ZOOM_STEP = 1.25;
 const SNAP_FR: Record<SnapCandidate['kind'], string> = { neighbour: 'contre le module voisin', wall: 'dos au mur', axis: 'aligné sur un axe', grid: 'grille' };
 
 export function StudioScreen() {
   const project = useProject();
+  if (project.ws && project.phase.kind === 'ready') return <Studio project={project} />;
   return (
-    <Page wide title="Studio d’implantation" current="/studio/"
-      intro={<>Placez des modules génériques sur votre relevé, en 2D et en 3D. Les contrôles signalent chaque conflit sans rien corriger à votre place ; ils ne valident ni la faisabilité ni le métré.</>}>
-      <PhaseGuard phase={project.phase}>
-        <SyncBar sync={project.sync} secondary local={{ save: project.local, draftJson: () => (project.ws ? JSON.stringify(project.ws.draft) : null) }} />
-        {project.ws && <Studio project={project} />}
-      </PhaseGuard>
-    </Page>
+    <main id="main" className="ko-studio flex min-h-0 flex-1 flex-col" data-testid="studio-loading">
+      <StudioHeader projectName={null} save={null} history={null} />
+      <div className="p-4"><PhaseGuard phase={project.phase}>{null}</PhaseGuard></div>
+    </main>
   );
 }
 
@@ -110,12 +124,19 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
   const [preview, setPreview] = useState<LayoutProposal | null>(null);
   const [show3d, setShow3d] = useState(false);
   const [snapOn, setSnapOn] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const capture = useRef<Capture3D | null>(null);
   useEffect(() => {
     setShow3d(window.localStorage.getItem(VIEW_KEY) === '1');
     setSnapOn(window.localStorage.getItem(SNAP_KEY) !== '0');
+    setPanelOpen(window.localStorage.getItem(PANEL_KEY) !== '0');
   }, []);
+  /** Panneau contextuel replié / déplié : préférence d'affichage mémorisée dans ce navigateur (aucune donnée projet). */
+  const setPanel = (open: boolean) => {
+    window.localStorage.setItem(PANEL_KEY, open ? '1' : '0');
+    setPanelOpen(open);
+  };
   const toggle3d = () => {
     const next = !show3d;
     window.localStorage.setItem(VIEW_KEY, next ? '1' : '0');
@@ -203,29 +224,37 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
     if (!r.ok) return setMsg(`Cote refusée : ${r.reason}. Rien n’a été modifié.`);
     send('module.set_pose', { id, xMm: r.pose.xMm, yMm: r.pose.yMm }, 'Cote', { done: clearanceDone(value, r.expectedMm) });
   };
+  /** État vide : ouvre le panneau sur « Ajouter » et place le focus sur le choix du meuble. */
+  const startAdding = () => {
+    setSelected(null);
+    setTab('add');
+    setPanel(true);
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-testid="palette-variant"]')?.focus());
+  };
   const head = project.ws ? headRevision(project.ws) : null;
+  const conflicts = [...flagged.values()].filter((x) => x === 'FAIL').length;
+  const draftJson = () => (project.ws ? JSON.stringify(project.ws.draft) : null);
 
   return (
-    <div className="space-y-4" data-testid="studio" data-revision={session.cmd.revision}>
+    <main id="main" className="ko-studio flex min-h-0 flex-1 flex-col" data-testid="studio" data-revision={session.cmd.revision}>
+      <StudioHeader projectName={c.name} save={project.local}
+        history={{ canUndo: canUndo(session.history), canRedo: canRedo(session.history), undo, redo }} />
+      <StepBar roomClosed={traceable} />
+      <SaveErrorBanner save={project.local} draftJson={draftJson} />
       {!traceable && (
-        <p role="alert" className="panel text-sm text-amber-900">
-          Relevé non fermé ou incomplet : vous pouvez placer des modules, mais aucune proposition assistée n’est faite et les contrôles restent partiels.
-          <Link href="/room/" className="ml-1 underline">Compléter le relevé</Link>
+        <p role="alert" className="flex shrink-0 items-start gap-2 border-b border-ko-sand bg-ko-warning-soft px-4 py-2 text-sm text-ko-warning">
+          <TriangleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>Relevé non fermé ou incomplet : vous pouvez placer des modules, mais aucune proposition assistée n’est faite et les contrôles restent partiels.{' '}
+            <Link href="/room/" className="font-semibold underline">Compléter le relevé</Link></span>
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Historique et dossier">
-        <button type="button" className="btn" onClick={undo} disabled={!canUndo(session.history)} data-testid="studio-undo" title="Ctrl+Z">Annuler</button>
-        <button type="button" className="btn" onClick={redo} disabled={!canRedo(session.history)} data-testid="studio-redo" title="Ctrl+Maj+Z">Rétablir</button>
-        <span className="text-[11px] text-stone-600" data-testid="studio-history">{session.history.past.length} geste(s) annulable(s) · révision locale enregistrée : {head ? head.revision : 'aucune'}</span>
-        <button type="button" className="btn ml-auto" onClick={() => void exportW0()} disabled={busy} data-testid="export-w0">
-          {busy ? 'Export…' : 'Enregistrer et exporter le dossier W0'}
-        </button>
-      </div>
-      <p role="status" aria-live="polite" className="min-h-[1.25rem] text-xs text-stone-700" data-testid="studio-message">{msg}</p>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="space-y-4">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <section aria-label="Espace de travail" data-testid="studio-workspace"
+          className={`relative grid min-h-[280px] flex-1 gap-3 p-2 sm:p-3 ${show3d ? 'grid-rows-2 lg:grid-cols-2 lg:grid-rows-1' : ''}`}>
+          <p role="status" aria-live="polite" data-testid="studio-message"
+            className="pointer-events-none absolute left-1/2 top-[64px] z-10 sm:top-5 max-w-[min(90%,560px)] -translate-x-1/2 rounded-full border border-ko-sand bg-ko-surface px-4 py-1.5 text-center text-sm text-ko-ink empty:hidden">{msg}</p>
           <StudioPlan scene={scene} digest={digest} content={shown} frames={frames} flagged={flagged} selected={selected} preview={preview} snapOn={snapOn} onToggleSnap={toggleSnap}
-            snap={drag?.snap ?? null} dims={dims}
+            snap={drag?.snap ?? null} dims={dims} show3d={show3d} onToggle3d={toggle3d} onAddFirst={startAdding}
             onSelect={setSelected}
             onDrag={(id, pose, snap) => setDrag(pose ? { id, pose, snap } : null)}
             onDrop={(id, pose) => { setDrag(null); send('module.set_pose', { id, ...pose }, 'Déplacement'); }}
@@ -245,51 +274,85 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
               else return false;
               return true;
             }} />
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" className="btn" aria-pressed={show3d} onClick={toggle3d} data-testid="toggle-3d">{show3d ? 'Masquer la vue 3D' : 'Afficher la vue 3D'}</button>
-            <span className="font-mono text-[10px] text-stone-500" data-testid="scene-digest">{digest ? `scène ${digest.slice(7, 19)}…` : ''}</span>
+          {show3d && (
+            <div className="min-h-0 overflow-auto">
+              <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} captureRef={capture} />
+            </div>
+          )}
+        </section>
+        <aside aria-label="Panneau contextuel du studio" data-testid="studio-drawer" data-context={sel ? 'module' : tab} data-open={panelOpen ? 'true' : 'false'}
+          className={`flex min-h-0 shrink-0 flex-col rounded-t-2xl border-t border-ko-sand bg-ko-surface lg:rounded-none lg:border-l lg:border-t-0 ${panelOpen ? 'max-h-[46dvh] lg:max-h-none lg:w-[340px]' : 'lg:w-16'}`}>
+          <div className={`flex shrink-0 items-center gap-1 px-2 py-1 ${panelOpen ? 'border-b border-ko-sand' : 'lg:flex-col lg:py-2'}`}>
+            {sel
+              ? <p className={`flex min-w-0 flex-1 items-center gap-2 px-2 text-[15px] font-semibold text-ko-muted ${panelOpen ? '' : 'lg:hidden'}`}><span className="truncate">Propriétés du meuble</span><ConflictCount n={conflicts} wordVisible /></p>
+              : <div className={`min-w-0 flex-1 ${panelOpen ? '' : 'lg:hidden'}`}><DrawerTabs tab={tab} conflicts={conflicts} onTab={(t) => { setTab(t); if (!panelOpen) setPanel(true); }} /></div>}
+            <IconButton label={panelOpen ? 'Replier le panneau' : 'Déplier le panneau'} onClick={() => setPanel(!panelOpen)} testId="panel-toggle" className="shrink-0">
+              <span className="hidden lg:inline">{panelOpen ? <PanelRightClose size={20} aria-hidden="true" /> : <PanelRightOpen size={20} aria-hidden="true" />}</span>
+              <span className="lg:hidden">{panelOpen ? <ChevronDown size={20} aria-hidden="true" /> : <ChevronUp size={20} aria-hidden="true" />}</span>
+            </IconButton>
           </div>
-          {show3d && <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} captureRef={capture} />}
-          <RulesPanel results={evaluation.results} onSelect={setSelected} />
-        </div>
-        <aside className="space-y-3" aria-label="Panneau contextuel du studio" data-testid="studio-drawer" data-context={sel ? 'module' : tab}>
-          {sel && <Inspector m={sel} send={send} onDone={() => setSelected(null)} scene={scene} dims={dragOrSelf(drag?.id, sel.id) ? dims : []} onClearance={setClearance}
-            results={evaluation.results.filter((r) => r.subject.kind === 'module' && r.subject.id === sel.id)} />}
-          {/* Panneaux gardés montés (état des propositions conservé) mais un seul visible à la fois. */}
-          <div hidden={sel !== null} className="space-y-3">
-            <DrawerTabs tab={tab} onTab={setTab} />
-            <div role="tabpanel" id="drawer-panel-add" aria-labelledby="drawer-tab-add" hidden={tab !== 'add'}>
-              <Palette content={c} frames={frames} analysis={analysis} send={send} />
-            </div>
-            <div role="tabpanel" id="drawer-panel-proposals" aria-labelledby="drawer-tab-proposals" hidden={tab !== 'proposals'}>
-              <Assistant content={c} traceable={traceable} preview={preview} onPreview={setPreview}
-                onApplied={(next, added) => { send('assistant.apply', { content: next }, 'Proposition', { actor: 'assistant', confirmedFields: ['proposal'], done: `Proposition appliquée : ${added.length} module(s) ajouté(s), modifiables ensuite.` }); setPreview(null); setSelected(added[0] ?? null); }}
-                onRefused={(next) => { send('assistant.refuse', { content: next }, 'Refus de la proposition', { actor: 'assistant', done: 'Proposition refusée : elle ne sera plus reproposée automatiquement.' }); setPreview(null); }}
-                onError={setMsg} />
-            </div>
-            <div role="tabpanel" id="drawer-panel-settings" aria-labelledby="drawer-tab-settings" hidden={tab !== 'settings'}>
-              <section className="panel space-y-2" aria-labelledby="overhang-h" data-testid="settings">
-                <h2 id="overhang-h" className="text-sm font-semibold">Plan de travail</h2>
-                <MeasuredInput label="Débord du plan au-delà des façades" value={c.layout.worktopOverhangMm} unit="mm" integer min={0} max={500} testId="overhang"
-                  {...(c.layout.worktopOverhangMm.kind === 'unknown' ? { hint: 'Inconnu : les passages entre meubles ne sont pas certifiés.' } : {})}
-                  onCommit={(v) => send('layout.set_overhang', { value: v, at: nowIso() }, 'Débord du plan')} />
-              </section>
+          <div id="studio-panel-body" hidden={!panelOpen} className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+            {sel && <Inspector m={sel} send={send} onDone={() => setSelected(null)} scene={scene} dims={dragOrSelf(drag?.id, sel.id) ? dims : []} onClearance={setClearance}
+              results={evaluation.results.filter((r) => r.subject.kind === 'module' && r.subject.id === sel.id)} />}
+            {/* Panneaux gardés montés (état des propositions conservé) mais un seul visible à la fois. */}
+            <div hidden={sel !== null}>
+              <div role="tabpanel" id="drawer-panel-add" aria-labelledby="drawer-tab-add" hidden={tab !== 'add'}>
+                <Palette content={c} frames={frames} analysis={analysis} send={send} />
+              </div>
+              <div role="tabpanel" id="drawer-panel-proposals" aria-labelledby="drawer-tab-proposals" hidden={tab !== 'proposals'}>
+                <Assistant content={c} traceable={traceable} preview={preview} onPreview={setPreview}
+                  onApplied={(next, added) => { send('assistant.apply', { content: next }, 'Proposition', { actor: 'assistant', confirmedFields: ['proposal'], done: `Proposition appliquée : ${added.length} module(s) ajouté(s), modifiables ensuite.` }); setPreview(null); setSelected(added[0] ?? null); }}
+                  onRefused={(next) => { send('assistant.refuse', { content: next }, 'Refus de la proposition', { actor: 'assistant', done: 'Proposition refusée : elle ne sera plus reproposée automatiquement.' }); setPreview(null); }}
+                  onError={setMsg} />
+              </div>
+              <div role="tabpanel" id="drawer-panel-settings" aria-labelledby="drawer-tab-settings" hidden={tab !== 'settings'} className="space-y-3">
+                <section className="panel space-y-2" aria-labelledby="overhang-h" data-testid="settings">
+                  <h2 id="overhang-h" className="text-base font-semibold">Plan de travail</h2>
+                  <MeasuredInput label="Débord du plan au-delà des façades" value={c.layout.worktopOverhangMm} unit="mm" integer min={0} max={500} testId="overhang"
+                    {...(c.layout.worktopOverhangMm.kind === 'unknown' ? { hint: 'Inconnu : les passages entre meubles ne sont pas certifiés.' } : {})}
+                    onCommit={(v) => send('layout.set_overhang', { value: v, at: nowIso() }, 'Débord du plan')} />
+                </section>
+                <section className="panel space-y-2" aria-labelledby="w0-h">
+                  <h2 id="w0-h" className="text-base font-semibold">Dossier du projet</h2>
+                  <p className="text-sm text-ko-muted" data-testid="studio-history">{session.history.past.length} geste(s) annulable(s) · révision locale enregistrée : {head ? head.revision : 'aucune'}</p>
+                  <button type="button" className="btn w-full" onClick={() => void exportW0()} disabled={busy} data-testid="export-w0">
+                    {busy ? 'Export…' : 'Enregistrer et exporter le dossier W0'}
+                  </button>
+                </section>
+                <SyncBar sync={project.sync} secondary />
+              </div>
+              <div role="tabpanel" id="drawer-panel-checks" aria-labelledby="drawer-tab-checks" hidden={tab !== 'checks'}>
+                <RulesPanel results={evaluation.results} onSelect={setSelected} />
+              </div>
             </div>
           </div>
         </aside>
       </div>
-    </div>
+    </main>
   );
 }
 
 /** Les cotes affichées dans l'inspecteur sont celles du module inspecté (pas d'un autre module en cours de glisser). */
 const dragOrSelf = (dragId: string | undefined, selId: string) => dragId === undefined || dragId === selId;
 
-type DrawerTab = 'add' | 'proposals' | 'settings';
-const TABS: readonly { id: DrawerTab; label: string }[] = [{ id: 'add', label: 'Ajouter' }, { id: 'proposals', label: 'Propositions' }, { id: 'settings', label: 'Réglages' }];
+type DrawerTab = 'add' | 'proposals' | 'settings' | 'checks';
+const TABS: readonly { id: DrawerTab; label: string }[] = [
+  { id: 'add', label: 'Ajouter' }, { id: 'proposals', label: 'Proposer' }, { id: 'settings', label: 'Projet' }, { id: 'checks', label: 'Contrôles' },
+];
+
+/** Nombre de conflits : icône + nombre + mot (jamais la couleur seule). `wordVisible` : mot affiché, sinon lu seulement. */
+function ConflictCount({ n, wordVisible = false }: { n: number; wordVisible?: boolean }) {
+  if (n <= 0) return null;
+  const word = ` conflit${n > 1 ? 's' : ''}`;
+  return (
+    <span className="badge bg-ko-danger-soft text-ko-danger" data-testid="checks-count">
+      <TriangleAlert size={12} aria-hidden="true" />{n}<span className={wordVisible ? '' : 'sr-only'}>{word}</span>
+    </span>
+  );
+}
 
 /** Onglets du tiroir (motif ARIA tabs : flèches gauche/droite, Début/Fin ; un seul onglet dans l'ordre de tabulation). */
-function DrawerTabs({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => void }) {
+function DrawerTabs({ tab, onTab, conflicts }: { tab: DrawerTab; onTab: (t: DrawerTab) => void; conflicts: number }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const go = (i: number) => {
     const t = TABS[(i + TABS.length) % TABS.length]!;
@@ -297,11 +360,11 @@ function DrawerTabs({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => v
     refs.current[TABS.indexOf(t)]?.focus();
   };
   return (
-    <div role="tablist" aria-label="Outils du studio" className="flex gap-1 rounded bg-stone-100 p-1">
+    <div role="tablist" aria-label="Outils du studio" className="flex gap-0.5 overflow-x-auto">
       {TABS.map((t, i) => (
         <button key={t.id} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`drawer-tab-${t.id}`} aria-controls={`drawer-panel-${t.id}`}
           aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} data-testid={`drawer-tab-${t.id}`}
-          className={`min-h-[32px] flex-1 rounded px-2 text-sm font-medium ${tab === t.id ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:bg-stone-50'}`}
+          className={`inline-flex min-h-[44px] shrink-0 items-center gap-1 border-b-2 px-1.5 text-[15px] transition-colors duration-fast ${tab === t.id ? 'border-ko-ink font-semibold text-ko-ink' : 'border-transparent text-ko-muted hover:text-ko-ink'}`}
           onClick={() => onTab(t.id)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowRight') go(i + 1);
@@ -310,7 +373,10 @@ function DrawerTabs({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => v
             else if (e.key === 'End') go(TABS.length - 1);
             else return;
             e.preventDefault();
-          }}>{t.label}</button>
+          }}>
+          {t.label}
+          {t.id === 'checks' && <ConflictCount n={conflicts} />}
+        </button>
       ))}
     </div>
   );
@@ -328,6 +394,7 @@ function StudioPlan(props: {
   scene: Scene; digest: string; content: ProjectContent; frames: ReturnType<typeof analyzeRoom>['frames'];
   flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null; preview: LayoutProposal | null;
   snapOn: boolean; onToggleSnap: () => void; snap: SnapCandidate | null; dims: readonly Clearance[];
+  show3d: boolean; onToggle3d: () => void; onAddFirst: () => void;
   onSelect: (id: string | null) => void; onDrag: (id: string, pose: Pose | null, snap: SnapCandidate | null) => void; onDrop: (id: string, pose: Pose) => void;
   onKey: (e: React.KeyboardEvent) => boolean;
 }) {
@@ -356,9 +423,59 @@ function StudioPlan(props: {
   const maxX = pts.length ? Math.max(...xs) : 4000;
   const minY = pts.length ? Math.min(...ys) : 0;
   const maxY = pts.length ? Math.max(...ys) : 3000;
-  const pad = Math.max(maxX - minX, maxY - minY, 1000) * 0.12;
-  const unit = Math.max(maxX - minX, maxY - minY, 1000) / 40;
-  const viewBox = `${minX - pad} ${-(maxY + pad)} ${maxX - minX + 2 * pad} ${maxY - minY + 2 * pad}`;
+  // Cadrage : la pièce entière tient dans la zone en laissant des marges écran aux commandes flottantes (coins haut et bas),
+  // quelle que soit la taille de la zone (mesurée) ; zoom et décalage sont de l'affichage seulement (aucune commande).
+  const frameRef = useRef<HTMLElement | null>(null);
+  const [box, setBox] = useState({ w: 800, h: 600 });
+  useLayoutEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => { if (e) setBox({ w: Math.max(1, e.contentRect.width), h: Math.max(1, e.contentRect.height) }); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const [view, setView] = useState({ zoom: 1, dx: 0, dy: 0 });
+  const rw = Math.max(maxX - minX, 500);
+  const rh = Math.max(maxY - minY, 500);
+  const mx = Math.min(28, box.w * 0.08);
+  const my = Math.min(64, box.h * 0.2);
+  /** Pixels écran par mm au cadrage ajusté, puis au zoom courant. */
+  const sFit = Math.max(1e-6, Math.min((box.w - 2 * mx) / rw, (box.h - 2 * my) / rh));
+  const sNow = sFit * view.zoom;
+  const cx = (minX + maxX) / 2 + view.dx;
+  const cy = -(minY + maxY) / 2 + view.dy;
+  const vw = box.w / sNow;
+  const vh = box.h / sNow;
+  /** Annotations (traits, textes, cotes) à taille constante à l'écran (≈ 14 px), quel que soit le zoom. */
+  const unit = 14 / sNow;
+  const viewBox = `${cx - vw / 2} ${cy - vh / 2} ${vw} ${vh}`;
+  /** Zoom autour d'un point du plan (coordonnées SVG) ; sans point : autour du centre affiché. */
+  const zoomBy = (k: number, at?: { x: number; y: number }) => setView((v) => {
+    const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v.zoom * k));
+    if (!at || zoom === v.zoom) return { ...v, zoom };
+    const ocx = (minX + maxX) / 2 + v.dx;
+    const ocy = -(minY + maxY) / 2 + v.dy;
+    const r = v.zoom / zoom;
+    return { zoom, dx: at.x + (ocx - at.x) * r - (minX + maxX) / 2, dy: at.y + (ocy - at.y) * r + (minY + maxY) / 2 };
+  });
+  const fit = () => setView({ zoom: 1, dx: 0, dy: 0 });
+  const viewRef = useRef({ zoomBy });
+  viewRef.current.zoomBy = zoomBy;
+  // Molette = zoom autour du pointeur (écouteur non passif : la page ne défile pas sous le plan).
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const ctm = el.getScreenCTM();
+      const p = ctm ? new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse()) : null;
+      viewRef.current.zoomBy(e.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP, p ? { x: p.x, y: p.y } : undefined);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+  /** Panoramique : glisser sur le fond (hors module) ; un simple clic sur le fond désélectionne. */
+  const panRef = useRef<{ x: number; y: number; dx: number; dy: number; moved: boolean } | null>(null);
   const poly = (q: readonly Vec2[]) => q.map((p) => `${p.x},${-p.y}`).join(' ');
 
   const toRoom = (e: React.PointerEvent): Vec2 | null => {
@@ -382,34 +499,52 @@ function StudioPlan(props: {
   }, [preview, content.room.walls, frames]);
 
   const area = scene.traceStatus === 'closed' && scene.walls.length > 2 ? scene.walls.map((w) => w.a) : null;
+  const pill = 'flex items-center gap-1 rounded-full border border-ko-sand bg-ko-surface px-1 text-sm text-ko-ink';
   return (
-    <figure className="panel">
-      <figcaption className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
-        <span>Plan d’implantation (vue de dessus)</span>
-        <span className="text-[11px] font-normal text-stone-600">Clavier : Tab = module suivant · flèches = 10 mm (Maj : 100 mm) · r / R = rotation ±90° · Suppr = retirer · Échap = désélectionner · Ctrl+Z / Ctrl+Maj+Z = annuler / rétablir</span>
-      </figcaption>
-      <div className="mb-2 flex flex-wrap items-center gap-3 text-[11px]">
-        <label className="flex items-center gap-1"><input type="checkbox" checked={props.snapOn} onChange={props.onToggleSnap} data-testid="snap-toggle" />Aimantation (mur, voisin, axe)</label>
-        <span className="text-stone-600" data-testid="snap-target">{props.snap ? `Aimanté : ${SNAP_FR[props.snap.kind]} (${props.snap.ref})` : props.snapOn ? 'Aucune cible d’aimantation' : 'Aimantation désactivée : position libre'}</span>
-      </div>
-      <svg ref={svg} data-testid="studio-plan" data-scene-digest={props.digest} data-snap={props.snap ? `${props.snap.kind}:${props.snap.ref}` : ''} role="group" tabIndex={0}
-        aria-label={`Plan d’implantation : ${scene.modules.length} module(s)${flagged.size ? `, ${[...flagged.values()].filter((s) => s === 'FAIL').length} en conflit` : ''}`}
-        viewBox={viewBox} className="h-[52vh] min-h-[300px] w-full touch-none rounded bg-stone-50"
-        onKeyDown={(e) => { if (props.onKey(e)) e.preventDefault(); }}
-        onPointerDown={(e) => { if (e.target === e.currentTarget) props.onSelect(null); }}>
-        {area && <polygon points={poly(area)} fill="#efe3d0" opacity={0.55} />}
-        {scene.walls.map((w) => <line key={w.id} x1={w.a.x} y1={-w.a.y} x2={w.b.x} y2={-w.b.y} stroke="#1f1d1a" strokeWidth={unit * 0.2} strokeLinecap="round" />)}
+    <figure ref={frameRef} className="relative m-0 min-h-[240px] overflow-hidden rounded-ko border border-ko-sand" style={{ background: PLAN.background }} data-testid="plan-region">
+      <figcaption className="sr-only">Plan d’implantation (vue de dessus)</figcaption>
+      <svg ref={svg} data-testid="studio-plan" data-scene-digest={props.digest} data-snap={props.snap ? `${props.snap.kind}:${props.snap.ref}` : ''} data-zoom={view.zoom} role="group" tabIndex={0}
+        aria-label={`Plan d’implantation : ${scene.modules.length} module(s)${flagged.size ? `, ${[...flagged.values()].filter((x) => x === 'FAIL').length} en conflit` : ''}`}
+        viewBox={viewBox} className="absolute inset-0 h-full w-full touch-none"
+        onKeyDown={(e) => {
+          if (!e.ctrlKey && !e.metaKey && (e.key === '+' || e.key === '=')) { zoomBy(ZOOM_STEP); e.preventDefault(); return; }
+          if (!e.ctrlKey && !e.metaKey && e.key === '-') { zoomBy(1 / ZOOM_STEP); e.preventDefault(); return; }
+          if (!e.ctrlKey && !e.metaKey && e.key === '0') { fit(); e.preventDefault(); return; }
+          if (props.onKey(e)) e.preventDefault();
+        }}
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          panRef.current = { x: e.clientX, y: e.clientY, dx: view.dx, dy: view.dy, moved: false };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          const pr = panRef.current;
+          if (!pr) return;
+          const ex = e.clientX - pr.x;
+          const ey = e.clientY - pr.y;
+          if (!pr.moved && Math.hypot(ex, ey) < 4) return;
+          pr.moved = true;
+          const k = mmPerPx();
+          setView((v) => ({ ...v, dx: pr.dx - ex * k, dy: pr.dy - ey * k }));
+        }}
+        onPointerUp={() => {
+          const pr = panRef.current;
+          panRef.current = null;
+          if (pr && !pr.moved) props.onSelect(null);
+        }}>
+        {area && <polygon points={poly(area)} fill={PLAN.floor} />}
+        {scene.walls.map((w) => <line key={w.id} x1={w.a.x} y1={-w.a.y} x2={w.b.x} y2={-w.b.y} stroke={PLAN.wall} strokeWidth={unit * 0.24} strokeLinecap="round" />)}
         {scene.openings.map((o) => (
-          <g key={o.id}><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke="#faf8f4" strokeWidth={unit * 0.8} /><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke="#1d4ed8" strokeWidth={unit * 0.28} /></g>
+          <g key={o.id}><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke={PLAN.background} strokeWidth={unit * 0.8} /><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke={PLAN.opening} strokeWidth={unit * 0.28} /></g>
         ))}
-        {scene.obstacles.map((o) => <polygon key={o.id} points={poly(o.footprint)} fill="#fde68a" stroke="#a16207" strokeWidth={unit * 0.08}><title>{o.label} (élément fixe)</title></polygon>)}
-        {ghosts.map((g) => <polygon key={g.key} points={poly(g.q)} fill="#93c5fd" fillOpacity={g.wall ? 0.25 : 0.45} stroke="#1d4ed8" strokeDasharray={`${unit / 3} ${unit / 5}`} strokeWidth={unit * 0.08} data-testid="ghost-module" />)}
+        {scene.obstacles.map((o) => <polygon key={o.id} points={poly(o.footprint)} fill={PLAN.obstacleFill} stroke={PLAN.obstacleStroke} strokeWidth={unit * 0.08}><title>{o.label} (élément fixe)</title></polygon>)}
+        {ghosts.map((g) => <polygon key={g.key} points={poly(g.q)} fill={PLAN.ghostFill} fillOpacity={g.wall ? 0.5 : 0.8} stroke={PLAN.ghostStroke} strokeDasharray={`${unit / 3} ${unit / 5}`} strokeWidth={unit * 0.08} data-testid="ghost-module" />)}
         {scene.modules.map((sm) => {
           const m = content.layout.modules.find((x) => x.id === sm.id)!;
           const flag = flagged.get(sm.id);
           const isSel = sm.id === selected;
           const ctr = centreOf(m);
-          const fill = flag === 'FAIL' ? '#fecaca' : sm.family === 'wall' ? '#f5ebdc' : sm.family === 'tall' ? '#d6b48c' : '#e7d3b8';
+          const fill = flag === 'FAIL' ? PLAN.conflictFill : sm.family === 'wall' ? PLAN.moduleWall : sm.family === 'tall' ? PLAN.moduleTall : PLAN.moduleBase;
           return (
             <g key={sm.id} data-testid={`module-${sm.id}`} data-status={flag ?? 'OK'} data-x={m.xMm} data-y={m.yMm} data-rot={m.rotationDeg}
               tabIndex={0} role="button" aria-pressed={isSel}
@@ -441,11 +576,12 @@ function StudioPlan(props: {
                 else if (d) props.onDrag(d.id, null, null);
               }}
               className="cursor-move outline-none">
-              <polygon points={poly(sm.footprint)} fill={fill} fillOpacity={sm.family === 'wall' ? 0.6 : 0.95}
-                stroke={isSel ? '#1d4ed8' : flag === 'FAIL' ? '#b91c1c' : '#6f4a25'} strokeWidth={unit * (isSel ? 0.16 : 0.07)}
+              <polygon points={poly(sm.footprint)} fill={fill} fillOpacity={sm.family === 'wall' ? 0.75 : 1}
+                stroke={isSel ? PLAN.selected : flag === 'FAIL' ? PLAN.conflictStroke : PLAN.moduleStroke} strokeWidth={unit * (isSel ? 0.18 : flag === 'FAIL' ? 0.12 : 0.07)}
                 strokeDasharray={sm.family === 'wall' ? `${unit / 4} ${unit / 6}` : undefined} />
-              <line x1={sm.front.a.x} y1={-sm.front.a.y} x2={sm.front.b.x} y2={-sm.front.b.y} stroke="#1f1d1a" strokeWidth={unit * 0.12} />
-              <text x={ctr.x} y={-ctr.y} fontSize={unit * 0.7} textAnchor="middle" dominantBaseline="middle" fill="#1f1d1a" pointerEvents="none">{sm.id}</text>
+              <line x1={sm.front.a.x} y1={-sm.front.a.y} x2={sm.front.b.x} y2={-sm.front.b.y} stroke={PLAN.front} strokeWidth={unit * 0.12} />
+              <text x={ctr.x} y={-ctr.y + (flag ? unit * 0.9 : 0)} fontSize={unit * 0.7} textAnchor="middle" dominantBaseline="middle" fill={PLAN.label} pointerEvents="none">{sm.id}</text>
+              {flag && <StatusMark kind={flag} x={ctr.x} y={-ctr.y - unit * 0.5} u={unit} id={sm.id} />}
             </g>
           );
         })}
@@ -453,26 +589,84 @@ function StudioPlan(props: {
           {props.dims.map((d) => {
             const n = vec(-d.dir.y * unit * 0.35, d.dir.x * unit * 0.35);
             const mid = scale(add(d.from, d.to), 0.5);
-            const tick = (p: Vec2) => <line x1={p.x - n.x} y1={-(p.y - n.y)} x2={p.x + n.x} y2={-(p.y + n.y)} stroke="#0f766e" strokeWidth={unit * 0.06} />;
+            const tick = (p: Vec2) => <line x1={p.x - n.x} y1={-(p.y - n.y)} x2={p.x + n.x} y2={-(p.y + n.y)} stroke={PLAN.dimension} strokeWidth={unit * 0.06} />;
             return (
               <g key={d.side} data-testid={`dim-${d.side}`} data-value={d.distanceMm} data-target={`${d.target.kind}:${d.target.id}`}>
                 <title>{`${clearanceLabel(scene, d)} : ${fmtDim(d.distanceMm)} mm`}</title>
-                {d.distanceMm > 0 && <line x1={d.from.x} y1={-d.from.y} x2={d.to.x} y2={-d.to.y} stroke="#0f766e" strokeWidth={unit * 0.06} strokeDasharray={`${unit / 4} ${unit / 8}`} />}
+                {d.distanceMm > 0 && <line x1={d.from.x} y1={-d.from.y} x2={d.to.x} y2={-d.to.y} stroke={PLAN.dimension} strokeWidth={unit * 0.06} strokeDasharray={`${unit / 4} ${unit / 8}`} />}
                 {d.distanceMm > 0 && tick(d.from)}
                 {tick(d.to)}
-                <text x={mid.x + n.x * 2.2} y={-(mid.y + n.y * 2.2)} fontSize={unit * 0.95} textAnchor="middle" dominantBaseline="middle" fill="#0f766e"
-                  stroke="#faf8f4" strokeWidth={unit * 0.18} paintOrder="stroke" fontWeight={600}>{fmtDim(d.distanceMm)}</text>
+                <text x={mid.x + n.x * 2.2} y={-(mid.y + n.y * 2.2)} fontSize={unit * 0.95} textAnchor="middle" dominantBaseline="middle" fill={PLAN.dimension}
+                  stroke={PLAN.background} strokeWidth={unit * 0.18} paintOrder="stroke" fontWeight={600} className="ko-dimension">{fmtDim(d.distanceMm)}</text>
               </g>
             );
           })}
         </g>
       </svg>
-      <p className="mt-2 text-[11px] text-stone-600">
-        Cotes vertes = distance libre (mm) du module sélectionné ou déplacé jusqu’au mur, au voisin ou à l’élément fixe le plus proche, arrondie vers le bas au dixième ; aucune cote sans cible (jamais 0 par défaut).
-        Trait épais = façade. Pointillés = meuble haut. Rouge = conflit certain (chevauchement, hors pièce, élément fixe, baie). Bleu pointillé = aperçu d’une proposition (non appliquée).
-        Le glisser aimante (seuil 12 px à l’écran, quel que soit le zoom) au voisin, au mur ou à l’axe d’un autre module (îlot : axe seulement) ; la saisie au clavier ou dans l’inspecteur n’est jamais aimantée.
-      </p>
+
+      {scene.modules.length === 0 && !preview && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+          <div className="pointer-events-auto max-w-xs rounded-ko border border-ko-sand bg-ko-surface p-4 text-center" data-testid="studio-empty">
+            <p className="font-display text-[26px] leading-tight">Votre pièce est prête.</p>
+            <p className="mt-1 text-sm text-ko-muted">Choisissez un meuble et un mur : il se place dos au mur, puis vous ajustez ses cotes au millimètre.</p>
+            <button type="button" className="btn ko-target mt-3" onClick={props.onAddFirst} data-testid="studio-add-first">Ajouter un meuble</button>
+          </div>
+        </div>
+      )}
+
+      <div className="absolute left-2 top-2 flex flex-wrap items-center gap-2 sm:left-3 sm:top-3">
+        <label className={`${pill} min-h-[44px] cursor-pointer px-3`}>
+          <input type="checkbox" checked={props.snapOn} onChange={props.onToggleSnap} data-testid="snap-toggle" />
+          <Magnet size={16} aria-hidden="true" />Aimantation
+        </label>
+        <span className="rounded-full bg-ko-surface/90 px-3 py-1 text-sm text-ko-muted empty:hidden" data-testid="snap-target" aria-live="polite">
+          {props.snap ? `Aimanté : ${SNAP_FR[props.snap.kind]}` : props.snapOn ? '' : 'Aimantation désactivée : position libre'}
+        </span>
+      </div>
+
+      <details className="group absolute right-2 top-2 sm:right-3 sm:top-3" data-testid="plan-help">
+        <summary className={`${pill} ko-target cursor-pointer list-none justify-center px-3 [&::-webkit-details-marker]:hidden`}>
+          <CircleHelp size={18} aria-hidden="true" /><span className="hidden sm:inline">Aide</span><span className="sr-only sm:hidden">Aide du plan</span>
+        </summary>
+        <div className="absolute right-0 z-20 mt-2 w-[min(86vw,360px)] space-y-2 rounded-ko border border-ko-sand bg-ko-surface p-3 text-sm text-ko-ink">
+          <p><strong>Clavier</strong> : Tab = module suivant · flèches = 10 mm (Maj : 100 mm) · r / R = rotation ±90° · Suppr = retirer · Échap = désélectionner · Ctrl+Z / Ctrl+Maj+Z = annuler / rétablir · + / − / 0 = zoom, recentrer.</p>
+          <p><strong>Lecture</strong> : cotes argile = distance libre (mm) du module sélectionné ou déplacé jusqu’au mur, au voisin ou à l’élément fixe le plus proche, arrondie vers le bas au dixième ; aucune cote sans cible (jamais 0 par défaut). Trait épais = façade. Pointillés = meuble haut. Triangle « ! » et contour rouge = conflit certain (chevauchement, hors pièce, élément fixe, baie) ; « ? » = à vérifier. Bleu pointillé = aperçu d’une proposition (non appliquée).</p>
+          <p><strong>Gestes</strong> : glisser un module l’aimante (seuil 12 px à l’écran, quel que soit le zoom) au voisin, au mur ou à l’axe d’un autre module (îlot : axe seulement) ; la saisie au clavier ou dans le panneau n’est jamais aimantée. Glisser le fond déplace la vue ; la molette zoome.</p>
+        </div>
+      </details>
+
+      <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+        <button type="button" aria-pressed={props.show3d} onClick={props.onToggle3d} data-testid="toggle-3d"
+          className={`${pill} ko-target px-3 font-semibold ${props.show3d ? 'border-ko-ink bg-ko-ink text-ko-surface' : ''}`}>
+          <Box size={18} aria-hidden="true" />Vue 3D
+        </button>
+      </div>
+
+      <div role="group" aria-label="Zoom du plan" className={`${pill} absolute bottom-2 right-2 sm:bottom-3 sm:right-3`}>
+        <IconButton label="Dézoomer" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.zoom <= ZOOM_MIN} testId="zoom-out"><Minus size={18} aria-hidden="true" /></IconButton>
+        <output className="min-w-[3.5rem] text-center tabular-nums" data-testid="zoom-level" aria-live="polite">{Math.round(view.zoom * 100)} %</output>
+        <IconButton label="Zoomer" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.zoom >= ZOOM_MAX} testId="zoom-in"><Plus size={18} aria-hidden="true" /></IconButton>
+        <IconButton label="Recentrer le plan" onClick={fit} testId="zoom-fit"><Scan size={18} aria-hidden="true" /></IconButton>
+      </div>
     </figure>
+  );
+}
+
+/** Marque de statut sur le plan : forme + signe (« ! » conflit, « ? » à vérifier), jamais la couleur seule. */
+function StatusMark({ kind, x, y, u, id }: { kind: 'FAIL' | 'UNKNOWN'; x: number; y: number; u: number; id: string }) {
+  const r = u * 0.75;
+  return kind === 'FAIL' ? (
+    <g data-testid={`conflict-mark-${id}`} pointerEvents="none">
+      <title>Conflit</title>
+      <polygon points={`${x},${y - r} ${x + r * 0.95},${y + r * 0.7} ${x - r * 0.95},${y + r * 0.7}`} fill={PLAN.conflictStroke} />
+      <text x={x} y={y + r * 0.15} fontSize={r * 1.1} textAnchor="middle" dominantBaseline="middle" fill={PLAN.floor} fontWeight={600}>!</text>
+    </g>
+  ) : (
+    <g data-testid={`review-mark-${id}`} pointerEvents="none">
+      <title>À vérifier</title>
+      <circle cx={x} cy={y} r={r * 0.8} fill={PLAN.floor} stroke={PLAN.obstacleStroke} strokeWidth={u * 0.1} />
+      <text x={x} y={y + r * 0.05} fontSize={r * 1.05} textAnchor="middle" dominantBaseline="middle" fill={PLAN.obstacleStroke} fontWeight={600}>?</text>
+    </g>
   );
 }
 
@@ -500,8 +694,8 @@ function Palette({ content, frames, analysis, send }: {
   }, [analysis]);
   return (
     <section className="panel space-y-2" aria-labelledby={`${id}-h`} data-testid="palette">
-      <h2 id={`${id}-h`} className="text-sm font-semibold">Parcours libre : palette</h2>
-      <p className="text-[11px] text-stone-600">Catalogue {GENERIC_CATALOG.catalogId} v{GENERIC_CATALOG.version} — modules GÉNÉRIQUES (aucune marque, aucun prix) ; dimensions à valider.</p>
+      <h2 id={`${id}-h`} className="font-display text-[26px] leading-tight">Ajouter un meuble</h2>
+      <p className="text-sm text-ko-muted">Catalogue {GENERIC_CATALOG.catalogId} v{GENERIC_CATALOG.version} — modules GÉNÉRIQUES (aucune marque, aucun prix) ; dimensions à valider.</p>
       <label className="block text-xs font-medium" htmlFor={`${id}-v`}>Module</label>
       <select id={`${id}-v`} className="field" value={variantId} onChange={(e) => setVariantId(e.target.value)} data-testid="palette-variant">
         {families.map(([fam, vs]) => (
@@ -553,10 +747,10 @@ function NumField({ label, value, onCommit, testId, step }: { label: string; val
   };
   return (
     <div>
-      <label htmlFor={id} className="block text-[11px] font-medium text-stone-700">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-ko-muted">{label}</label>
       <input id={id} className="field" inputMode="decimal" value={raw} data-testid={testId} aria-invalid={err !== null} step={step}
         onChange={(e) => setRaw(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />
-      {err && <p role="alert" className="text-[11px] text-red-700">{err}</p>}
+      {err && <p role="alert" className="text-sm text-ko-danger">{err}</p>}
     </div>
   );
 }
@@ -579,16 +773,16 @@ function CoteField({ c, label, target, onCommit }: { c: Clearance; label: string
   };
   return (
     <div className="grid grid-cols-[18px_minmax(0,1fr)_88px] items-center gap-2">
-      <svg viewBox="-10 -10 20 20" className="h-4 w-4 text-teal-800" aria-hidden="true">
+      <svg viewBox="-10 -10 20 20" className="h-4 w-4 text-ko-clay-text" aria-hidden="true">
         <g transform={`rotate(${arrowDeg(c.dir)})`}><path d="M-7 0 H6 M2 -4 L6 0 L2 4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></g>
       </svg>
-      <label htmlFor={id} className="text-[11px] leading-tight text-stone-800">
+      <label htmlFor={id} className="text-sm leading-tight text-ko-ink">
         <span className="font-medium">{SIDE_ROLE[c.side]}</span> → {target}
         <span className="sr-only"> ({label})</span>
       </label>
       <input id={id} className="field text-right" inputMode="decimal" value={raw} data-testid={`cote-${c.side}`} data-value={c.distanceMm} aria-invalid={err !== null}
         onChange={(e) => setRaw(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />
-      {err && <p role="alert" className="col-span-3 text-[11px] text-red-700">{err}</p>}
+      {err && <p role="alert" className="col-span-3 text-sm text-ko-danger">{err}</p>}
     </div>
   );
 }
@@ -602,24 +796,24 @@ function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
   return (
     <section className="panel space-y-2" aria-labelledby="insp-h" data-testid="inspector"
       onKeyDown={(e) => { const tag = (e.target as HTMLElement).tagName; if (e.key === 'Escape' && tag !== 'INPUT' && tag !== 'SELECT') { e.preventDefault(); onDone(); } }}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="insp-h" className="text-sm font-semibold">{m.label} <span className="font-mono text-[11px] text-stone-500">{m.id}</span></h2>
+      <div className="flex items-start justify-between gap-2">
+        <h2 id="insp-h" className="min-w-0"><span className="block font-display text-[26px] leading-tight">{m.label}</span><span className="font-mono text-xs text-ko-muted">{m.id}</span></h2>
         <button type="button" className="btn btn-primary" onClick={onDone} data-testid="studio-done" title="Échap">Terminer</button>
       </div>
-      <fieldset className="space-y-1 rounded border border-teal-200 bg-teal-50/40 p-2" data-testid="insp-cotes">
-        <legend className="px-1 text-[11px] font-semibold text-teal-900">Cotes (distance libre, mm) — saisir une valeur déplace le module</legend>
+      <fieldset className="space-y-1 rounded border border-ko-clay bg-ko-sand-soft/50 p-2" data-testid="insp-cotes">
+        <legend className="px-1 text-sm font-semibold text-ko-clay-text">Cotes (distance libre, mm) — saisir une valeur déplace le module</legend>
         {DIM_SIDES.flatMap((side) => {
           const d = dims.find((x) => x.side === side);
           return d ? [<CoteField key={side} c={d} label={clearanceLabel(scene, d)} target={targetLabel(scene, d.target)} onCommit={(v) => onClearance(m.id, side, v)} />] : [];
         })}
         {missing.length > 0 && (
-          <p className="text-[11px] text-stone-600" data-testid="insp-cotes-missing">
+          <p className="text-sm text-ko-muted" data-testid="insp-cotes-missing">
             {missing.map((s) => SIDE_ROLE[s].toLowerCase()).join(', ')} : aucune cible (relevé ouvert ou rien de ce côté) — aucune cote, jamais 0 par défaut.
           </p>
         )}
       </fieldset>
-      <p className="text-[11px] text-stone-600">Origine : {m.provenance.sourceType === 'assistant_proposal' ? 'proposition assistée confirmée' : 'catalogue générique'} · {m.catalogRef ? `variante ${m.catalogRef.variantId}` : 'sans référence'}</p>
-      <label className="block text-[11px] font-medium" htmlFor="insp-variant">Variante</label>
+      <p className="text-sm text-ko-muted">Origine : {m.provenance.sourceType === 'assistant_proposal' ? 'proposition assistée confirmée' : 'catalogue générique'} · {m.catalogRef ? `variante ${m.catalogRef.variantId}` : 'sans référence'}</p>
+      <label className="block text-sm font-medium" htmlFor="insp-variant">Variante</label>
       <select id="insp-variant" className="field" value={m.catalogRef?.variantId ?? ''} data-testid="insp-variant"
         onChange={(e) => send('module.change_variant', { id: m.id, variantId: e.target.value, at: nowIso() }, 'Changement de variante')}>
         {!m.catalogRef && <option value="">(sans référence)</option>}
@@ -640,8 +834,8 @@ function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
         <button type="button" className="btn flex-1 justify-center" data-testid="insp-rotate" onClick={() => send('module.rotate', { id: m.id, deltaDeg: 90 }, 'Rotation')}>Pivoter 90°</button>
         <button type="button" className="btn flex-1 justify-center" data-testid="insp-delete" onClick={() => send('module.remove', { id: m.id }, 'Suppression')}>Retirer</button>
       </div>
-      <details className="text-xs">
-        <summary className="cursor-pointer">Dimensions (modifier = « à valider »)</summary>
+      <details className="text-sm">
+        <summary className="min-h-[44px] cursor-pointer py-2.5 leading-6">Dimensions (modifier = « à valider »)</summary>
         <div className="mt-1 grid grid-cols-2 gap-2">
           <NumField label="Largeur (mm)" value={m.widthMm} testId="insp-w" onCommit={(v) => send('module.set_dims', { id: m.id, dims: { widthMm: v } }, 'Dimensions')} />
           <NumField label="Profondeur (mm)" value={m.depthMm} testId="insp-d" onCommit={(v) => send('module.set_dims', { id: m.id, dims: { depthMm: v } }, 'Dimensions')} />
@@ -650,9 +844,9 @@ function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
         </div>
       </details>
       {results.length > 0 && (
-        <ul className="space-y-1 text-[11px]" aria-label="Contrôles de ce module">
+        <ul className="space-y-1 text-sm" aria-label="Contrôles de ce module">
           {[...results].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map((r, i) => (
-            <li key={`${r.ruleId}-${i}`}><span className={`badge mr-1 ${STATUS_STYLE[r.status]}`}>{STATUS_FR[r.status]}</span>{r.message}</li>
+            <li key={`${r.ruleId}-${i}`}><StatusBadge status={r.status} />{r.message}</li>
           ))}
         </ul>
       )}
@@ -670,21 +864,21 @@ function RulesPanel({ results, onSelect }: { results: readonly RuleResult[]; onS
   const sorted = [...layout].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
   return (
     <section className="panel" aria-labelledby="lay-rules-h" data-testid="layout-rules">
-      <h2 id="lay-rules-h" className="text-sm font-semibold">Contrôles de l’implantation</h2>
-      <p className="mt-1 text-xs text-stone-600" data-testid="layout-counts">
-        {s.counts.FAIL} FAIL · {s.counts.UNKNOWN} inconnu(s) · {s.counts.PASS} PASS · {s.counts.NOT_APPLICABLE} N/A — aucun verdict global ; rien n’est corrigé automatiquement.
-        Relevé : {sr.counts.FAIL} FAIL, {sr.counts.UNKNOWN} inconnu(s) (<Link href="/room/" className="underline">voir le relevé</Link>).
+      <h2 id="lay-rules-h" className="text-base font-semibold">Contrôles de l’implantation</h2>
+      <p className="mt-1 text-xs text-ko-muted" data-testid="layout-counts">
+        {s.counts.FAIL} conflit(s) · {s.counts.UNKNOWN} à vérifier · {s.counts.PASS} OK · {s.counts.NOT_APPLICABLE} sans objet — aucun verdict global ; rien n’est corrigé automatiquement.
+        Relevé : {sr.counts.FAIL} conflit(s), {sr.counts.UNKNOWN} à vérifier (<Link href="/room/" className="underline">voir le relevé</Link>).
       </p>
-      <ul className="mt-2 max-h-[36vh] space-y-1 overflow-auto pr-1">
+      <ul className="mt-2 space-y-1.5">
         {sorted.map((r, i) => (
           <li key={`${r.ruleId}-${r.subject.id}-${i}`} className="text-xs" data-testid={`lay-${r.ruleId}-${r.subject.id}`} data-status={r.status}>
-            <span className={`badge mr-1 ${STATUS_STYLE[r.status]}`}>{STATUS_FR[r.status]}</span>
-            <span className="font-mono text-[10px] text-stone-500">{r.ruleId}</span>{' '}
+            <StatusBadge status={r.status} />
+            <span className="font-mono text-xs text-ko-muted">{r.ruleId}</span>{' '}
             {r.subject.kind === 'module' ? <button type="button" className="text-left underline" onClick={() => onSelect(r.subject.id)}>{r.message}</button> : r.message}
-            {r.alternatives.length > 0 && r.status !== 'PASS' && <span className="block pl-14 text-stone-500">→ {r.alternatives.join(' · ')}</span>}
+            {r.alternatives.length > 0 && r.status !== 'PASS' && <span className="block pl-14 text-ko-muted">→ {r.alternatives.join(' · ')}</span>}
           </li>
         ))}
-        {sorted.length === 0 && <li className="text-xs text-stone-600">Aucun module placé : aucun contrôle d’implantation.</li>}
+        {sorted.length === 0 && <li className="text-xs text-ko-muted">Aucun module placé : aucun contrôle d’implantation.</li>}
       </ul>
     </section>
   );
@@ -713,9 +907,9 @@ function Assistant({ content, traceable, preview, onPreview, onApplied, onRefuse
   return (
     <section className="panel space-y-2" aria-labelledby="assist-h" data-testid="assistant">
       <h2 id="assist-h" className="text-sm font-semibold">Parcours assisté : propositions</h2>
-      <p className="text-[11px] text-stone-700" data-testid="assistant-label">Règles déterministes, <strong>aucun modèle de langage</strong>. Chaque proposition cite les données utilisées ; rien n’est appliqué sans votre confirmation.</p>
+      <p className="text-sm text-ko-muted" data-testid="assistant-label">Règles déterministes, <strong>aucun modèle de langage</strong>. Chaque proposition cite les données utilisées ; rien n’est appliqué sans votre confirmation.</p>
       <fieldset className="grid grid-cols-2 gap-x-2 text-xs">
-        <legend className="mb-1 text-[11px] font-medium">Besoins à couvrir</legend>
+        <legend className="mb-1 text-sm font-medium">Besoins à couvrir</legend>
         {(Object.keys(NEEDS_FR) as (keyof Needs)[]).map((k) => (
           <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={needs[k]} onChange={(e) => setNeeds({ ...needs, [k]: e.target.checked })} />{NEEDS_FR[k]}</label>
         ))}
@@ -723,21 +917,21 @@ function Assistant({ content, traceable, preview, onPreview, onApplied, onRefuse
       <button type="button" className={`btn w-full justify-center${result && result.proposals.length > 0 ? '' : ' btn-primary'}`} disabled={busy || !traceable} onClick={() => void generate()} data-testid="assistant-generate">
         {busy ? 'Calcul…' : 'Proposer des implantations'}
       </button>
-      {!traceable && <p className="text-[11px] text-amber-900">Relevé non fermé : aucune proposition (aucune position supposée).</p>}
+      {!traceable && <p className="text-sm text-ko-warning">Relevé non fermé : aucune proposition (aucune position supposée).</p>}
       {result && (
         <div className="space-y-2" data-testid="proposals">
           {result.proposals.length === 0 && <p className="text-xs">Aucune proposition possible avec ce relevé et ces besoins.</p>}
           {result.proposals.map((p) => {
             const isPrev = preview?.signature === p.signature;
             return (
-              <article key={p.signature} className={`rounded border p-2 text-xs ${isPrev ? 'border-blue-500 bg-blue-50' : 'border-stone-200'}`} data-testid={`proposal-${p.strategy}`}>
+              <article key={p.signature} className={`rounded border p-2 text-xs ${isPrev ? 'border-ko-focus bg-ko-focus-soft' : 'border-ko-sand'}`} data-testid={`proposal-${p.strategy}`}>
                 <h3 className="font-semibold">{STRATEGY_FR[p.strategy] ?? p.strategy} — {p.title}</h3>
-                <p className="text-stone-600">{p.modules.length} module(s) générique(s) · {p.signature.slice(0, 14)}…</p>
+                <p className="text-ko-muted">{p.modules.length} module(s) générique(s) · {p.signature.slice(0, 14)}…</p>
                 <details>
-                  <summary className="cursor-pointer">Raisons et contraintes ({p.reasons.length + p.constraints.length})</summary>
+                  <summary className="min-h-[44px] cursor-pointer py-2.5 leading-6">Raisons et contraintes ({p.reasons.length + p.constraints.length})</summary>
                   <ul className="mt-1 list-disc space-y-0.5 pl-4">
                     {[...p.reasons, ...p.constraints].map((s, i) => (
-                      <li key={i}>{s.text}{s.citations.length > 0 && <span className="block font-mono text-[10px] text-stone-500">{s.citations.map((c) => `${c.path} = ${JSON.stringify(c.value)}`).join(' · ')}</span>}</li>
+                      <li key={i}>{s.text}{s.citations.length > 0 && <span className="block font-mono text-xs text-ko-muted">{s.citations.map((c) => `${c.path} = ${JSON.stringify(c.value)}`).join(' · ')}</span>}</li>
                     ))}
                   </ul>
                 </details>
@@ -758,7 +952,7 @@ function Assistant({ content, traceable, preview, onPreview, onApplied, onRefuse
             );
           })}
           {result.skipped.length > 0 && (
-            <ul className="space-y-0.5 text-[11px] text-stone-600" data-testid="proposals-skipped">
+            <ul className="space-y-0.5 text-sm text-ko-muted" data-testid="proposals-skipped">
               {result.skipped.map((s, i) => <li key={i}>{STRATEGY_FR[s.strategy] ?? s.strategy} non proposée : {s.reason.text}</li>)}
             </ul>
           )}

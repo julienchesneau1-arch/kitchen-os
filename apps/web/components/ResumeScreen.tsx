@@ -51,11 +51,11 @@ export function ResumeScreen() {
 
   return (
     <main id="main" className="mx-auto max-w-xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Reprendre un projet</h1>
+      <h1 className="text-[36px] leading-tight sm:text-[44px]">Reprendre un projet</h1>
       {st.kind === 'loading' && <p aria-busy="true">Vérification du lien…</p>}
       {st.kind === 'invalid' && <p role="alert" data-testid="resume-error">{st.message} <Link href="/" className="underline">Accueil</Link></p>}
       {st.kind === 'confirm' && (
-        <div role="alert" className="space-y-2 rounded border border-amber-400 bg-amber-50 p-3 text-sm" data-testid="resume-confirm">
+        <div role="alert" className="space-y-2 rounded border border-ko-warning bg-ko-warning-soft p-3 text-sm" data-testid="resume-confirm">
           <p>Ce navigateur contient déjà un autre projet local (« {st.localName} »). Reprendre « {st.project.content.name} » (révision {st.project.revision}) le remplacera dans ce navigateur.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn" onClick={() => downloadBytes(window.localStorage.getItem(STORAGE_KEY) ?? '', 'kitchenos-projet-local.json', 'application/json')}>Télécharger le projet local d’abord</button>

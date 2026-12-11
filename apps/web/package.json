@@ -8,6 +8,8 @@
     "start": "NEXT_TELEMETRY_DISABLED=1 next start -p 3100"
   },
   "dependencies": {
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/source-sans-3": "5.3.2",
     "@kitchenos/assist": "0.1.0",
     "@kitchenos/catalog": "0.1.0",
     "@kitchenos/domain": "0.1.0",
@@ -16,6 +18,7 @@
     "@kitchenos/layout": "0.1.0",
     "@kitchenos/passport": "0.1.0",
     "@kitchenos/rules": "0.1.0",
+    "lucide-react": "1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

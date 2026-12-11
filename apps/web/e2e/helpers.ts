@@ -33,3 +33,30 @@ export async function studioAddTab(page: Page): Promise<void> {
   await page.getByTestId('drawer-tab-add').click();
   await expect(page.getByTestId('palette')).toBeVisible();
 }
+
+/** Relevé F01 chargé puis navigation directe vers le Studio (attend l'écriture réelle du brouillon). */
+export async function openStudioF01(page: Page): Promise<void> {
+  await freshRoom(page);
+  await loadFixture(page, 'F01_RECT');
+  await page.waitForFunction((k) => JSON.stringify(JSON.parse(localStorage.getItem(k) ?? '{}')?.draft?.room?.walls ?? []).includes('4000'), STORAGE_KEY);
+  await page.goto('/studio/');
+  await expect(page.getByTestId('studio')).toBeVisible();
+}
+
+/** Studio : ajoute un meuble bas 60 cm contre le mur 1 à `offset` mm. */
+export async function addBaseOnWall(page: Page, offset: number): Promise<void> {
+  await studioAddTab(page);
+  await page.getByTestId('palette-variant').selectOption('gen-base-600');
+  await page.getByTestId('palette-wall').selectOption('0');
+  await page.getByTestId('palette-offset').fill(String(offset));
+  await page.getByTestId('palette-add').click();
+  await expect(page.getByTestId('studio-message')).toHaveText('Ajout : fait.');
+}
+
+/** Studio : ouvre l'onglet « Projet » du panneau (export W0, historique, synchronisation). */
+export async function studioProjectTab(page: Page): Promise<void> {
+  const done = page.getByTestId('studio-done');
+  if (await done.isVisible()) await done.click();
+  await page.getByTestId('drawer-tab-settings').click();
+  await expect(page.getByTestId('settings')).toBeVisible();
+}

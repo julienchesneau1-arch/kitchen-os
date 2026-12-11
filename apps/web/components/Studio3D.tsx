@@ -155,13 +155,13 @@ export function Studio3D({ scene, digest, flagged, selected, captureRef }: {
     <section className="panel space-y-2" aria-labelledby="v3d-h" data-testid="studio3d" data-render={mode} data-scene-digest={digest}
       data-meshes={JSON.stringify(modules.map((s) => ({ id: s.id, x: s.position[0], y: s.position[1], z: s.position[2], ry: s.rotationY })))}>
       <h2 id="v3d-h" className="text-sm font-semibold">Vue 3D (même scène que le plan)</h2>
-      <p className="text-[11px] text-stone-600">Volumes génériques, couleurs indicatives : ni rendu photoréaliste, ni matière, ni validation. Rotation : glisser ; zoom : molette.
+      <p className="text-[11px] text-ko-muted">Volumes génériques, couleurs indicatives : ni rendu photoréaliste, ni matière, ni validation. Rotation : glisser ; zoom : molette.
         {scene.unplaced.length > 0 && <> {scene.unplaced.length} élément(s) non représenté(s) faute de position ou de dimension connue (jamais supposées).</>}</p>
       {mode === 'loading' && <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p>}
-      {mode === 'fallback' && <p role="status" className="text-xs text-amber-900" data-testid="studio3d-fallback">{reason}</p>}
+      {mode === 'fallback' && <p role="status" className="text-xs text-ko-warning" data-testid="studio3d-fallback">{reason}</p>}
       <div ref={host} className="w-full overflow-hidden rounded" />
       <details className="text-xs" open={mode === 'fallback'}>
-        <summary className="cursor-pointer">Description textuelle de la vue 3D ({modules.length} module(s))</summary>
+        <summary className="min-h-[44px] cursor-pointer py-2.5 leading-6">Description textuelle de la vue 3D ({modules.length} module(s))</summary>
         <ul className="mt-1 space-y-0.5" data-testid="studio3d-list">
           {modules.map((s) => (
             <li key={s.id}>

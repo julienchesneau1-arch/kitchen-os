@@ -77,12 +77,37 @@ export function RoomEditor() {
     if (loaded.current && wsRef.current) trySaveDraft(window.localStorage, wsRef.current, latest.current);
   }, []);
 
+  // Écriture immédiate quand la page est quittée (rechargement, fermeture, onglet masqué) avant la fin du délai :
+  // le démontage React n'a pas lieu dans ces cas (L6-SAVE-01).
+  const draftPending = useRef(false);
+  useEffect(() => {
+    const flush = () => {
+      if (!draftPending.current || !loaded.current || !wsRef.current) return;
+      const r = trySaveDraft(window.localStorage, wsRef.current, latest.current);
+      if (r.ok) {
+        draftPending.current = false;
+        wsRef.current = r.ws;
+      }
+    };
+    const onVisibility = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
   // Autosauvegarde du brouillon (debounce 300 ms).
   useEffect(() => {
     if (!loaded.current || !ws) return;
+    draftPending.current = true;
     const t = setTimeout(() => {
       const cur = wsRef.current;
-      if (cur) setWs(persist(cur, state.content));
+      if (cur) {
+        setWs(persist(cur, state.content));
+        draftPending.current = false;
+      }
     }, 300);
     return () => clearTimeout(t);
     // ws volontairement hors dépendances : seule une modification du contenu déclenche l'écriture.
@@ -188,8 +213,8 @@ export function RoomEditor() {
     return (
       <main id="main" className="mx-auto max-w-[1500px] space-y-4 p-3 sm:p-5">
         <ProjectNav current="/room/" />
-        <h1 className="text-lg font-semibold">Relevé de la pièce</h1>
-        <p className="text-sm text-stone-700">Murs, portes et fenêtres en millimètres ; une cote inconnue reste inconnue.</p>
+        <h1 className="text-[32px] leading-tight">Relevé de la pièce</h1>
+        <p className="text-sm text-ko-muted">Murs, portes et fenêtres en millimètres ; une cote inconnue reste inconnue.</p>
         <p className="text-sm" aria-busy="true">Chargement du projet local…</p>
       </main>
     );
@@ -197,7 +222,7 @@ export function RoomEditor() {
   if (phase.kind === 'corrupt') {
     return (
       <main id="main" className="mx-auto max-w-xl space-y-3 p-6">
-        <h1 className="text-lg font-semibold">Projet local illisible</h1>
+        <h1 className="text-[32px] leading-tight">Projet local illisible</h1>
         <p className="text-sm" role="alert">Les données enregistrées dans ce navigateur ne respectent pas le format attendu : {phase.message}</p>
         <p className="text-sm">Rien n’a été modifié. Vous pouvez exporter les données brutes avant de réinitialiser.</p>
         <div className="flex gap-2">
@@ -214,12 +239,12 @@ export function RoomEditor() {
       <ProjectNav current="/room/" />
       <SyncBar sync={sync} local={{ save: local, draftJson: () => JSON.stringify(contentRef.current) }} />
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto text-lg font-semibold">
+        <h1 className="mr-auto text-[32px] leading-tight">
           <label htmlFor="project-name" className="sr-only">Nom du projet</label>
-          <input id="project-name" className="rounded border border-transparent bg-transparent px-1 hover:border-stone-300" value={c.name}
+          <input id="project-name" className="rounded border border-transparent bg-transparent px-1 hover:border-ko-line" value={c.name}
             onChange={(e) => dispatch({ type: 'rename', name: e.target.value.slice(0, 200), at: now() })} />
         </h1>
-        <span className="text-xs text-stone-600" data-testid="revision-badge">
+        <span className="text-xs text-ko-muted" data-testid="revision-badge">
           {head ? `Révision ${head.revision}` : 'Aucune révision'}{dirty ? ' · modifications non enregistrées' : ' · à jour'}
         </span>
         <button type="button" className="btn" onClick={() => dispatch({ type: 'undo' })} disabled={state.past.length === 0}>Annuler</button>
@@ -230,8 +255,8 @@ export function RoomEditor() {
         </button>
         <button type="button" className="btn" onClick={() => void exportPassport('json')} disabled={busy}>Export JSON</button>
       </header>
-      <p role="status" aria-live="polite" className="min-h-[1.25rem] text-sm text-stone-700" data-testid="status">{status}</p>
-      {fictive && <p className="rounded bg-sky-50 px-3 py-1 text-xs text-sky-900">Exemple FICTIF chargé : données synthétiques, aucune donnée client.</p>}
+      <p role="status" aria-live="polite" className="min-h-[1.25rem] text-sm text-ko-muted" data-testid="status">{status}</p>
+      {fictive && <p className="rounded bg-ko-focus-soft px-3 py-1 text-xs text-ko-focus">Exemple FICTIF chargé : données synthétiques, aucune donnée client.</p>}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(340px,440px)_1fr]">
         <div className="space-y-4">
@@ -241,13 +266,13 @@ export function RoomEditor() {
           <BudgetEditor content={c} dispatch={dispatch} />
           <section className="panel space-y-2 text-sm" aria-labelledby="io-h">
             <h2 id="io-h" className="text-sm font-semibold">Fichiers</h2>
-            <p className="rounded bg-stone-100 px-2 py-1 text-xs text-stone-700" data-testid="integration-status">
+            <p className="rounded bg-ko-sand-soft px-2 py-1 text-xs text-ko-muted" data-testid="integration-status">
               Export vers un logiciel de conception professionnel : <strong>non disponible</strong> (intégration non qualifiée).
               Le Passport PDF et l’export JSON générique restent utilisables.
             </p>
             <div className="space-y-1">
               <button type="button" className="btn" onClick={() => void exportPassport('csv')} disabled={busy}>Fiche de ressaisie (CSV)</button>
-              <p className="text-xs text-stone-600">Le relevé rangé dans l’ordre de saisie (murs, ouvertures, éléments fixes, réseaux), pour le recopier dans un logiciel de conception. Aussi incluse dans le Passport PDF.</p>
+              <p className="text-xs text-ko-muted">Le relevé rangé dans l’ordre de saisie (murs, ouvertures, éléments fixes, réseaux), pour le recopier dans un logiciel de conception. Aussi incluse dans le Passport PDF.</p>
             </div>
             <label className="block text-xs">Importer un dossier JSON (KitchenOS)
               <input type="file" accept=".json,application/json" className="mt-1 block text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void importJson(f); e.target.value = ''; }} />
@@ -275,7 +300,7 @@ export function RoomEditor() {
             <figure className="panel">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={refImage} alt="Référence fournie par l’utilisateur (non analysée)" className="max-h-72 w-auto" />
-              <figcaption className="mt-1 text-xs text-stone-600">Référence visuelle locale : aucune lecture automatique (OCR), non enregistrée.</figcaption>
+              <figcaption className="mt-1 text-xs text-ko-muted">Référence visuelle locale : aucune lecture automatique (OCR), non enregistrée.</figcaption>
             </figure>
           )}
           <ReviewPanel room={c.room} />
