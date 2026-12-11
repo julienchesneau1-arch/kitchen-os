@@ -13,9 +13,15 @@ import type { SyncDeps, SyncOutcome } from './sync';
 import { fetchServerHead, retryPending, sameContent, syncNow, syncState } from './sync';
 import type { Workspace } from './workspace';
 import type { CommitResult } from './workspace';
-import { commitRevision, loadWorkspace, newWorkspace, saveDraft, STORAGE_KEY } from './workspace';
+import { commitRevision, loadWorkspace, newWorkspace, STORAGE_KEY, trySaveDraft } from './workspace';
 
 export type Phase = { kind: 'loading' } | { kind: 'corrupt'; message: string } | { kind: 'ready' };
+
+/** État RÉEL de la dernière écriture du brouillon dans ce navigateur (V11-UX08) : jamais supposé. */
+export type LocalSave =
+  | { readonly status: 'idle' }
+  | { readonly status: 'saved'; readonly at: string }
+  | { readonly status: 'error'; readonly at: string; readonly error: string; readonly quota: boolean };
 
 export interface SyncView {
   readonly busy: boolean;
@@ -116,6 +122,7 @@ export function useProject() {
   const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
   const [ws, setWs] = useState<Workspace | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [local, setLocal] = useState<LocalSave>({ status: 'idle' });
   const wsRef = useRef<Workspace | null>(null);
   wsRef.current = ws;
 
@@ -138,13 +145,17 @@ export function useProject() {
     setPhase({ kind: 'ready' });
   }, []);
 
-  /** Modifie le brouillon local (écriture immédiate dans ce navigateur). */
+  /**
+   * Modifie le brouillon local (écriture immédiate dans ce navigateur). Échec d'écriture (stockage plein, refusé) :
+   * le brouillon reste en mémoire et à l'écran, et l'état passe à « erreur » avec le motif — jamais un faux « enregistré ».
+   */
   const update = useCallback((fn: (c: ProjectContent) => ProjectContent) => {
     const cur = wsRef.current;
     if (!cur) return;
-    const next = saveDraft(window.localStorage, cur, fn(cur.draft));
-    wsRef.current = next;
-    setWs(next);
+    const r = trySaveDraft(window.localStorage, cur, fn(cur.draft));
+    wsRef.current = r.ws;
+    setWs(r.ws);
+    setLocal(r.ok ? { status: 'saved', at: nowIso() } : { status: 'error', at: nowIso(), error: r.error, quota: r.quota });
   }, []);
 
   /** Enregistre le brouillon comme révision locale immuable (409 si un autre onglet a enregistré entre-temps). */
@@ -161,7 +172,7 @@ export function useProject() {
 
   const adopt = useCallback((content: ProjectContent) => update(() => content), [update]);
   const sync = useSync({ get: () => (wsRef.current ? { projectId: wsRef.current.projectId, draft: wsRef.current.draft } : null), adopt });
-  return { phase, ws, notice, update, adopt, commit, sync };
+  return { phase, ws, notice, local, update, adopt, commit, sync };
 }
 
 export type ProjectApi = ReturnType<typeof useProject>;

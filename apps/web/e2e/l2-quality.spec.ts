@@ -38,7 +38,11 @@ async function audit(page: Page): Promise<string[]> {
       if (!visible(el)) continue;
       if (!name(el)) issues.push(`sans nom accessible : <${el.tagName.toLowerCase()}> ${el.outerHTML.slice(0, 80)}`);
       const ti = el.getAttribute('tabindex');
-      if (ti !== null && Number(ti) < 0) issues.push(`retiré du clavier : ${el.outerHTML.slice(0, 80)}`);
+      // Seule exception : motif ARIA « onglets » (tabindex itinérant) — exactement un onglet tabulable par liste,
+      // les autres atteints aux flèches (comportement vérifié par L6-E2E-02).
+      const list = el.getAttribute('role') === 'tab' ? el.closest('[role=tablist]') : null;
+      const roving = list !== null && list.querySelectorAll('[role=tab][tabindex="0"]').length === 1;
+      if (ti !== null && Number(ti) < 0 && !roving) issues.push(`retiré du clavier : ${el.outerHTML.slice(0, 80)}`);
     }
     for (const img of Array.from(document.querySelectorAll('img'))) if (!img.hasAttribute('alt')) issues.push('image sans alt');
     // Contraste texte/fond (WCAG 1.4.3 : 4,5:1 ; 3:1 pour texte ≥ 18,66 px gras ou ≥ 24 px).

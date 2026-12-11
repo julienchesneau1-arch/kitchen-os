@@ -1,26 +1,26 @@
 $ node scripts/build-matrix.mjs
-# exit=0 durée=41 ms
+# exit=0 durée=40 ms
 
 {
-  "requirements": 602,
-  "PASS": 396,
+  "requirements": 615,
+  "PASS": 411,
   "PARTIAL": 44,
   "FAIL": 0,
-  "NOT_RUN": 131,
+  "NOT_RUN": 129,
   "BLOCKED": 28,
   "NOT_APPLICABLE": 3,
   "runs": {
     "vitest": {
-      "total": 250,
-      "passed": 250,
+      "total": 258,
+      "passed": 258,
       "failed": 0,
-      "start": "2026-12-10T19:58:51.275Z"
+      "start": "2026-12-10T20:23:57.785Z"
     },
     "playwright": {
-      "expected": 34,
+      "expected": 39,
       "unexpected": 0,
       "skipped": 0,
-      "start": "2026-12-10T19:59:12.743Z"
+      "start": "2026-12-10T20:24:16.947Z"
     }
   }
 }

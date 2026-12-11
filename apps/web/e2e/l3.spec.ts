@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { GENERIC_CATALOG, variantById } from '../../../packages/catalog/src/index';
-import { freshRoom, loadFixture, SHOTS } from './helpers';
+import { freshRoom, loadFixture, SHOTS, studioAddTab } from './helpers';
 
 async function openStudio(page: Page): Promise<void> {
   await freshRoom(page);
@@ -18,6 +18,7 @@ async function openStudio(page: Page): Promise<void> {
 }
 
 async function addOnWall(page: Page, variant: string, wall: number, offset: number): Promise<void> {
+  await studioAddTab(page);
   await page.getByTestId('palette-variant').selectOption(variant);
   await page.getByTestId('palette-wall').selectOption(String(wall));
   await page.getByTestId('palette-offset').fill(String(offset));
@@ -130,6 +131,8 @@ test('[L3-E2E-02][A08][T09][M02-10][PRD-S05][V6-T05][V7-08] glisser en 2D : la 3
 test('[L3-E2E-03][A13][PRD-AI-02][M02-03][M02-14] parcours assisté : aperçu, confirmation explicite, refus mémorisé ; parcours libre toujours disponible', async ({ page }) => {
   await openStudio(page);
   await expect(page.getByTestId('palette')).toBeVisible();
+  await page.getByTestId('drawer-tab-proposals').click();
+  await expect(page.getByTestId('palette')).toBeHidden(); // un seul panneau visible (V11-UX02)
   await expect(page.getByTestId('assistant-label')).toContainText('aucun modèle de langage');
   await page.getByTestId('assistant-generate').click();
   const linear = page.getByTestId('proposal-linear');

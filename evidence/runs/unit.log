@@ -1,73 +1,80 @@
 $ npx vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json
-# exit=0 durée=12528 ms
+# exit=0 durée=12599 ms
 
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/kitchen-os[39m
 
- [32m✓[39m packages/server/test/http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 3814[2mms[22m[39m
- [32m✓[39m packages/passport/test/coherence.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 2161[2mms[22m[39m
+ [32m✓[39m packages/server/test/http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2880[2mms[22m[39m
+ [32m✓[39m packages/passport/test/coherence.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1674[2mms[22m[39m
    [32m✓[39m cohérence des attributs critiques (PERF-04) [2m(1)[22m
-     [33m[2m✓[22m[39m [L3-COH-01][PRD-PERF-04][M02-10][V6-T05][V7-08][V9-S08] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé[33m 2157[2mms[22m[39m
+     [33m[2m✓[22m[39m [L3-COH-01][PRD-PERF-04][M02-10][V6-T05][V7-08][V9-S08] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé[33m 1672[2mms[22m[39m
+ [32m✓[39m packages/server/test/db.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 7519[2mms[22m[39m
+   [32m✓[39m base PostgreSQL embarquée [2m(3)[22m
+     [33m[2m✓[22m[39m [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée[33m 2962[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints[33m 1517[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-03][PRD-SEC-01][V6-T15] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides[33m 3038[2mms[22m[39m
+ [32m✓[39m packages/server/test/api.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 7566[2mms[22m[39m
+   [32m✓[39m fichiers et sources [2m(6)[22m
+     [33m[2m✓[22m[39m [L2-FILE-04][PRD-SEC-06][V6-T17] quotas : taille par fichier 413, nombre et volume par projet 413[33m 3072[2mms[22m[39m
+ [32m✓[39m packages/layout/test/dimensions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3121[2mms[22m[39m
+   [32m✓[39m cotes d’implantation [2m(4)[22m
+     [33m[2m✓[22m[39m [L6-DIM-03] cotes = premier contact d’un oracle indépendant (balayage + dichotomie), pièces droite et trapèze, caps quelconques[33m 2916[2mms[22m[39m
 [90mstdout[2m | packages/assist/test/assist.test.ts[2m > [22m[2massistant d’implantation (L3) — protocole, générateur, application[2m > [22m[2m[L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)
 [22m[39mCAT-02 mesuré : 19/20 = 0.95
 
- [32m✓[39m packages/assist/test/assist.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 852[2mms[22m[39m
+ [32m✓[39m packages/assist/test/assist.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 671[2mms[22m[39m
    [32m✓[39m assistant d’implantation (L3) — protocole, générateur, application [2m(9)[22m
-     [33m[2m✓[22m[39m [L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)[33m 426[2mms[22m[39m
- [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 732[2mms[22m[39m
+     [33m[2m✓[22m[39m [L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)[33m 312[2mms[22m[39m
+ [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 640[2mms[22m[39m
    [32m✓[39m Secrets [2m(3)[22m
-     [33m[2m✓[22m[39m [T31] aucun motif de secret dans les sources, la documentation et les preuves[33m 715[2mms[22m[39m
- [32m✓[39m packages/server/test/api.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 8536[2mms[22m[39m
-   [32m✓[39m fichiers et sources [2m(6)[22m
-     [33m[2m✓[22m[39m [L2-FILE-04][PRD-SEC-06][V6-T17] quotas : taille par fichier 413, nombre et volume par projet 413[33m 3332[2mms[22m[39m
- [32m✓[39m packages/server/test/db.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 8796[2mms[22m[39m
-   [32m✓[39m base PostgreSQL embarquée [2m(3)[22m
-     [33m[2m✓[22m[39m [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée[33m 3674[2mms[22m[39m
-     [33m[2m✓[22m[39m [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints[33m 2139[2mms[22m[39m
-     [33m[2m✓[22m[39m [L2-DB-03][PRD-SEC-01][V6-T15] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides[33m 2979[2mms[22m[39m
- [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 612[2mms[22m[39m
- [32m✓[39m packages/rules/test/oracles-r5.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 388[2mms[22m[39m
- [32m✓[39m apps/web/lib/studio-session.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 609[2mms[22m[39m
+     [33m[2m✓[22m[39m [T31] aucun motif de secret dans les sources, la documentation et les preuves[33m 618[2mms[22m[39m
+ [32m✓[39m packages/rules/test/row20.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 679[2mms[22m[39m
+   [32m✓[39m rangée de 20 modules [2m(1)[22m
+     [33m[2m✓[22m[39m [L6-ROW-01][V9-S02] 20 modules contigus au glisser : positions nominales exactes, aucune superposition, aucun conflit, aucune dérive au ré-aimantage[33m 677[2mms[22m[39m
+ [32m✓[39m apps/web/lib/studio-session.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 493[2mms[22m[39m
    [32m✓[39m session Studio : commandes + historique [2m(6)[22m
-     [33m[2m✓[22m[39m [L4-STU-02][V9-S07] 100 commandes puis 100 annuler / 100 rétablir : état canonique restauré, contenu valide[33m 593[2mms[22m[39m
- [32m✓[39m packages/passport/test/w0.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 333[2mms[22m[39m
- [32m✓[39m packages/layout/test/snap.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 185[2mms[22m[39m
- [32m✓[39m packages/passport/test/dossier.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 211[2mms[22m[39m
- [32m✓[39m tests/architecture.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 159[2mms[22m[39m
- [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 192[2mms[22m[39m
- [32m✓[39m packages/geometry/test/oracles-r5.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 187[2mms[22m[39m
- [32m✓[39m tests/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 101[2mms[22m[39m
- [32m✓[39m packages/domain/test/commands.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 102[2mms[22m[39m
- [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 106[2mms[22m[39m
- [32m✓[39m packages/rules/test/layout-rules.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 43[2mms[22m[39m
- [32m✓[39m apps/web/lib/studio-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 32[2mms[22m[39m
- [32m✓[39m packages/rules/test/catalog-r9.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 24[2mms[22m[39m
- [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 31[2mms[22m[39m
- [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+     [33m[2m✓[22m[39m [L4-STU-02][V9-S07] 100 commandes puis 100 annuler / 100 rétablir : état canonique restauré, contenu valide[33m 483[2mms[22m[39m
+ [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 681[2mms[22m[39m
+ [32m✓[39m packages/rules/test/oracles-r5.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 303[2mms[22m[39m
+ [32m✓[39m packages/passport/test/w0.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 356[2mms[22m[39m
+ [32m✓[39m packages/passport/test/dossier.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 260[2mms[22m[39m
+ [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 234[2mms[22m[39m
+ [32m✓[39m tests/architecture.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 262[2mms[22m[39m
+ [32m✓[39m packages/layout/test/snap.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/oracles-r5.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 182[2mms[22m[39m
+ [32m✓[39m tests/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 133[2mms[22m[39m
+ [32m✓[39m packages/rules/test/layout-rules.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m packages/domain/test/commands.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m packages/rules/test/catalog-r9.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m apps/web/lib/studio-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m apps/web/lib/sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 20[2mms[22m[39m
  [32m✓[39m packages/layout/test/layout.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
- [32m✓[39m apps/web/lib/sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 18[2mms[22m[39m
- [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m tests/api-contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m tests/security-doc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
- [32m✓[39m packages/domain/test/discovery.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 17[2mms[22m[39m
- [32m✓[39m packages/catalog/test/universal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m packages/domain/test/business-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
- [32m✓[39m packages/catalog/test/catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m tests/oss-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
- [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m packages/server/test/keyfile.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
- [32m✓[39m tests/reuse-ledger.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m packages/domain/test/discovery.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m apps/web/lib/dims-view.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m packages/catalog/test/universal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m packages/domain/test/business-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m packages/catalog/test/catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m tests/security-doc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/api-contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m tests/oss-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m apps/web/lib/three-scene.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
  [32m✓[39m packages/catalog-staging/test/staging.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/reuse-ledger.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
  [32m✓[39m tests/requirements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m apps/web/lib/three-scene.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m packages/server/test/keyfile.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m39 passed[39m[22m[90m (39)[39m
-[2m      Tests [22m [1m[32m250 passed[39m[22m[90m (250)[39m
-[2m   Start at [22m 19:58:51
-[2m   Duration [22m 11.85s[2m (tests 90%, import 8%, transform 1%)[22m
+[2m Test Files [22m [1m[32m42 passed[39m[22m[90m (42)[39m
+[2m      Tests [22m [1m[32m258 passed[39m[22m[90m (258)[39m
+[2m   Start at [22m 20:23:57
+[2m   Duration [22m 12.01s[2m (tests 90%, import 8%, transform 1%)[22m
 
-[2m    Isolate [22m [33m39 workers spawned[39m[2m · ~93ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~1.11s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m42 workers spawned[39m[2m · ~92ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.20s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 JSON report written to /home/user/kitchen-os/evidence/runs/vitest.json
 

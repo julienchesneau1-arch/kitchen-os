@@ -6,12 +6,13 @@ import { canonicalJson, migrateContent, parseProjectContent } from '@kitchenos/d
 import type { PassportExport } from '@kitchenos/passport';
 import { content as fixtureContent, ROOM_FIXTURES } from '@kitchenos/fixtures';
 import { initialState, reducer } from '../lib/editor-state';
-import { commitRevision, headRevision, loadWorkspace, newWorkspace, saveDraft } from '../lib/workspace';
+import { commitRevision, headRevision, loadWorkspace, newWorkspace, trySaveDraft } from '../lib/workspace';
 import type { Workspace } from '../lib/workspace';
 import { checkImageFile, checkJsonFile, downloadBytes } from '../lib/download';
 import { PlanSvg } from './PlanSvg';
 import { ProjectNav, SyncBar } from './Shell';
 import { useSync } from '../lib/use-project';
+import type { LocalSave } from '../lib/use-project';
 import { ReviewPanel } from './ReviewPanel';
 import { BudgetEditor, ObstaclesEditor, OpeningsEditor, WallsEditor } from './Editors';
 
@@ -27,6 +28,13 @@ export function RoomEditor() {
   const [state, dispatch] = useReducer(reducer, null, () => initialState(newWorkspace('pending', '1970-01-01T00:00:00.000Z').draft));
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [local, setLocal] = useState<LocalSave>({ status: 'idle' });
+  /** Écriture du brouillon avec état réel (V11-UX08) : un échec reste visible, le brouillon reste en mémoire. */
+  const persist = useCallback((cur: Workspace, content: ProjectContent): Workspace => {
+    const r = trySaveDraft(window.localStorage, cur, content);
+    setLocal(r.ok ? { status: 'saved', at: now() } : { status: 'error', at: now(), error: r.error, quota: r.quota });
+    return r.ws;
+  }, []);
   const [refImage, setRefImage] = useState<string | null>(null);
   const [fictive, setFictive] = useState(false);
   const loaded = useRef(false);
@@ -38,7 +46,7 @@ export function RoomEditor() {
     get: () => (loaded.current && wsRef.current ? { projectId: wsRef.current.projectId, draft: contentRef.current } : null),
     adopt: (content) => {
       dispatch({ type: 'load', content });
-      if (wsRef.current) setWs(saveDraft(window.localStorage, wsRef.current, content));
+      if (wsRef.current) setWs(persist(wsRef.current, content));
     },
   });
 
@@ -65,14 +73,16 @@ export function RoomEditor() {
   const latest = useRef(state.content);
   latest.current = state.content;
   useEffect(() => () => {
-    if (loaded.current && wsRef.current) saveDraft(window.localStorage, wsRef.current, latest.current);
+    // Démontage : plus aucun affichage possible ; l'échec éventuel a déjà été signalé par l'autosauvegarde.
+    if (loaded.current && wsRef.current) trySaveDraft(window.localStorage, wsRef.current, latest.current);
   }, []);
 
   // Autosauvegarde du brouillon (debounce 300 ms).
   useEffect(() => {
     if (!loaded.current || !ws) return;
     const t = setTimeout(() => {
-      setWs((cur) => (cur ? saveDraft(window.localStorage, cur, state.content) : cur));
+      const cur = wsRef.current;
+      if (cur) setWs(persist(cur, state.content));
     }, 300);
     return () => clearTimeout(t);
     // ws volontairement hors dépendances : seule une modification du contenu déclenche l'écriture.
@@ -202,7 +212,7 @@ export function RoomEditor() {
   return (
     <main id="main" className="mx-auto max-w-[1500px] space-y-4 p-3 sm:p-5">
       <ProjectNav current="/room/" />
-      <SyncBar sync={sync} />
+      <SyncBar sync={sync} local={{ save: local, draftJson: () => JSON.stringify(contentRef.current) }} />
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto text-lg font-semibold">
           <label htmlFor="project-name" className="sr-only">Nom du projet</label>

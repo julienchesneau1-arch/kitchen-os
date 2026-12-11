@@ -341,3 +341,4 @@ export function spatialObjects(content: Pick<ProjectContent, 'room' | 'layout'>,
 }
 export * from './snap';
 export * from './exposure';
+export * from './dimensions';

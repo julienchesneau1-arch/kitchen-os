@@ -33,7 +33,7 @@ export function DossierScreen() {
     <Page title="Dossier et partage" current="/dossier/"
         intro={<>Figez une révision dans un Passport (PDF, JSON, fiche CSV), vérifiez ce que le destinataire verra, puis partagez avec votre accord explicite.</>}>
       <PhaseGuard phase={project.phase}>
-        <SyncBar sync={project.sync} />
+        <SyncBar sync={project.sync} local={{ save: project.local, draftJson: () => (project.ws ? JSON.stringify(project.ws.draft) : null) }} />
         {project.ws && <Dossier project={project} />}
       </PhaseGuard>
     </Page>

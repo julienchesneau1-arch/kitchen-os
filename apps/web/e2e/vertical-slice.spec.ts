@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { verifyW0Zip, zipRead } from '../../../packages/passport/src/index';
-import { freshRoom, SHOTS } from './helpers';
+import { freshRoom, SHOTS, studioAddTab } from './helpers';
 
 const mod = (page: Page, id: string) => page.getByTestId(`module-${id}`);
 
@@ -45,6 +45,7 @@ test('[L4-E2E-01][V9-S06][V9-S07][V9-S08][V9-S14][V10-C09][V7-08][V6-T05][V5-U07
 
   // 2. Deux meubles génériques 600 contre le mur 1.
   for (const off of [0, 1500]) {
+    await studioAddTab(page);
     await page.getByTestId('palette-variant').selectOption('gen-base-600');
     await page.getByTestId('palette-wall').selectOption('0');
     await page.getByTestId('palette-offset').fill(String(off));
