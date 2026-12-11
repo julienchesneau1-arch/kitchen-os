@@ -44,7 +44,7 @@ export function DataScreen() {
                   setMsg('Lien oublié dans ce navigateur. Le projet serveur existe toujours.');
                 }}>Oublier le lien dans ce navigateur</button>
               </div>
-              <div className="space-y-1 rounded border border-red-300 bg-red-50 p-2">
+              <div className="space-y-1 rounded border border-ko-danger bg-ko-danger-soft p-2">
                 <label className="block text-xs">Suppression définitive du projet serveur (révisions, fichiers, Passports, partages — les liens partagés cessent de fonctionner). Tapez SUPPRIMER :
                   <input className="field mt-1 w-40" value={confirm} onChange={(e) => setConfirm(e.target.value)} data-testid="delete-confirm" /></label>
                 <button type="button" className="btn" disabled={confirm !== 'SUPPRIMER'} onClick={async () => {

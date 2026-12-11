@@ -14,5 +14,5 @@ export function HomeOrigin() {
     window.history.replaceState(null, '', '/');
   }, []);
   if (ref === undefined) return null;
-  return <p className="rounded bg-sky-50 px-3 py-2 text-sm text-sky-900" data-testid="partner-origin">Vous arrivez via un professionnel partenaire{ref ? ` (réf. ${ref})` : ''}. Cette origine sera notée sur votre projet ; vous restez libre de partager ou non votre dossier.</p>;
+  return <p className="rounded bg-ko-focus-soft px-3 py-2 text-sm text-ko-focus" data-testid="partner-origin">Vous arrivez via un professionnel partenaire{ref ? ` (réf. ${ref})` : ''}. Cette origine sera notée sur votre projet ; vous restez libre de partager ou non votre dossier.</p>;
 }

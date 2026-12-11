@@ -159,7 +159,8 @@ test('[L6-E2E-03][V11-UX08] stockage du navigateur plein : erreur visible, jamai
   await addOnWall(page, 0);
   const save = page.getByTestId('save-state');
   await expect(save).toHaveAttribute('data-state', 'saved');
-  await expect(save).toContainText('Brouillon enregistré dans ce navigateur');
+  await expect(save).toContainText('Enregistré');
+  await expect(save).toHaveAttribute('title', /^Brouillon enregistré dans ce navigateur à \d{2}:\d{2}:\d{2}$/);
   // Écriture refusée par le navigateur (quota) pour la clé du projet uniquement.
   await page.evaluate((k) => {
     const orig = Storage.prototype.setItem;
@@ -175,7 +176,8 @@ test('[L6-E2E-03][V11-UX08] stockage du navigateur plein : erreur visible, jamai
   await expect(save).toHaveAttribute('data-state', 'error');
   await expect(save).toHaveAttribute('role', 'alert');
   await expect(save).toContainText('Non enregistré dans ce navigateur (stockage du navigateur plein');
-  await expect(page.getByText('Brouillon enregistré dans ce navigateur')).toHaveCount(0);
+  await expect(page.getByText('Enregistré', { exact: true })).toHaveCount(0);
+  await expect(page.locator('[title^="Brouillon enregistré"]')).toHaveCount(0);
   await page.screenshot({ path: `${SHOTS}/p2-sauvegarde-erreur.png`, fullPage: true });
   // Sortie sans perte : le brouillon EN MÉMOIRE est téléchargeable.
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-download').click()]);
@@ -215,7 +217,7 @@ test('[L6-E2E-04][V7-14] crash du processus de rendu : à la réouverture, le br
   await expect(mod(again, 'mod-1')).toHaveAttribute('data-x', '0');
   await expect(mod(again, 'mod-2')).toHaveAttribute('data-x', '1300');
   await expect(again.getByTestId('save-state')).toHaveAttribute('data-state', 'idle');
-  await expect(again.getByTestId('save-state')).toHaveText('Brouillon de ce navigateur chargé.');
+  await expect(again.getByTestId('save-state')).toHaveText('Brouillon chargé');
   await again.close();
 });
 

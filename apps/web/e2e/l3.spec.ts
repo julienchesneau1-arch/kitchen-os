@@ -7,7 +7,7 @@ import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { GENERIC_CATALOG, variantById } from '../../../packages/catalog/src/index';
-import { freshRoom, loadFixture, SHOTS, studioAddTab } from './helpers';
+import { freshRoom, loadFixture, SHOTS, studioAddTab, studioProjectTab } from './helpers';
 
 async function openStudio(page: Page): Promise<void> {
   await freshRoom(page);
@@ -117,10 +117,11 @@ test('[L3-E2E-02][A08][T09][M02-10][PRD-S05][V6-T05][V7-08] glisser en 2D : la 3
   await expect(page.getByTestId('studio3d')).toBeVisible();
   await expect(page.getByTestId('studio3d')).toHaveAttribute('data-scene-digest', digest);
 
-  // Dossier : même révision → même scène (mots-clés PDF).
+  // Dossier : même révision → même scène (mots-clés PDF). Synchronisation dans l'onglet « Projet » du panneau.
+  await studioProjectTab(page);
   await page.getByTestId('sync-bar').getByRole('button').first().click();
   await expect(page.getByTestId('sync-message')).toHaveText(/Projet créé sur le serveur bac à sable : révision serveur 1/);
-  await page.getByRole('link', { name: '5. Dossier et partage' }).click();
+  await page.getByTestId('studio-next').click();
   await page.getByTestId('generate-passport').click();
   await expect(page.getByTestId('dossier-message')).toContainText('Passport prêt', { timeout: 30_000 });
   const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('passport-list').getByRole('button', { name: 'PDF' }).first().click()]);

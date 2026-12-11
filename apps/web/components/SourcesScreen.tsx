@@ -90,7 +90,7 @@ function Sources({ project }: { project: ReturnType<typeof useProject> }) {
     <div className="space-y-4">
       <section className="panel space-y-3" aria-labelledby="files-h">
         <h2 id="files-h" className="text-sm font-semibold">Fichiers</h2>
-        {!link && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="files-need-server">Les fichiers sont conservés sur le serveur bac à sable : enregistrez d’abord le projet.</p>}
+        {!link && <p className="rounded bg-ko-warning-soft px-2 py-1 text-xs text-ko-warning" data-testid="files-need-server">Les fichiers sont conservés sur le serveur bac à sable : enregistrez d’abord le projet.</p>}
         <div className="grid gap-2 sm:grid-cols-[auto_1fr_auto] sm:items-end">
           <label className="text-xs">Catégorie<select className="field mt-1" value={kind} onChange={(e) => setKind(e.target.value as FileSourceKind)}>
             {(Object.keys(FILE_KIND_FR) as FileSourceKind[]).map((k) => <option key={k} value={k}>{FILE_KIND_FR[k]}</option>)}</select></label>
@@ -100,13 +100,13 @@ function Sources({ project }: { project: ReturnType<typeof useProject> }) {
               onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); e.target.value = ''; }} />
           </label>
         </div>
-        <p role="status" aria-live="polite" className="min-h-[1rem] text-xs text-stone-700" data-testid="sources-message">{msg}</p>
-        {draft.sources.files.length === 0 ? <p className="text-sm text-stone-600">Aucun fichier dans le dossier.</p> : (
-          <ul className="divide-y divide-stone-100 text-sm" data-testid="file-list">
+        <p role="status" aria-live="polite" className="min-h-[1rem] text-xs text-ko-muted" data-testid="sources-message">{msg}</p>
+        {draft.sources.files.length === 0 ? <p className="text-sm text-ko-muted">Aucun fichier dans le dossier.</p> : (
+          <ul className="divide-y divide-ko-sand text-sm" data-testid="file-list">
             {draft.sources.files.map((f) => (
               <li key={f.id} className="flex flex-wrap items-center gap-2 py-1.5">
-                <span className="badge bg-stone-100">{FILE_KIND_FR[f.kind]}</span>
-                <span className="mr-auto">{f.label} <span className="text-xs text-stone-500">({fmtSize(f.sizeBytes)})</span></span>
+                <span className="badge bg-ko-sand-soft">{FILE_KIND_FR[f.kind]}</span>
+                <span className="mr-auto">{f.label} <span className="text-xs text-ko-muted">({fmtSize(f.sizeBytes)})</span></span>
                 <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={f.shareWithRecipient} onChange={(e) => setShare(f.id, e.target.checked, 'files')} /> Visible par le destinataire</label>
                 {link && <button type="button" className="btn px-2 text-xs" onClick={async () => {
                   const r = await api.downloadFile(link.ownerToken, link.projectId, f.fileId);
@@ -119,7 +119,7 @@ function Sources({ project }: { project: ReturnType<typeof useProject> }) {
           </ul>
         )}
         {orphans.length > 0 && (
-          <div className="space-y-1 rounded bg-stone-50 p-2 text-xs" data-testid="orphans">
+          <div className="space-y-1 rounded bg-ko-paper p-2 text-xs" data-testid="orphans">
             <p>Fichiers sur le serveur qui ne figurent plus dans le brouillon (synchronisez avant de les supprimer définitivement) :</p>
             <ul>{orphans.map((o) => (
               <li key={o.fileId} className="flex items-center gap-2">{FILE_KIND_FR[o.kind as FileSourceKind] ?? o.kind} · {fmtSize(o.sizeBytes)} · {o.createdAt.slice(0, 10)}
@@ -158,19 +158,19 @@ function Inspirations({ items, onAdd, onRemove, onShare }: {
   return (
     <section className="panel space-y-3" aria-labelledby="insp-h">
       <h2 id="insp-h" className="text-sm font-semibold">Liens d’inspiration</h2>
-      <p className="text-xs text-stone-600">Le lien est conservé tel quel : KitchenOS ne visite pas la page et n’en copie aucune image.</p>
+      <p className="text-xs text-ko-muted">Le lien est conservé tel quel : KitchenOS ne visite pas la page et n’en copie aucune image.</p>
       <div className="grid gap-2 sm:grid-cols-3">
         <label className="text-xs">Adresse (https://…)<input className="field mt-1" value={url} maxLength={2048} onChange={(e) => setUrl(e.target.value)} aria-invalid={err ? 'true' : undefined} /></label>
         <label className="text-xs">Titre<input className="field mt-1" value={label} maxLength={200} onChange={(e) => setLabel(e.target.value)} /></label>
         <label className="text-xs">Ce qui vous plaît<input className="field mt-1" value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)} /></label>
       </div>
       <button type="button" className="btn" onClick={add} disabled={!url.trim()}>Ajouter le lien</button>
-      {err && <p role="alert" className="text-xs text-red-700">{err}</p>}
-      {items.length === 0 ? <p className="text-sm text-stone-600">Aucun lien.</p> : (
-        <ul className="divide-y divide-stone-100 text-sm" data-testid="inspiration-list">
+      {err && <p role="alert" className="text-xs text-ko-danger">{err}</p>}
+      {items.length === 0 ? <p className="text-sm text-ko-muted">Aucun lien.</p> : (
+        <ul className="divide-y divide-ko-sand text-sm" data-testid="inspiration-list">
           {items.map((i) => (
             <li key={i.id} className="flex flex-wrap items-center gap-2 py-1.5">
-              <span className="mr-auto break-all">{i.label || i.url}{i.note && <span className="text-xs text-stone-600"> — {i.note}</span>}<br /><span className="text-xs text-stone-500">{i.url}</span></span>
+              <span className="mr-auto break-all">{i.label || i.url}{i.note && <span className="text-xs text-ko-muted"> — {i.note}</span>}<br /><span className="text-xs text-ko-muted">{i.url}</span></span>
               <label className="inline-flex items-center gap-1 text-xs"><input type="checkbox" checked={i.shareWithRecipient} onChange={(e) => onShare(i.id, e.target.checked)} /> Visible par le destinataire</label>
               <button type="button" className="btn px-2" aria-label={`Retirer le lien ${i.label || i.url}`} onClick={() => onRemove(i.id)}>×</button>
             </li>

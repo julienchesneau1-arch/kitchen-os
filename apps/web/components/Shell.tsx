@@ -16,16 +16,25 @@ const STEPS = [
 
 export function ProjectNav({ current }: { current: string }) {
   return (
-    <nav aria-label="Étapes du projet" className="flex flex-wrap items-center gap-1 text-sm">
-      <Link href="/" className="mr-2 inline-flex min-h-[24px] items-center text-oak-700 underline">Accueil</Link>
+    <nav aria-label="Étapes du projet" className="flex flex-wrap items-center gap-1 text-[15px]">
+      <Wordmark className="mr-3" />
       {STEPS.map((s) => (
         <Link key={s.href} href={s.href} aria-current={current === s.href ? 'page' : undefined}
-          className={`rounded px-2 py-1 ${current === s.href ? 'bg-oak-600 text-white' : 'text-stone-700 hover:bg-stone-100'}`}>
+          className={`inline-flex min-h-[36px] items-center rounded-lg px-2.5 transition-colors duration-fast ${current === s.href ? 'bg-ko-ink text-ko-surface' : 'text-ko-muted hover:bg-ko-sand-soft hover:text-ko-ink'}`}>
           {s.label}
         </Link>
       ))}
-      <Link href="/donnees/" aria-current={current === '/donnees/' ? 'page' : undefined} className="ml-auto inline-flex min-h-[24px] items-center text-stone-700 underline">Mes données</Link>
+      <Link href="/donnees/" aria-current={current === '/donnees/' ? 'page' : undefined} className="ml-auto inline-flex min-h-[36px] items-center text-ko-muted underline underline-offset-2 hover:text-ko-ink">Mes données</Link>
     </nav>
+  );
+}
+
+/** Mot-symbole « kitchenos. » (proposition de la charte, logo non définitif) ; lien vers l'accueil. */
+export function Wordmark({ className = '', compact = false }: { className?: string; compact?: boolean }) {
+  return (
+    <Link href="/" aria-label="kitchenos. — Accueil" className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-display leading-none text-ko-ink ${compact ? 'text-[26px]' : 'text-[28px]'} ${className}`}>
+      {compact ? <span aria-hidden="true">k</span> : <span aria-hidden="true">kitchenos</span>}<span aria-hidden="true" className="text-ko-clay">.</span>
+    </Link>
   );
 }
 
@@ -46,14 +55,14 @@ const hhmmss = (iso: string) => iso.slice(11, 19);
 function LocalSaveState({ save, draftJson }: { save: LocalSave; draftJson: () => string | null }) {
   if (save.status === 'error') {
     return (
-      <div role="alert" className="flex w-full flex-wrap items-center gap-2 rounded border border-red-300 bg-red-50 p-2 text-xs text-red-900" data-testid="save-state" data-state="error">
+      <div role="alert" className="flex w-full flex-wrap items-center gap-2 rounded border border-ko-danger bg-ko-danger-soft p-2 text-xs text-ko-danger" data-testid="save-state" data-state="error">
         <span>Non enregistré dans ce navigateur ({save.error}, {hhmmss(save.at)}). Vos modifications restent affichées mais seront perdues à la fermeture : téléchargez le brouillon.</span>
         <button type="button" className="btn" data-testid="save-download" onClick={() => { const raw = draftJson(); if (raw) downloadBytes(raw, 'kitchenos-brouillon-non-enregistre.json', 'application/json'); }}>Télécharger le brouillon</button>
       </div>
     );
   }
   return (
-    <span className="text-xs text-stone-700" data-testid="save-state" data-state={save.status}>
+    <span className="text-xs text-ko-muted" data-testid="save-state" data-state={save.status}>
       {save.status === 'saved' ? `Brouillon enregistré dans ce navigateur (${hhmmss(save.at)}).` : 'Brouillon de ce navigateur chargé.'}
     </span>
   );
@@ -75,9 +84,9 @@ export function SyncBar({ sync, local, secondary }: { sync: SyncApi; local?: { s
         {sync.state === 'never' ? 'Enregistrer sur le serveur bac à sable' : 'Synchroniser'}
       </button>
       {local && local.save.status === 'error' && <LocalSaveState save={local.save} draftJson={local.draftJson} />}
-      <p role="status" aria-live="polite" className="w-full text-xs text-stone-700" data-testid="sync-message">{sync.sync.message}</p>
+      <p role="status" aria-live="polite" className="w-full text-xs text-ko-muted" data-testid="sync-message">{sync.sync.message}</p>
       {sync.sync.conflict && (
-        <div role="alert" className="w-full space-y-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs" data-testid="conflict">
+        <div role="alert" className="w-full space-y-2 rounded border border-ko-warning bg-ko-warning-soft p-2 text-xs" data-testid="conflict">
           <p>Une autre version (révision {sync.sync.conflict.currentRevision ?? '?'}) a été enregistrée depuis un autre onglet ou appareil. Aucune fusion automatique.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn" onClick={() => {
@@ -115,11 +124,12 @@ export function PhaseGuard({ phase, children }: { phase: Phase; children: ReactN
 
 export function Page({ title, current, intro, children, wide }: { title: string; current: string; intro?: ReactNode; children: ReactNode; wide?: boolean }) {
   return (
-    <main id="main" className={`mx-auto ${wide ? 'max-w-7xl' : 'max-w-4xl'} space-y-4 p-3 sm:p-6`}>
+    <main id="main" className={`mx-auto ${wide ? 'max-w-7xl' : 'max-w-4xl'} space-y-5 p-3 sm:p-6`}>
       <ProjectNav current={current} />
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {intro && <div className="text-sm text-stone-700">{intro}</div>}
+      <header className="space-y-2 pt-2">
+        <h1 className="text-[40px] leading-[1.05] sm:text-[48px]">{title}</h1>
+        <span aria-hidden="true" className="block h-[3px] w-10 rounded bg-ko-clay" />
+        {intro && <div className="max-w-3xl text-[15px] text-ko-muted">{intro}</div>}
       </header>
       {children}
     </main>

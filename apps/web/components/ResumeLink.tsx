@@ -9,5 +9,5 @@ export function ResumeLink() {
     const r = loadWorkspace(window.localStorage);
     setInfo(r.status === 'ok' ? `Projet local « ${r.workspace.draft.name} » — ${r.workspace.revisions.length} révision(s)` : r.status === 'corrupt' ? 'Projet local illisible : ouvrez le relevé pour le récupérer.' : null);
   }, []);
-  return info ? <p className="self-center text-sm text-stone-600" data-testid="resume-info">{info}</p> : null;
+  return info ? <p className="self-center text-sm text-ko-muted" data-testid="resume-info">{info}</p> : null;
 }

@@ -38,7 +38,7 @@ export function SharedScreen() {
     };
     return (
       <div className="space-y-4">
-        <p className="rounded bg-stone-100 px-3 py-2 text-xs" data-testid="shared-grant">
+        <p className="rounded bg-ko-sand-soft px-3 py-2 text-xs" data-testid="shared-grant">
           Dossier partagé par son auteur — révision {view.grant.revision}, accord du {view.grant.consentAt.slice(0, 10)} ({view.grant.consentVersion}).
           Lien valable jusqu’au {view.grant.expiresAt.slice(0, 10)}, révocable à tout moment.
           Ce dossier n’est ni un devis, ni un métré certifié, ni une validation de faisabilité.
@@ -72,7 +72,7 @@ export function SharedScreen() {
             <ul className="text-sm">{content.sources.inspirations.map((i) => (
               <li key={i.id} className="break-all">{i.label || 'Lien'}{i.note ? ` — ${i.note}` : ''} : <span className="font-mono text-xs">{i.url}</span></li>
             ))}</ul>
-            <p className="text-xs text-stone-600">Adresse affichée en texte : ouvrez-la vous-même si vous le souhaitez.</p>
+            <p className="text-xs text-ko-muted">Adresse affichée en texte : ouvrez-la vous-même si vous le souhaitez.</p>
           </section>
         )}
       </div>
@@ -81,7 +81,7 @@ export function SharedScreen() {
 
   return (
     <main id="main" className="mx-auto max-w-3xl space-y-4 p-3 sm:p-6">
-      <h1 className="text-2xl font-semibold">Dossier de préparation de cuisine</h1>
+      <h1 className="text-[36px] leading-tight sm:text-[44px]">Dossier de préparation de cuisine</h1>
       {body}
     </main>
   );

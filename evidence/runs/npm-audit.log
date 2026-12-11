@@ -1,5 +1,5 @@
 $ npm audit --json
-# exit=0 durée=364 ms
+# exit=0 durée=398 ms
 
 {
   "auditReportVersion": 2,
@@ -14,12 +14,12 @@ $ npm audit --json
       "total": 0
     },
     "dependencies": {
-      "prod": 49,
-      "dev": 170,
+      "prod": 54,
+      "dev": 168,
       "optional": 105,
       "peer": 33,
       "peerOptional": 0,
-      "total": 268
+      "total": 271
     }
   }
 }

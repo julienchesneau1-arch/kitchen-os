@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { verifyW0Zip, zipRead } from '../../../packages/passport/src/index';
-import { freshRoom, SHOTS, studioAddTab } from './helpers';
+import { freshRoom, SHOTS, studioAddTab, studioProjectTab } from './helpers';
 
 const mod = (page: Page, id: string) => page.getByTestId(`module-${id}`);
 
@@ -127,7 +127,8 @@ test('[L4-E2E-01][V9-S06][V9-S07][V9-S08][V9-S14][V10-C09][V7-08][V6-T05][V5-U07
   await expect(page.getByTestId('studio3d')).toHaveAttribute('data-render', render, { timeout: 20_000 });
   await expect(page.getByTestId('studio3d')).toHaveAttribute('data-scene-digest', digest);
 
-  // 7. Dossier W0 : la révision est enregistrée puis chaque fichier porte la même révision et la même scène.
+  // 7. Dossier W0 (onglet « Projet » du panneau) : la révision est enregistrée puis chaque fichier porte la même révision et la même scène.
+  await studioProjectTab(page);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-w0').click()]);
   await expect(page.getByTestId('studio-message')).toContainText('Dossier W0 exporté pour la révision');
   const zip = new Uint8Array(readFileSync((await dl.path())!));

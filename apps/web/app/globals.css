@@ -2,17 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Maison vivante : variables --ko-* injectées depuis lib/tokens.json (tailwind.config.mjs). Aucun dégradé, aucun flou. */
 :root { color-scheme: light; }
-body { @apply bg-paper text-ink antialiased; }
-/* Focus toujours visible (navigation clavier, PRD §3 accessibilité). */
-:focus-visible { outline: 3px solid #8c5f31; outline-offset: 2px; }
-.field { @apply w-full rounded border border-stone-300 bg-white px-2 py-1 text-sm tabular-nums; }
-.field[aria-invalid='true'] { @apply border-red-600 bg-red-50; }
-.btn { @apply inline-flex items-center gap-1 rounded border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-50 disabled:cursor-not-allowed disabled:opacity-50; }
-.btn-primary { @apply border-oak-700 bg-oak-600 text-white hover:bg-oak-700; }
-.panel { @apply rounded-lg border border-stone-200 bg-white p-4 shadow-sm; }
-.badge { @apply inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold; }
-/* Cibles tactiles ≥ 24 px (WCAG 2.2 — 2.5.8) ; la case et son libellé forment une seule cible. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --ko-fast: 0ms; --ko-normal: 0ms; --ko-slow: 0ms; }
+}
+body { @apply bg-ko-paper font-sans text-ko-ink antialiased; }
+h1, .ko-display { font-family: var(--ko-display); font-weight: 400; letter-spacing: -0.005em; }
+.ko-dimension { font-variant-numeric: tabular-nums; }
+/* Focus toujours visible (navigation clavier, PRD §3 accessibilité), couleur dédiée --ko-focus. */
+:focus-visible { outline: 2px solid var(--ko-focus); outline-offset: 3px; }
+/* Cibles de 44 px (charte : champs et boutons ≥ 44 px, mobile et bureau). */
+.field { @apply min-h-[44px] w-full rounded-lg border border-ko-line bg-ko-surface px-2.5 py-1.5 text-base tabular-nums text-ko-ink; }
+.field[aria-invalid='true'] { @apply border-ko-danger bg-ko-danger-soft; }
+/* Secondaire = contour ; primaire = forêt plein ; tertiaire = texte (.btn-ghost). Une seule action primaire par contexte (V11-UX02). */
+.btn { @apply inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-ko-line bg-ko-surface px-3 py-1.5 text-base font-semibold text-ko-ink
+  transition-colors duration-fast ease-ko hover:bg-ko-sand-soft disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-primary { @apply border-ko-ink bg-ko-ink text-ko-surface hover:bg-[#1A2620]; }
+.btn-ghost { @apply border-transparent bg-transparent hover:bg-ko-sand-soft; }
+.panel { @apply rounded-ko border border-ko-sand bg-ko-surface p-4; }
+.badge { @apply inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-semibold; }
+/* Cibles tactiles ≥ 24 px partout (WCAG 2.2 — 2.5.8) ; 44 px visés sur les commandes du Studio (.ko-target). */
 button { min-height: 24px; }
-input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; accent-color: #8c5f31; }
-label:has(> input[type='checkbox']), label:has(> input[type='radio']) { min-height: 24px; }
+.ko-target { min-height: var(--ko-target); min-width: var(--ko-target); }
+input[type='checkbox'], input[type='radio'] { width: 1.125rem; height: 1.125rem; accent-color: var(--ko-ink); }
+/* :where() : spécificité nulle, une classe de hauteur posée sur le libellé l'emporte. */
+:where(label:has(> input[type='checkbox']), label:has(> input[type='radio'])) { min-height: 24px; }
+/* Studio : application plein écran (bandeau + espace de travail) ; défilement interne seulement si la fenêtre est trop basse. */
+body:has(.ko-studio) { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+.ko-studio { overflow-y: auto; }
+/* Panneau du Studio : une seule surface, sections à plat (pas de cartes imbriquées, sprint P2). */
+#studio-panel-body .panel { @apply rounded-none border-0 bg-transparent p-0; }
+#studio-panel-body [role='tabpanel'] > * + * { @apply border-t border-ko-sand pt-4; }

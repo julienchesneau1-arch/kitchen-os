@@ -27,7 +27,7 @@ Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code 
 | packages/assist | BUILT | — | — | assistant déterministe à schéma fermé, sans modèle de langage : protocole propre (V7) |
 | packages/fixtures | BUILT | — | — | corpus SYNTHETIC de test, aucune donnée réelle |
 | packages/server | BUILT | @electric-sql/pglite | — | API bac à sable : révisions, idempotence, partages, outbox ; PGlite réutilisé comme base embarquée |
-| apps/web | BUILT | next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | — | interface KitchenOS (identité propre) sur Next.js, React et three.js réutilisés |
+| apps/web | BUILT | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC |
 
 ## 2. Dépôts tiers utilisés ou consultés
 
@@ -40,6 +40,9 @@ Statuts : `UTILISÉ` (décision REUSE au registre OSS) · `CONSULTÉ` (BENCHMARK
 | react-dom | 19.3.1 | MIT | UTILISÉ | interface |
 | three | 0.187.0 | MIT | UTILISÉ | vue 3D, scène unique (ADR-003) |
 | pdf-lib | 1.17.1 | MIT | UTILISÉ | PDF du Passport |
+| @fontsource/instrument-serif | 5.3.1 | OFL-1.1 | UTILISÉ | titres (charte Maison vivante), auto-hébergée |
+| @fontsource/source-sans-3 | 5.3.2 | OFL-1.1 | UTILISÉ | texte d’interface et cotes, auto-hébergée |
+| lucide-react | 1.89.0 | ISC | UTILISÉ | icônes nommées (statuts icône + texte, groupe flottant) |
 | @electric-sql/pglite | 0.6.2 | Apache-2.0 | UTILISÉ | base embarquée du serveur bac à sable |
 | @playwright/test | 1.63.0 | Apache-2.0 | UTILISÉ | tests de bout en bout |
 | typescript | 5.9.3 | Apache-2.0 | UTILISÉ | typage strict |
@@ -59,6 +62,7 @@ Statuts : `UTILISÉ` (décision REUSE au registre OSS) · `CONSULTÉ` (BENCHMARK
 | Ketchup | ce46249d8d6b1d681bf448822cd36527c6a0c1d8 | Apache-2.0 | CONSULTÉ | licence et structure vérifiées en P1.1 ; l’enveloppe de commandes KitchenOS a été construite en PR2 sans lecture de ce code ; comparaison détaillée NOT_RUN |
 | cabinet-drafter | e7b71f3dd7e8cf60c6807cb53e846b720b8a4b35 | MIT | CONSULTÉ | licence vérifiée en P1.1 ; comparaison de nomenclature NOT_RUN |
 | WoodworkingShop | 97ea2e13154324ca92e748d514b37a3a357763d5 | MIT | CONSULTÉ | licence vérifiée en P1.1 ; comparaison du registre de commandes NOT_RUN |
+| Floorplay | aff3959c58e74e142069b4b7132ac6fc1888ea8d | MIT | CONSULTÉ | licence, commit et dépendances vérifiés en P2b (R3F, drei, zustand, SDK IA, serveur MCP) : aucune intégration ; textures procédurales relues comme candidat P3a, aucun code copié |
 | react-planner | efa710e2840f55f4670ceff2c16384a7d43b42bb | MIT | REJETÉ | licence et dépendances vérifiées en P1.1 : non maintenu depuis 2019, React 16 et three 0.94 |
 | room-configurator | b7aac661531e3e8182358ee6675ac88feb573ce1 | ABSENTE | HOLD | lecture documentaire seulement |
 | Cabe (roomplanner) | a9073b69a0e9bc3cb8262d1cf24cf25363a31ca1 | ABSENTE | HOLD | lecture documentaire seulement |
