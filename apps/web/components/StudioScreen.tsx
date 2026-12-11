@@ -5,6 +5,9 @@
  * - Palette du catalogue GÉNÉRIQUE (aucune référence fabricant, aucun prix), glisser + alternative clavier complète.
  * - Conflits signalés en rouge sur le plan ET dans la liste : jamais corrigés en silence, jamais de verdict global.
  * - Deux parcours (A13) : libre (palette) ou assisté (propositions de règles déterministes, appliquées après confirmation).
+ * - P2 (V11-UX02) : plan majoritaire et UN SEUL panneau contextuel — module sélectionné → ses propriétés et ses cotes,
+ *   avec « Terminer » comme unique action primaire ; sinon onglets Ajouter / Propositions / Réglages.
+ * - P2 (V9-S01) : cotes module ↔ mur, voisin ou élément fixe affichées pendant le glisser et la sélection, éditables au clavier.
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
@@ -15,8 +18,8 @@ import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/cata
 import type { CatalogVariant } from '@kitchenos/catalog';
 import type { Vec2 } from '@kitchenos/geometry';
 import { add, scale, vec } from '@kitchenos/geometry';
-import { buildScene, footprint, placeOnWall, sceneDigest, snapPose } from '@kitchenos/layout';
-import type { Scene, SnapCandidate } from '@kitchenos/layout';
+import { buildScene, DIM_SIDES, footprint, moduleClearances, placeOnWall, poseForClearance, sceneDigest, snapPose } from '@kitchenos/layout';
+import type { Clearance, DimSide, Scene, SnapCandidate } from '@kitchenos/layout';
 import { analyzeRoom, evaluateProject, summarize } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
 import { applyProposal, DEFAULT_NEEDS, generateLayouts, refuseProposal } from '@kitchenos/assist';
@@ -28,6 +31,7 @@ import { canRedo, canUndo } from '../lib/history';
 import { newLocalId, nowIso } from '../lib/ids';
 import { downloadBytes } from '../lib/download';
 import { headRevision } from '../lib/workspace';
+import { arrowDeg, clearanceDone, clearanceLabel, fmtDim, SIDE_ROLE, targetLabel } from '../lib/dims-view';
 import type { Capture3D } from './Studio3D';
 import { useProject } from '../lib/use-project';
 import { MeasuredInput } from './MeasuredInput';
@@ -56,7 +60,7 @@ export function StudioScreen() {
     <Page wide title="Studio d’implantation" current="/studio/"
       intro={<>Placez des modules génériques sur votre relevé, en 2D et en 3D. Les contrôles signalent chaque conflit sans rien corriger à votre place ; ils ne valident ni la faisabilité ni le métré.</>}>
       <PhaseGuard phase={project.phase}>
-        <SyncBar sync={project.sync} />
+        <SyncBar sync={project.sync} secondary local={{ save: project.local, draftJson: () => (project.ws ? JSON.stringify(project.ws.draft) : null) }} />
         {project.ws && <Studio project={project} />}
       </PhaseGuard>
     </Page>
@@ -101,6 +105,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
     return () => { live = false; };
   }, [scene]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [tab, setTab] = useState<DrawerTab>('add');
   const [msg, setMsg] = useState('');
   const [preview, setPreview] = useState<LayoutProposal | null>(null);
   const [show3d, setShow3d] = useState(false);
@@ -189,6 +194,15 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
 
   const traceable = analysis.trace.status === 'closed';
   const sel = shown.layout.modules.find((m) => m.id === selected) ?? null;
+  /** Cotes du module glissé (aperçu en direct) ou sélectionné, calculées sur la scène affichée. */
+  const dimId = drag?.id ?? sel?.id ?? null;
+  const dims = useMemo(() => (dimId ? moduleClearances(scene, dimId) : []), [scene, dimId]);
+  /** Saisie d'une cote : nouvelle position au mm entier, cote obtenue recalculée et annoncée si elle diffère. */
+  const setClearance = (id: string, side: DimSide, value: number) => {
+    const r = poseForClearance(scene, id, side, value);
+    if (!r.ok) return setMsg(`Cote refusée : ${r.reason}. Rien n’a été modifié.`);
+    send('module.set_pose', { id, xMm: r.pose.xMm, yMm: r.pose.yMm }, 'Cote', { done: clearanceDone(value, r.expectedMm) });
+  };
   const head = project.ws ? headRevision(project.ws) : null;
 
   return (
@@ -203,7 +217,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
         <button type="button" className="btn" onClick={undo} disabled={!canUndo(session.history)} data-testid="studio-undo" title="Ctrl+Z">Annuler</button>
         <button type="button" className="btn" onClick={redo} disabled={!canRedo(session.history)} data-testid="studio-redo" title="Ctrl+Maj+Z">Rétablir</button>
         <span className="text-[11px] text-stone-600" data-testid="studio-history">{session.history.past.length} geste(s) annulable(s) · révision locale enregistrée : {head ? head.revision : 'aucune'}</span>
-        <button type="button" className="btn btn-primary ml-auto" onClick={() => void exportW0()} disabled={busy} data-testid="export-w0">
+        <button type="button" className="btn ml-auto" onClick={() => void exportW0()} disabled={busy} data-testid="export-w0">
           {busy ? 'Export…' : 'Enregistrer et exporter le dossier W0'}
         </button>
       </div>
@@ -211,7 +225,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <StudioPlan scene={scene} digest={digest} content={shown} frames={frames} flagged={flagged} selected={selected} preview={preview} snapOn={snapOn} onToggleSnap={toggleSnap}
-            snap={drag?.snap ?? null}
+            snap={drag?.snap ?? null} dims={dims}
             onSelect={setSelected}
             onDrag={(id, pose, snap) => setDrag(pose ? { id, pose, snap } : null)}
             onDrop={(id, pose) => { setDrag(null); send('module.set_pose', { id, ...pose }, 'Déplacement'); }}
@@ -238,21 +252,66 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
           {show3d && <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} captureRef={capture} />}
           <RulesPanel results={evaluation.results} onSelect={setSelected} />
         </div>
-        <aside className="space-y-4" aria-label="Outils du studio">
-          <Palette content={c} frames={frames} analysis={analysis} send={send} />
-          {sel && <Inspector m={sel} send={send} onClose={() => setSelected(null)} results={evaluation.results.filter((r) => r.subject.kind === 'module' && r.subject.id === sel.id)} />}
-          <section className="panel space-y-2" aria-labelledby="overhang-h">
-            <h2 id="overhang-h" className="text-sm font-semibold">Plan de travail</h2>
-            <MeasuredInput label="Débord du plan au-delà des façades" value={c.layout.worktopOverhangMm} unit="mm" integer min={0} max={500} testId="overhang"
-              {...(c.layout.worktopOverhangMm.kind === 'unknown' ? { hint: 'Inconnu : les passages entre meubles ne sont pas certifiés.' } : {})}
-              onCommit={(v) => send('layout.set_overhang', { value: v, at: nowIso() }, 'Débord du plan')} />
-          </section>
-          <Assistant content={c} traceable={traceable} preview={preview} onPreview={setPreview}
-            onApplied={(next, added) => { send('assistant.apply', { content: next }, 'Proposition', { actor: 'assistant', confirmedFields: ['proposal'], done: `Proposition appliquée : ${added.length} module(s) ajouté(s), modifiables ensuite.` }); setPreview(null); setSelected(added[0] ?? null); }}
-            onRefused={(next) => { send('assistant.refuse', { content: next }, 'Refus de la proposition', { actor: 'assistant', done: 'Proposition refusée : elle ne sera plus reproposée automatiquement.' }); setPreview(null); }}
-            onError={setMsg} />
+        <aside className="space-y-3" aria-label="Panneau contextuel du studio" data-testid="studio-drawer" data-context={sel ? 'module' : tab}>
+          {sel && <Inspector m={sel} send={send} onDone={() => setSelected(null)} scene={scene} dims={dragOrSelf(drag?.id, sel.id) ? dims : []} onClearance={setClearance}
+            results={evaluation.results.filter((r) => r.subject.kind === 'module' && r.subject.id === sel.id)} />}
+          {/* Panneaux gardés montés (état des propositions conservé) mais un seul visible à la fois. */}
+          <div hidden={sel !== null} className="space-y-3">
+            <DrawerTabs tab={tab} onTab={setTab} />
+            <div role="tabpanel" id="drawer-panel-add" aria-labelledby="drawer-tab-add" hidden={tab !== 'add'}>
+              <Palette content={c} frames={frames} analysis={analysis} send={send} />
+            </div>
+            <div role="tabpanel" id="drawer-panel-proposals" aria-labelledby="drawer-tab-proposals" hidden={tab !== 'proposals'}>
+              <Assistant content={c} traceable={traceable} preview={preview} onPreview={setPreview}
+                onApplied={(next, added) => { send('assistant.apply', { content: next }, 'Proposition', { actor: 'assistant', confirmedFields: ['proposal'], done: `Proposition appliquée : ${added.length} module(s) ajouté(s), modifiables ensuite.` }); setPreview(null); setSelected(added[0] ?? null); }}
+                onRefused={(next) => { send('assistant.refuse', { content: next }, 'Refus de la proposition', { actor: 'assistant', done: 'Proposition refusée : elle ne sera plus reproposée automatiquement.' }); setPreview(null); }}
+                onError={setMsg} />
+            </div>
+            <div role="tabpanel" id="drawer-panel-settings" aria-labelledby="drawer-tab-settings" hidden={tab !== 'settings'}>
+              <section className="panel space-y-2" aria-labelledby="overhang-h" data-testid="settings">
+                <h2 id="overhang-h" className="text-sm font-semibold">Plan de travail</h2>
+                <MeasuredInput label="Débord du plan au-delà des façades" value={c.layout.worktopOverhangMm} unit="mm" integer min={0} max={500} testId="overhang"
+                  {...(c.layout.worktopOverhangMm.kind === 'unknown' ? { hint: 'Inconnu : les passages entre meubles ne sont pas certifiés.' } : {})}
+                  onCommit={(v) => send('layout.set_overhang', { value: v, at: nowIso() }, 'Débord du plan')} />
+              </section>
+            </div>
+          </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+/** Les cotes affichées dans l'inspecteur sont celles du module inspecté (pas d'un autre module en cours de glisser). */
+const dragOrSelf = (dragId: string | undefined, selId: string) => dragId === undefined || dragId === selId;
+
+type DrawerTab = 'add' | 'proposals' | 'settings';
+const TABS: readonly { id: DrawerTab; label: string }[] = [{ id: 'add', label: 'Ajouter' }, { id: 'proposals', label: 'Propositions' }, { id: 'settings', label: 'Réglages' }];
+
+/** Onglets du tiroir (motif ARIA tabs : flèches gauche/droite, Début/Fin ; un seul onglet dans l'ordre de tabulation). */
+function DrawerTabs({ tab, onTab }: { tab: DrawerTab; onTab: (t: DrawerTab) => void }) {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const go = (i: number) => {
+    const t = TABS[(i + TABS.length) % TABS.length]!;
+    onTab(t.id);
+    refs.current[TABS.indexOf(t)]?.focus();
+  };
+  return (
+    <div role="tablist" aria-label="Outils du studio" className="flex gap-1 rounded bg-stone-100 p-1">
+      {TABS.map((t, i) => (
+        <button key={t.id} ref={(el) => { refs.current[i] = el; }} type="button" role="tab" id={`drawer-tab-${t.id}`} aria-controls={`drawer-panel-${t.id}`}
+          aria-selected={tab === t.id} tabIndex={tab === t.id ? 0 : -1} data-testid={`drawer-tab-${t.id}`}
+          className={`min-h-[32px] flex-1 rounded px-2 text-sm font-medium ${tab === t.id ? 'bg-white text-stone-900 shadow-sm' : 'text-stone-700 hover:bg-stone-50'}`}
+          onClick={() => onTab(t.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowRight') go(i + 1);
+            else if (e.key === 'ArrowLeft') go(i - 1);
+            else if (e.key === 'Home') go(0);
+            else if (e.key === 'End') go(TABS.length - 1);
+            else return;
+            e.preventDefault();
+          }}>{t.label}</button>
+      ))}
     </div>
   );
 }
@@ -268,7 +327,7 @@ function selectedFromPatch(p: readonly { readonly path: string; readonly op: str
 function StudioPlan(props: {
   scene: Scene; digest: string; content: ProjectContent; frames: ReturnType<typeof analyzeRoom>['frames'];
   flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null; preview: LayoutProposal | null;
-  snapOn: boolean; onToggleSnap: () => void; snap: SnapCandidate | null;
+  snapOn: boolean; onToggleSnap: () => void; snap: SnapCandidate | null; dims: readonly Clearance[];
   onSelect: (id: string | null) => void; onDrag: (id: string, pose: Pose | null, snap: SnapCandidate | null) => void; onDrop: (id: string, pose: Pose) => void;
   onKey: (e: React.KeyboardEvent) => boolean;
 }) {
@@ -390,8 +449,26 @@ function StudioPlan(props: {
             </g>
           );
         })}
+        <g data-testid="dims" pointerEvents="none">
+          {props.dims.map((d) => {
+            const n = vec(-d.dir.y * unit * 0.35, d.dir.x * unit * 0.35);
+            const mid = scale(add(d.from, d.to), 0.5);
+            const tick = (p: Vec2) => <line x1={p.x - n.x} y1={-(p.y - n.y)} x2={p.x + n.x} y2={-(p.y + n.y)} stroke="#0f766e" strokeWidth={unit * 0.06} />;
+            return (
+              <g key={d.side} data-testid={`dim-${d.side}`} data-value={d.distanceMm} data-target={`${d.target.kind}:${d.target.id}`}>
+                <title>{`${clearanceLabel(scene, d)} : ${fmtDim(d.distanceMm)} mm`}</title>
+                {d.distanceMm > 0 && <line x1={d.from.x} y1={-d.from.y} x2={d.to.x} y2={-d.to.y} stroke="#0f766e" strokeWidth={unit * 0.06} strokeDasharray={`${unit / 4} ${unit / 8}`} />}
+                {d.distanceMm > 0 && tick(d.from)}
+                {tick(d.to)}
+                <text x={mid.x + n.x * 2.2} y={-(mid.y + n.y * 2.2)} fontSize={unit * 0.95} textAnchor="middle" dominantBaseline="middle" fill="#0f766e"
+                  stroke="#faf8f4" strokeWidth={unit * 0.18} paintOrder="stroke" fontWeight={600}>{fmtDim(d.distanceMm)}</text>
+              </g>
+            );
+          })}
+        </g>
       </svg>
       <p className="mt-2 text-[11px] text-stone-600">
+        Cotes vertes = distance libre (mm) du module sélectionné ou déplacé jusqu’au mur, au voisin ou à l’élément fixe le plus proche, arrondie vers le bas au dixième ; aucune cote sans cible (jamais 0 par défaut).
         Trait épais = façade. Pointillés = meuble haut. Rouge = conflit certain (chevauchement, hors pièce, élément fixe, baie). Bleu pointillé = aperçu d’une proposition (non appliquée).
         Le glisser aimante (seuil 12 px à l’écran, quel que soit le zoom) au voisin, au mur ou à l’axe d’un autre module (îlot : axe seulement) ; la saisie au clavier ou dans l’inspecteur n’est jamais aimantée.
       </p>
@@ -484,14 +561,63 @@ function NumField({ label, value, onCommit, testId, step }: { label: string; val
   );
 }
 
-function Inspector({ m, send, onClose, results }: { m: PlacedModule; send: Send; onClose: () => void; results: readonly RuleResult[] }) {
-  const same = GENERIC_CATALOG.variants.filter((v) => v.family === m.family);
+/** Champ de cote : affiche la valeur arrondie vers le bas ; ne commet que si l'utilisateur a changé le texte. */
+function CoteField({ c, label, target, onCommit }: { c: Clearance; label: string; target: string; onCommit: (v: number) => void }) {
+  const id = useId();
+  const shownText = fmtDim(c.distanceMm).replace(/\s/g, '');
+  const [raw, setRaw] = useState(shownText);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { setRaw(shownText); setErr(null); }, [shownText]);
+  const commit = () => {
+    const s = raw.trim().replace(/\s/g, '').replace(',', '.');
+    if (s === shownText.replace(',', '.')) return setErr(null);
+    const n = Number(s);
+    if (s === '' || !Number.isFinite(n)) return setErr('Nombre attendu (mm)');
+    if (n < 0) return setErr('Une cote est positive ou nulle');
+    setErr(null);
+    onCommit(n);
+  };
   return (
-    <section className="panel space-y-2" aria-labelledby="insp-h" data-testid="inspector">
-      <div className="flex items-baseline justify-between gap-2">
+    <div className="grid grid-cols-[18px_minmax(0,1fr)_88px] items-center gap-2">
+      <svg viewBox="-10 -10 20 20" className="h-4 w-4 text-teal-800" aria-hidden="true">
+        <g transform={`rotate(${arrowDeg(c.dir)})`}><path d="M-7 0 H6 M2 -4 L6 0 L2 4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></g>
+      </svg>
+      <label htmlFor={id} className="text-[11px] leading-tight text-stone-800">
+        <span className="font-medium">{SIDE_ROLE[c.side]}</span> → {target}
+        <span className="sr-only"> ({label})</span>
+      </label>
+      <input id={id} className="field text-right" inputMode="decimal" value={raw} data-testid={`cote-${c.side}`} data-value={c.distanceMm} aria-invalid={err !== null}
+        onChange={(e) => setRaw(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') commit(); }} />
+      {err && <p role="alert" className="col-span-3 text-[11px] text-red-700">{err}</p>}
+    </div>
+  );
+}
+
+function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
+  m: PlacedModule; send: Send; onDone: () => void; results: readonly RuleResult[];
+  scene: Scene; dims: readonly Clearance[]; onClearance: (id: string, side: DimSide, v: number) => void;
+}) {
+  const same = GENERIC_CATALOG.variants.filter((v) => v.family === m.family);
+  const missing = DIM_SIDES.filter((s) => !dims.some((d) => d.side === s));
+  return (
+    <section className="panel space-y-2" aria-labelledby="insp-h" data-testid="inspector"
+      onKeyDown={(e) => { const tag = (e.target as HTMLElement).tagName; if (e.key === 'Escape' && tag !== 'INPUT' && tag !== 'SELECT') { e.preventDefault(); onDone(); } }}>
+      <div className="flex items-center justify-between gap-2">
         <h2 id="insp-h" className="text-sm font-semibold">{m.label} <span className="font-mono text-[11px] text-stone-500">{m.id}</span></h2>
-        <button type="button" className="text-xs underline" onClick={onClose}>Fermer</button>
+        <button type="button" className="btn btn-primary" onClick={onDone} data-testid="studio-done" title="Échap">Terminer</button>
       </div>
+      <fieldset className="space-y-1 rounded border border-teal-200 bg-teal-50/40 p-2" data-testid="insp-cotes">
+        <legend className="px-1 text-[11px] font-semibold text-teal-900">Cotes (distance libre, mm) — saisir une valeur déplace le module</legend>
+        {DIM_SIDES.flatMap((side) => {
+          const d = dims.find((x) => x.side === side);
+          return d ? [<CoteField key={side} c={d} label={clearanceLabel(scene, d)} target={targetLabel(scene, d.target)} onCommit={(v) => onClearance(m.id, side, v)} />] : [];
+        })}
+        {missing.length > 0 && (
+          <p className="text-[11px] text-stone-600" data-testid="insp-cotes-missing">
+            {missing.map((s) => SIDE_ROLE[s].toLowerCase()).join(', ')} : aucune cible (relevé ouvert ou rien de ce côté) — aucune cote, jamais 0 par défaut.
+          </p>
+        )}
+      </fieldset>
       <p className="text-[11px] text-stone-600">Origine : {m.provenance.sourceType === 'assistant_proposal' ? 'proposition assistée confirmée' : 'catalogue générique'} · {m.catalogRef ? `variante ${m.catalogRef.variantId}` : 'sans référence'}</p>
       <label className="block text-[11px] font-medium" htmlFor="insp-variant">Variante</label>
       <select id="insp-variant" className="field" value={m.catalogRef?.variantId ?? ''} data-testid="insp-variant"
@@ -594,7 +720,7 @@ function Assistant({ content, traceable, preview, onPreview, onApplied, onRefuse
           <label key={k} className="flex items-center gap-1"><input type="checkbox" checked={needs[k]} onChange={(e) => setNeeds({ ...needs, [k]: e.target.checked })} />{NEEDS_FR[k]}</label>
         ))}
       </fieldset>
-      <button type="button" className="btn w-full justify-center" disabled={busy || !traceable} onClick={() => void generate()} data-testid="assistant-generate">
+      <button type="button" className={`btn w-full justify-center${result && result.proposals.length > 0 ? '' : ' btn-primary'}`} disabled={busy || !traceable} onClick={() => void generate()} data-testid="assistant-generate">
         {busy ? 'Calcul…' : 'Proposer des implantations'}
       </button>
       {!traceable && <p className="text-[11px] text-amber-900">Relevé non fermé : aucune proposition (aucune position supposée).</p>}
@@ -623,7 +749,7 @@ function Assistant({ content, traceable, preview, onPreview, onApplied, onRefuse
                   <input type="checkbox" checked={confirmed === p.signature} onChange={(e) => setConfirmed(e.target.checked ? p.signature : null)} data-testid="proposal-confirm" />
                   <span>Je confirme ajouter ces {p.modules.length} modules à mon implantation (modifiables ensuite).</span>
                 </label>
-                <button type="button" className="btn btn-primary mt-1 w-full justify-center" disabled={confirmed !== p.signature} data-testid="proposal-apply"
+                <button type="button" className={`btn mt-1 w-full justify-center${confirmed === p.signature ? ' btn-primary' : ''}`} disabled={confirmed !== p.signature} data-testid="proposal-apply"
                   onClick={() => void applyProposal(content, p, GENERIC_CATALOG, { confirmed: confirmed === p.signature, at: nowIso() }).then((r) => {
                     if (r.ok) { onApplied(r.content, r.added); setResult(null); setConfirmed(null); }
                     else onError(r.error === 'invalid_proposal' ? `Proposition périmée ou invalide (le projet a changé) : relancez la génération. ${r.issues?.[0]?.message ?? ''}` : `Refusé : ${r.error}`);

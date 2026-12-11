@@ -95,6 +95,27 @@ export function saveDraft(storage: KeyValueStorage, ws: Workspace, draft: Projec
   return next;
 }
 
+/** Résultat d'une écriture du brouillon : l'échec est rapporté tel quel, jamais converti en succès (V11-UX08). */
+export type SaveResult =
+  | { readonly ok: true; readonly ws: Workspace }
+  | { readonly ok: false; readonly ws: Workspace; readonly error: string; readonly quota: boolean };
+
+/**
+ * Écrit le brouillon sans lever d'exception. En cas d'échec (stockage plein, refusé, indisponible), `ws` porte le
+ * brouillon EN MÉMOIRE (l'édition reste affichée, rien n'est retiré de l'écran) et `error` dit pourquoi il n'est
+ * pas enregistré dans le navigateur.
+ */
+export function trySaveDraft(storage: KeyValueStorage, ws: Workspace, draft: ProjectContent): SaveResult {
+  try {
+    return { ok: true, ws: saveDraft(storage, ws, draft) };
+  } catch (e) {
+    const name = e instanceof Error ? e.name : '';
+    const quota = name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED';
+    const error = quota ? 'stockage du navigateur plein' : `${name || 'erreur'} : ${e instanceof Error ? e.message : String(e)}`;
+    return { ok: false, ws: { ...ws, draft }, error, quota };
+  }
+}
+
 export type CommitResult =
   | { readonly status: 200; readonly workspace: Workspace; readonly revision: StoredRevision }
   | { readonly status: 409; readonly currentRevision: number }

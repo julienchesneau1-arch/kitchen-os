@@ -25,7 +25,7 @@ export function SourcesScreen() {
     <Page title="Sources et inspirations" current="/sources/"
         intro={<>Ajoutez des photos, plans ou croquis et des liens d’inspiration. Rien n’est lu automatiquement ; vous choisissez ce que le destinataire verra.</>}>
       <PhaseGuard phase={project.phase}>
-        <SyncBar sync={project.sync} />
+        <SyncBar sync={project.sync} local={{ save: project.local, draftJson: () => (project.ws ? JSON.stringify(project.ws.draft) : null) }} />
         {project.ws && <Sources project={project} />}
       </PhaseGuard>
     </Page>

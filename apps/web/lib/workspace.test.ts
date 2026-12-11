@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { content, ROOM_FIXTURES } from '@kitchenos/fixtures';
-import { commitRevision, loadWorkspace, newWorkspace, saveDraft, STORAGE_KEY } from './workspace';
+import { commitRevision, loadWorkspace, newWorkspace, saveDraft, STORAGE_KEY, trySaveDraft } from './workspace';
 import type { KeyValueStorage } from './workspace';
 
 class MemStorage implements KeyValueStorage {
@@ -39,6 +39,27 @@ describe('espace de travail local', () => {
     saveDraft(st, ws, { ...ws.draft, name: 'onglet B' });
     const again = loadWorkspace(st);
     expect(again.status === 'ok' && again.workspace.revisions).toHaveLength(1);
+  });
+
+  it('[L6-SAVE-01][V11-UX08] écriture du brouillon : stockage plein ou refusé → échec rapporté, brouillon gardé en mémoire, stockage intact', () => {
+    const st = new MemStorage();
+    const ws = newWorkspace('p1', AT, content('F01', ROOM_FIXTURES.F01_RECT));
+    st.setItem(STORAGE_KEY, JSON.stringify(ws));
+    const ok = trySaveDraft(st, ws, { ...ws.draft, name: 'modifié' });
+    expect(ok.ok).toBe(true);
+    const back = loadWorkspace(st);
+    expect(back.status === 'ok' && back.workspace.draft.name).toBe('modifié');
+    // Stockage plein (DOMException QuotaExceededError dans les navigateurs) : échec explicite, rien d'écrit.
+    const quotaError = () => { const e = new Error('quota'); e.name = 'QuotaExceededError'; throw e; };
+    const full: KeyValueStorage = { getItem: (k) => st.getItem(k), removeItem: (k) => st.removeItem(k), setItem: quotaError };
+    const snap = st.getItem(STORAGE_KEY);
+    const ko = trySaveDraft(full, ws, { ...ws.draft, name: 'non enregistré' });
+    expect(ko).toMatchObject({ ok: false, quota: true, error: 'stockage du navigateur plein' });
+    expect(ko.ws.draft.name).toBe('non enregistré'); // l'édition reste en mémoire (affichée), jamais annulée en silence
+    expect(st.getItem(STORAGE_KEY)).toBe(snap);
+    // Autre refus (stockage désactivé) : motif conservé, pas de faux succès.
+    const denied: KeyValueStorage = { ...full, setItem: () => { const e = new Error('access denied'); e.name = 'SecurityError'; throw e; } };
+    expect(trySaveDraft(denied, ws, ws.draft)).toMatchObject({ ok: false, quota: false, error: 'SecurityError : access denied' });
   });
 
   it('[L1-UI-06][V6-T24] stockage corrompu détecté, jamais écrasé silencieusement', () => {

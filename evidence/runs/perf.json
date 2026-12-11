@@ -3,8 +3,8 @@
   "environment": "conteneur cloud headless — PAS le desktop de référence (non déclaré)",
   "browser": "chromium",
   "samples": 50,
-  "p50": 1.9,
-  "p95": 3,
-  "max": 4.2,
+  "p50": 1.4,
+  "p95": 2,
+  "max": 2.1,
   "target": "p95 < 100 ms sur desktop de référence (proposition PRD §9, non SLA)"
 }

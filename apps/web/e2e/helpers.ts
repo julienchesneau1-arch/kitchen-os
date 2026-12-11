@@ -25,3 +25,11 @@ export async function loadFixture(page: Page, key: string): Promise<void> {
   await page.getByLabel('Charger un exemple fictif').selectOption(key);
   await expect(page.getByTestId('status')).toContainText(`Exemple fictif ${key} chargé`);
 }
+
+/** Studio : revient au tiroir « Ajouter » (termine d'abord l'édition du module sélectionné, s'il y en a un). */
+export async function studioAddTab(page: Page): Promise<void> {
+  const done = page.getByTestId('studio-done');
+  if (await done.isVisible()) await done.click();
+  await page.getByTestId('drawer-tab-add').click();
+  await expect(page.getByTestId('palette')).toBeVisible();
+}

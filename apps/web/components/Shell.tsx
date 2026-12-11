@@ -2,7 +2,7 @@
 /** Navigation projet + barre de synchronisation (états explicites, PRD UX-01) + garde « projet illisible ». */
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Phase, SyncApi } from '../lib/use-project';
+import type { LocalSave, Phase, SyncApi } from '../lib/use-project';
 import { downloadBytes } from '../lib/download';
 import { STORAGE_KEY } from '../lib/workspace';
 
@@ -37,16 +37,44 @@ const STATE_TEXT: Record<SyncApi['state'], string> = {
   foreign: 'Ce navigateur est lié à un autre projet serveur.',
 };
 
-export function SyncBar({ sync }: { sync: SyncApi }) {
+const hhmmss = (iso: string) => iso.slice(11, 19);
+
+/**
+ * État d'enregistrement dans CE navigateur, issu du résultat réel de l'écriture (V11-UX08) : « enregistré » n'est
+ * affiché qu'après une écriture réussie ; un échec reste affiché (alerte) avec le motif et une sortie sans perte.
+ */
+function LocalSaveState({ save, draftJson }: { save: LocalSave; draftJson: () => string | null }) {
+  if (save.status === 'error') {
+    return (
+      <div role="alert" className="flex w-full flex-wrap items-center gap-2 rounded border border-red-300 bg-red-50 p-2 text-xs text-red-900" data-testid="save-state" data-state="error">
+        <span>Non enregistré dans ce navigateur ({save.error}, {hhmmss(save.at)}). Vos modifications restent affichées mais seront perdues à la fermeture : téléchargez le brouillon.</span>
+        <button type="button" className="btn" data-testid="save-download" onClick={() => { const raw = draftJson(); if (raw) downloadBytes(raw, 'kitchenos-brouillon-non-enregistre.json', 'application/json'); }}>Télécharger le brouillon</button>
+      </div>
+    );
+  }
+  return (
+    <span className="text-xs text-stone-700" data-testid="save-state" data-state={save.status}>
+      {save.status === 'saved' ? `Brouillon enregistré dans ce navigateur (${hhmmss(save.at)}).` : 'Brouillon de ce navigateur chargé.'}
+    </span>
+  );
+}
+
+/**
+ * Barre d'état du projet : enregistrement local (si fourni) puis synchronisation serveur bac à sable.
+ * `secondary` : écran qui porte déjà son action primaire (Studio, V11-UX02) → le bouton de synchronisation y est secondaire.
+ */
+export function SyncBar({ sync, local, secondary }: { sync: SyncApi; local?: { save: LocalSave; draftJson: () => string | null }; secondary?: boolean }) {
   const rev = sync.session?.server?.revision;
   return (
-    <section aria-label="Synchronisation" className="panel flex flex-wrap items-center gap-2 py-2 text-sm" data-testid="sync-bar">
+    <section aria-label="Enregistrement et synchronisation" className="panel flex flex-wrap items-center gap-2 py-2 text-sm" data-testid="sync-bar">
+      {local && local.save.status !== 'error' && <LocalSaveState save={local.save} draftJson={local.draftJson} />}
       <span data-testid="sync-state" data-state={sync.state}>
         {STATE_TEXT[sync.state]}{rev ? ` Révision serveur : ${rev}.` : ''}
       </span>
-      <button type="button" className="btn btn-primary ml-auto" disabled={sync.sync.busy || sync.state === 'foreign'} onClick={() => void sync.syncDraft()}>
+      <button type="button" className={`btn ${secondary ? '' : 'btn-primary '}ml-auto`} data-testid="sync-button" disabled={sync.sync.busy || sync.state === 'foreign'} onClick={() => void sync.syncDraft()}>
         {sync.state === 'never' ? 'Enregistrer sur le serveur bac à sable' : 'Synchroniser'}
       </button>
+      {local && local.save.status === 'error' && <LocalSaveState save={local.save} draftJson={local.draftJson} />}
       <p role="status" aria-live="polite" className="w-full text-xs text-stone-700" data-testid="sync-message">{sync.sync.message}</p>
       {sync.sync.conflict && (
         <div role="alert" className="w-full space-y-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs" data-testid="conflict">

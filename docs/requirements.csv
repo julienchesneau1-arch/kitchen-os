@@ -281,10 +281,10 @@ V7-10;PRD V7 §8;P3;Caméra et variante → même caméra de comparaison, aucune
 V7-11;PRD V7 §8;P5;Réponse d'assistant tardive après modification → jamais appliquée à la nouvelle révision;DECLARED;CTO;NOT_RUN;propositions non liées à la révision — P5
 V7-12;PRD V7 §8;P5;Panne IA → parcours manuel complet;DECLARED;CTO;PARTIAL;aucun service IA · parcours libre testé (L3-AI-08) · simulation de panne — P5
 V7-13;PRD V7 §8;P3;Perte WebGL → plan 2D, données conservées, récupération si possible;DECLARED;CTO;NOT_RUN;perte de contexte non simulée — P3
-V7-14;PRD V7 §8;P2;Hors ligne / crash / reconnexion → reprise, conflits visibles, aucune perte silencieuse;DECLARED;CTO;PARTIAL;hors ligne et conflit testés · crash navigateur non simulé — P2
+V7-14;PRD V7 §8;P2;Hors ligne / crash / reconnexion → reprise, conflits visibles, aucune perte silencieuse;DECLARED;CTO;PARTIAL;crash du processus de rendu + reprise sans perte testés (L6-E2E-04) · arrêt brutal du navigateur entier (écriture disque) non simulable en headless — NOT_RUN
 V7-15;PRD V7 §8;P7;Appareil modeste → benchmarks froid/chaud et session longue, p95 mémoire/FPS;DECLARED;Julien;BLOCKED;aucun appareil modeste réel (conteneur cloud headless)
 V7-16;PRD V7 §8;P7;Matrice navigateurs réels (iOS Safari, Android Chrome, Chrome/Firefox/Safari/Edge) · non testé ≠ supporté;DECLARED;Julien;BLOCKED;seul Chromium headless disponible · autres navigateurs NOT_RUN
-V7-17;PRD V7 §8;P2;Accessibilité clavier/tactile/zoom → tâches réalisables sans glisser;DECLARED;CTO;PARTIAL;Studio et découverte au clavier, reflow 320 px testés · tactile réel non testé — P2
+V7-17;PRD V7 §8;P2;Accessibilité clavier/tactile/zoom → tâches réalisables sans glisser;DECLARED;CTO;PARTIAL;clavier complet + tactile émulé CDP (tap, glisser, saisie de cote — L6-E2E-05) · appareil tactile réel non testé
 V7-18;PRD V7 §8;P4;Rendu non autorisé → asset bloqué, générique marqué;DECLARED;CTO;NOT_RUN;aucun asset tiers · registre de provenance des rendus — P4
 V7-19;PRD V7 §8;P6;Export Winner non prouvé → libellé de repli, aucune affirmation d'import de meubles;DECLARED;CTO;;
 V7-20;PRD V7 §8;P7;Rust différentiel → parité fixtures, fuzz, benchmark, rollback;DECLARED;CTO;NOT_APPLICABLE;spike Rust seulement si le profilage le justifie (V7 L7) — HOLD
@@ -298,8 +298,8 @@ V8-S3;PRD V8 §3;P0;Protocole : SHA figé, licence, SBOM, CVE, taille, spike ≤
 V8-S4;PRD V8 §4;P7;Benchmark commun sur scénarios SYNTHETIC (KitchenOS vs candidats publics);DECLARED;CTO;NOT_RUN;BASELINE_BENCHMARK.csv non produit — P7
 V8-S5;PRD V8 §5;P7;Recette : tests d'intégration par brique, régression visuelle, taille des bundles, tests humains;DECLARED;CTO;NOT_RUN;qualification P7
 V8-S6;PRD V8 §6;P0;Livrables : OSS_REGISTER.csv, BASELINE_BENCHMARK.csv, ADR par intégration;DECLARED;CTO;PARTIAL;OSS_REGISTER.csv produit et contrôlé · BASELINE_BENCHMARK — P7
-V9-S01;PRD V9 SCENARIOS;P2;Meuble 600 en approche d'un mur : orientation et ancrage corrects, cote visible;DECLARED;CTO;PARTIAL;adossement testé · cote affichée absente — P2
-V9-S02;PRD V9 SCENARIOS;P2;20 modules contigus : aucune dérive nominale, aucune superposition;DECLARED;CTO;NOT_RUN;P2 (PR4)
+V9-S01;PRD V9 SCENARIOS;P2;Meuble 600 en approche d'un mur : orientation et ancrage corrects, cote visible;DECLARED;CTO;;L6-DIM-01..06 (cotes exactes 4 côtés), L6-E2E-01 (approche, cote visible, adossement), L6-E2E-06 (largeur clavier + rechargement), L6-E2E-07 (mur oblique)
+V9-S02;PRD V9 SCENARIOS;P2;20 modules contigus : aucune dérive nominale, aucune superposition;DECLARED;CTO;;L6-ROW-01 : 20 modules contigus, 40 tirages, aucune dérive ni superposition (mutation vérifiée)
 V9-S03;PRD V9 SCENARIOS;P1;Mur à 87° : repère et calcul oblique dans la tolérance déclarée;DECLARED;CTO;;L5-OR-07 : fixture 87°, angle recalculé, adossé PASS, poussé → mesure = oracle analytique
 V9-S04;PRD V9 SCENARIOS;P1;Contact puis pénétration de 1 mm : contact et collision distingués;DECLARED;CTO;;L5-OR-04 : contact PASS · 0–1 mm UNKNOWN « à vérifier » (H-12, D-R11-13) · 2 mm FAIL
 V9-S05;PRD V9 SCENARIOS;P1;Porte ou tiroir contre obstacle : débattement et hauteur contrôlés;DECLARED;CTO;;L5-OR-09 : tiroir exact, porte en quarts de disque, charnière inconnue UNKNOWN, hors hauteur PASS (D-R11-14)
@@ -307,7 +307,7 @@ V9-S06;PRD V9 SCENARIOS;P2;Aimantation ambiguë et zoom variable : candidat stab
 V9-S07;PRD V9 SCENARIOS;P2;100 commandes annuler/refaire : état canonique restauré;DECLARED;CTO;;
 V9-S08;PRD V9 SCENARIOS;P3;2D, 3D, élévation, passeport : IDs, cotes et révision concordent;DECLARED;CTO;PARTIAL;2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09;PRD V9 SCENARIOS;P3;100 changements de matière : geometryHash inchangé hors géométrie explicite;DECLARED;CTO;NOT_RUN;P3 (PR5)
-V9-S10;PRD V9 SCENARIOS;P2;Glisser, clavier, tactile et WebGL perdu : édition alternative, données conservées;DECLARED;CTO;PARTIAL;édition clavier testée · perte WebGL et tactile — P2/P3
+V9-S10;PRD V9 SCENARIOS;P2;Glisser, clavier, tactile et WebGL perdu : édition alternative, données conservées;DECLARED;CTO;PARTIAL;glisser, clavier et tactile émulé testés (L6-E2E-01/05) · perte de contexte WebGL — P3a
 V9-S11;PRD V9 SCENARIOS;P1;Référence inconnue : UNKNOWN, ni SKU ni prix ni compatibilité inventés;DECLARED;CTO;;
 V9-S12;PRD V9 SCENARIOS;P1;Meuble d'angle non documenté : qualification bloquée explicite;DECLARED;CTO;;L5-CAT-11 : R-LAY-012 UNKNOWN blocks_technical_export, exploration libre
 V9-S13;PRD V9 SCENARIOS;P1;Pièce avec obstacle et ouverture : aucune perte critique silencieuse;DECLARED;CTO;;
@@ -338,13 +338,13 @@ V10-C15;PRD V10 §recette;P7;Test humain concepteurs et temps total;DECLARED;Jul
 V10-C16;PRD V10 §recette;P1;Catalogue non autorisé filtré, aucune donnée fabricant en public;DECLARED;CTO;PARTIAL;bundle scanné (L5-BUNDLE-01/02), staging non importable par le web (L5-STG-04), L2-ARCH-03 · dépôt encore public (D-R11-01)
 V10-C17;PRD V10 §recette;P4;Modèle esthétique inconnu → proposition non contractuelle;DECLARED;CTO;NOT_RUN;StyleIntent — P4
 V11-UX01;PRD V11 §recette;P7;Action suivante identifiée sans recherche (test humain);DECLARED;Julien;BLOCKED;test humain non organisé
-V11-UX02;PRD V11 §recette;P2;Une action primaire et un seul panneau contextuel;DECLARED;CTO;NOT_RUN;tiroir contextuel unique — P2 (PR4)
+V11-UX02;PRD V11 §recette;P2;Une action primaire et un seul panneau contextuel;DECLARED;CTO;PARTIAL;Studio : un seul panneau contextuel et un seul primaire par contexte (L6-E2E-02) · écrans Accueil/Explore/Connect — P4
 V11-UX03;PRD V11 §recette;P4;CTA stable par contexte;DECLARED;CTO;NOT_RUN;P4
 V11-UX04;PRD V11 §recette;P4;Retour libre, aucune perte;DECLARED;CTO;NOT_RUN;P4
 V11-UX05;PRD V11 §recette;P4;Diversité esthétique de la galerie;DECLARED;CTO;NOT_RUN;P4
 V11-UX06;PRD V11 §recette;P4;Contraste AA, clavier, zoom, tactile;DECLARED;CTO;PARTIAL;écrans L2/L3 contrôlés · nouveaux écrans V11 — P4 · tactile réel non testé
 V11-UX07;PRD V11 §recette;P3;Repli 2D;DECLARED;CTO;NOT_RUN;perte WebGL non simulée — P3
-V11-UX08;PRD V11 §recette;P2;Sauvegarde et états réseau visibles, aucun faux toast;DECLARED;CTO;PARTIAL;hors ligne et rejeu testés · indicateur local/synchronisé/erreur du Studio — P2
+V11-UX08;PRD V11 §recette;P2;Sauvegarde et états réseau visibles, aucun faux toast;DECLARED;CTO;PARTIAL;sauvegarde locale réelle : erreur de stockage visible + téléchargement de secours (L6-SAVE-01, L6-E2E-03) · écrans V11 — P4
 V11-UX09;PRD V11 §recette;P1;Aucun fabricant ni tarif non autorisé côté B2C;DECLARED;CTO;;L5-BUNDLE-01/02 (BUNDLE-02 NOT_RUN si la liste privée hors Git est absente)
 V11-UX10;PRD V11 §recette;P6;Aucun professionnel fictif (hors bac à sable étiqueté);DECLARED;CTO;NOT_RUN;annuaire absent — P6 · règle ADR-004
 V11-UX11;PRD V11 §recette;P6;Consentement et état RDV;DECLARED;CTO;NOT_RUN;P6
