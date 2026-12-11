@@ -12,7 +12,7 @@ import { add, placeSpanOnWall, scale as vscale, wallRectangle } from '@kitchenos
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
-import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
+import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, openingSwingSymbols, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
 import type { ExteriorDimensions, Scene } from '@kitchenos/layout';
 import type { PassportSnapshot } from './snapshot';
 import { buildReentrySheet, rowCells } from './reentry';
@@ -38,7 +38,7 @@ const FAMILY_FILL: Readonly<Record<string, RGB>> = {
 /** Remplace les caractères hors WinAnsi (polices standard PDF) ; jamais d'exception de rendu. */
 function makeSanitizer(font: PDFFont): (s: string) => string {
   const supported = new Set(font.getCharacterSet());
-  const map: Record<string, string> = { '≈': '~', '≤': '<=', '≥': '>=', '−': '-', 'Δ': 'd', '→': '->', ' ': ' ', ' ': ' ' };
+  const map: Record<string, string> = { '≈': 'env.', '≤': '<=', '≥': '>=', '−': '-', 'Δ': 'd', '→': '->', ' ': ' ', ' ': ' ' };
   return (s) =>
     Array.from(s, (ch) => {
       const m = map[ch] ?? ch;
@@ -199,7 +199,7 @@ function drawPlan(ctx: Ctx, page: PDFPage, room: Room) {
 
   const scaleLabel = sc.standard
     ? `Échelle 1:${sc.denominator} sur A4 — les cotes saisies font foi, ne pas mesurer sur le plan.`
-    : `Échelle ajustée (~1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
+    : `Échelle ajustée (env. 1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
   text(ctx, page, scaleLabel, MARGIN, 62, 8, { color: MUTED });
   text(ctx, page, 'Convention : vue de dessus, murs parcourus dans le sens trigonométrique, Mur 1 horizontal en bas à gauche. Bleu = ouvertures, ambre = éléments fixes, rouge = inconnu / écart.', MARGIN, 50, 7, { color: MUTED });
   const ceil = valueOrNull(room.ceilingHeightMm);
@@ -222,7 +222,8 @@ export function chooseLayoutScale(scene: Scene, boxPt: { w: number; h: number })
   const measure = (den: number) => {
     const k = PT_PER_MM / den;
     // Corps 6 pt ; premier niveau à 8 pt du mur, niveaux espacés de 8,5 pt (lisible à l'impression, compact).
-    const ext = exteriorDimensions(scene, { ...exteriorOptions(DIM_PT / 0.8 / k), firstOffsetMm: 8 / k, levelStepMm: 8.5 / k });
+    // Polices standard du PDF (WinAnsi) sans « ≈ » : mention non ambiguë « env. », largeur prise en compte au placement.
+    const ext = exteriorDimensions(scene, { ...exteriorOptions(DIM_PT / 0.8 / k), firstOffsetMm: 8 / k, levelStepMm: 8.5 / k, approxPrefix: 'env. ' });
     const xs = base.map((p) => p.x).concat(ext.bounds ? [ext.bounds.minX, ext.bounds.maxX] : []);
     const ys = base.map((p) => p.y).concat(ext.bounds ? [ext.bounds.minY, ext.bounds.maxY] : []);
     const minX = Math.min(...xs);
@@ -278,6 +279,13 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
     page.drawLine({ start: P(o.a), end: P(o.b), thickness: 5, color: rgb(1, 1, 1) });
     page.drawLine({ start: P(o.a), end: P(o.b), thickness: 1.6, color: BLUE });
   }
+  // Débattement des ouvertures au sens connu (même source que R-LAY-005) ; fenêtre en pointillé.
+  for (const s of openingSwingSymbols(scene)) {
+    const dash = s.dashed ? { dashArray: [2, 1.5] } : {};
+    const arc = s.arc.map(P);
+    for (let i = 1; i < arc.length; i++) page.drawLine({ start: arc[i - 1]!, end: arc[i]!, thickness: 0.5, color: BLUE, ...dash });
+    page.drawLine({ start: P(s.leaf[0]), end: P(s.leaf[1]), thickness: 0.7, color: BLUE, ...dash });
+  }
   for (const ob of scene.obstacles) {
     const poly = ob.footprint.map(P);
     poly.forEach((q, i) => page.drawLine({ start: q, end: poly[(i + 1) % poly.length]!, thickness: 0.8, color: AMBER }));
@@ -309,7 +317,7 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
   for (const ch of sc.ext.chains) {
     const a = P(ch.line[0]);
     const b = P(ch.line[1]);
-    page.drawLine({ start: a, end: b, thickness: 0.35, color: INK });
+    for (const [p, q] of ch.strokes) page.drawLine({ start: P(p), end: P(q), thickness: 0.35, color: INK });
     for (const [p, q] of ch.extensions) page.drawLine({ start: P(p), end: P(q), thickness: 0.2, color: MUTED });
     const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
     const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
@@ -325,7 +333,7 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
   }
   const scaleLabel = sc.standard
     ? `Échelle 1:${sc.denominator} sur A4 — implantation préliminaire, ne pas mesurer sur le plan.`
-    : `Échelle ajustée (~1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
+    : `Échelle ajustée (env. 1:${sc.denominator}) — non normalisée ; ne pas mesurer sur le plan.`;
   text(ctx, page, scaleLabel, MARGIN, 62, 8, { color: MUTED });
   text(ctx, page, 'Trait épais = façade. Pointillé = meuble haut. Bleu = ouvertures, ambre = éléments fixes. Modules génériques : dimensions à valider, aucun prix ni référence fabricant.', MARGIN, 50, 7, { color: MUTED });
   if (sc.ext.chains.length) text(ctx, page, `${EXTERIOR_LEGEND_PDF}`, MARGIN, 40, 7, { color: MUTED });
@@ -333,7 +341,7 @@ function drawLayoutPlan(ctx: Ctx, page: PDFPage, scene: Scene) {
 }
 
 /** Légende des chaînes sur l'implantation imprimée (convention à valider par des concepteurs, D-R11-33). */
-const EXTERIOR_LEGEND_PDF = 'Cotes extérieures calculées depuis la scène, du mur vers l’extérieur : meubles bas, hauts (si différents), ouvertures, longueur du mur ; « ~ » = valeur non entière. Les cotes du relevé font foi.';
+const EXTERIOR_LEGEND_PDF = 'Cotes extérieures calculées depuis la scène, du mur vers l’extérieur : meubles bas, hauts (si différents), ouvertures, longueur du mur ; « env. » = valeur non entière (exacte au µm dans le dossier numérique). Les cotes du relevé font foi.';
 
 /** Vue axonométrique filaire (indicative, non cotée), même scène. Projection isométrique 30°. */
 function drawLayoutAxo(ctx: Ctx, page: PDFPage, scene: Scene) {

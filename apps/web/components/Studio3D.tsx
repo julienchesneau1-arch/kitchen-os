@@ -1,52 +1,292 @@
 'use client';
 /**
- * Vue 3D WebGL (three.js, MIT — ADR-003). Chargée à la demande, construite UNIQUEMENT depuis la scène (meshSpecs) :
- * mêmes coordonnées que le plan 2D et le dossier. Sans WebGL : repli textuel équivalent, même empreinte de scène.
- * Accessibilité : la liste textuelle des éléments reste toujours disponible (alternative à la vue 3D).
+ * Vue 3D WebGL (three.js 0.187, MIT — ADR-003), chargée à la demande. PROJECTION de la scène canonique, jamais une
+ * seconde source de vérité : scène → géométrie métier en mm exacts (`sceneGeometry3d`) → lots de triangles purs
+ * (`meshBatches`) → three. Apparence (`appearance.ts`) et décor (`decor.ts`, vide en P3a2) sont des couches séparées,
+ * sans effet sur la géométrie, la nomenclature ni la W0.
+ *
+ * - Caméras : maison de poupée orthographique (défaut, murs face caméra masqués), perspective, dessus, élévation par mur,
+ *   cadrage de la sélection ; orbite contrainte (jamais sous le sol, cible bornée à la pièce) ; souris, tactile, clavier.
+ * - Sélection : clic → même état que le plan 2D ; sélection et conflit marqués par un CONTOUR (jamais la couleur seule).
+ * - Rendu à la demande ; boucle continue seulement pendant un geste ou une transition ; paliers de qualité descendants.
+ * - Perte du contexte WebGL : message, projet intact, reconstruction automatique à la restauration.
+ * - Sans WebGL : axonométrie SVG (même géométrie) + description textuelle.
+ * - Caméra et point de vue conservés entre deux affichages (`poseRef`, tenu par le Studio).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Scene } from '@kitchenos/layout';
-import type { MeshSpec } from '../lib/three-scene';
-import { meshSpecs } from '../lib/three-scene';
-
-const COLORS: Record<string, number> = {
-  wall: 0xd6d3d1, floor_line: 0x44403c, opening: 0x93c5fd, obstacle: 0xfcd34d,
-  base: 0xc8a27a, wall_cab: 0xe7d3b8, tall: 0xa8743f, island: 0x8c5f31, filler: 0x78716c,
-};
-const colorOf = (s: MeshSpec, flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>) =>
-  flagged.get(s.id) === 'FAIL' ? 0xdc2626 : s.kind === 'module' ? (COLORS[s.family === 'wall' ? 'wall_cab' : (s.family ?? 'base')] ?? 0xc8a27a) : (COLORS[s.kind] ?? 0x999999);
+import type { KeyboardEvent as ReactKeyboardEvent, MutableRefObject } from 'react';
+import type { Scene, WallAxis } from '@kitchenos/layout';
+import { wallAxes } from '@kitchenos/layout';
+import { ArrowLeft, Eye, Focus, Grid2x2, House, PanelTop, RotateCcw, RotateCw } from 'lucide-react';
+import { sceneGeometry3d } from '../lib/scene3d/geometry';
+import type { Geometry3D, Vec3 } from '../lib/scene3d/geometry';
+import { meshBatches, moduleEdges, ownerAt, prismEdges } from '../lib/scene3d/mesh';
+import type { LineBatch, MeshBatch } from '../lib/scene3d/mesh';
+import { BACKGROUND_3D, DISPLAY_STATES, materialFor, NEUTRAL_APPEARANCE, NEUTRAL_LIGHTING } from '../lib/scene3d/appearance';
+import { boxCorners, elevationPose, frameCorners, hiddenWalls, occlusionInput, PRESET_DIRECTIONS, presetPose, toWorld } from '../lib/scene3d/camera';
+import type { FrameOptions, OcclusionInput, V3, ViewPose, ViewPreset } from '../lib/scene3d/camera';
+import { axonometricView } from '../lib/scene3d/axonometric';
+import { FrameMonitor, forcedTier, pixelRatioFor, TIERS } from '../lib/scene3d/quality';
+import type { QualityTier } from '../lib/scene3d/quality';
+import { IconButton } from './StudioChrome';
 
 type Mode = 'loading' | 'webgl' | 'fallback';
 
 /** Capture PNG de la vue 3D telle que rendue (scène dont l'empreinte est `digest`) ; null si WebGL indisponible. */
 export type Capture3D = () => { readonly png: Uint8Array; readonly digest: string } | null;
 
+/** Point de vue conservé par le Studio entre deux affichages de la vue 3D. */
+export interface SavedPose {
+  readonly preset: ViewPreset;
+  readonly wallId: string | null;
+  readonly projection: ViewPose['projection'];
+  readonly position: V3;
+  readonly target: V3;
+  /** Orthographique : demi-hauteur visible effective (m), zoom compris. */
+  readonly halfHeight: number;
+}
+
+type Three = typeof import('three');
+type Controls = import('three/examples/jsm/controls/OrbitControls.js').OrbitControls;
+
+interface Engine {
+  three: Three;
+  renderer: import('three').WebGLRenderer;
+  canvas: HTMLCanvasElement;
+  world: import('three').Scene;
+  root: import('three').Group;
+  persp: import('three').PerspectiveCamera;
+  ortho: import('three').OrthographicCamera;
+  cam: import('three').PerspectiveCamera | import('three').OrthographicCamera;
+  controls: Controls;
+  meshes: { mesh: import('three').Mesh; batch: MeshBatch }[];
+  extras: import('three').Object3D[];
+  outline: import('three').Object3D | null;
+  view: { preset: ViewPreset; wallId: string | null; halfHeight: number };
+  anim: { t0: number; dur: number; p0: import('three').Vector3; p1: import('three').Vector3; q0: import('three').Vector3; q1: import('three').Vector3; h0: number; h1: number } | null;
+  size: { w: number; h: number };
+  monitor: FrameMonitor;
+  lost: boolean;
+  /** Aucun geste depuis le dernier préréglage : un redimensionnement recadre. */
+  pristine: boolean;
+  geo: Geometry3D | null;
+  axes: readonly WallAxis[];
+  centre: { x: number; y: number };
+  occ: OcclusionInput | null;
+  requestRender: () => void;
+}
+
+const FOV = 45;
+const isOrtho = (c: import('three').Camera): c is import('three').OrthographicCamera => (c as import('three').OrthographicCamera).isOrthographicCamera === true;
+const reducedMotion = () => (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) || false;
+
 function dataUrlBytes(url: string): Uint8Array {
-  const b64 = url.slice(url.indexOf(',') + 1);
-  const bin = atob(b64);
+  const bin = atob(url.slice(url.indexOf(',') + 1));
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
 
-export function Studio3D({ scene, digest, flagged, selected, captureRef }: {
+function frameOpts(e: Pick<Engine, 'size'>): FrameOptions {
+  return { aspect: e.size.w / Math.max(1, e.size.h), fovYDeg: FOV, verticalInset: 0.02, near: 0.05 };
+}
+
+function setOrtho(o: import('three').OrthographicCamera, halfHeight: number, aspect: number): void {
+  o.left = -halfHeight * aspect;
+  o.right = halfHeight * aspect;
+  o.top = halfHeight;
+  o.bottom = -halfHeight;
+}
+
+/** Pose d'un préréglage (élévation : mur demandé ou premier mur). */
+function poseFor(e: Engine, preset: ViewPreset, wallId: string | null): ViewPose | null {
+  const g = e.geo;
+  if (!g) return null;
+  if (preset !== 'elevation') return presetPose(g, preset, frameOpts(e));
+  const ax = e.axes.find((a) => a.wallId === wallId) ?? e.axes[0];
+  if (!ax) return null;
+  return elevationPose(ax, g.bounds?.max.z ?? 2500, frameOpts(e));
+}
+
+function currentPose(e: Engine): SavedPose {
+  const p = e.cam.position;
+  const t = e.controls.target;
+  const ortho = isOrtho(e.cam);
+  return { preset: e.view.preset, wallId: e.view.wallId, projection: ortho ? 'orthographic' : 'perspective', position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], halfHeight: ortho ? e.view.halfHeight / (e.cam.zoom || 1) : 0 };
+}
+
+function poseToSaved(v: ViewPose): SavedPose {
+  return { preset: v.preset, wallId: v.wallId ?? null, projection: v.projection, position: v.position, target: v.target, halfHeight: v.halfHeight };
+}
+
+/** Applique une pose ; transition courte seulement si même projection et mouvement non réduit. */
+function applyPose(e: Engine, p: SavedPose, near: number, far: number, animate: boolean): void {
+  const three = e.three;
+  const cam = p.projection === 'orthographic' ? e.ortho : e.persp;
+  const aspect = e.size.w / Math.max(1, e.size.h);
+  const same = cam === e.cam;
+  const fromHh = isOrtho(e.cam) ? e.view.halfHeight / (e.cam.zoom || 1) : p.halfHeight;
+  e.view = { preset: p.preset, wallId: p.wallId, halfHeight: p.halfHeight };
+  cam.near = near;
+  cam.far = far;
+  if (isOrtho(cam)) { cam.zoom = 1; setOrtho(cam, animate && same ? fromHh : p.halfHeight, aspect); } else cam.aspect = aspect;
+  cam.updateProjectionMatrix();
+  e.controls.enableRotate = p.preset === 'dollhouse' || p.preset === 'perspective';
+  e.controls.minPolarAngle = 0;
+  e.controls.maxPolarAngle = p.preset === 'elevation' ? Math.PI / 2 : Math.PI / 2 - 0.03;
+  if (animate && same) {
+    e.anim = { t0: performance.now(), dur: 260, p0: cam.position.clone(), p1: new three.Vector3(...p.position), q0: e.controls.target.clone(), q1: new three.Vector3(...p.target), h0: fromHh, h1: p.halfHeight };
+    e.view.halfHeight = fromHh;
+  } else {
+    e.anim = null;
+    cam.position.set(...p.position);
+    e.controls.target.set(...p.target);
+  }
+  e.cam = cam;
+  e.controls.object = cam;
+  e.controls.update();
+}
+
+/** Murs masqués : maison de poupée et perspective (murs face caméra) ; élévation : tous sauf le mur visé. */
+function updateHidden(e: Engine): string[] {
+  let hid: Set<string>;
+  if (e.view.preset === 'elevation') hid = new Set(e.axes.map((a) => a.wallId).filter((id) => id !== e.view.wallId));
+  else {
+    const p = e.cam.position;
+    const t = e.controls.target;
+    hid = hiddenWalls(e.axes, { position: [p.x, p.y, p.z], target: [t.x, t.y, t.z], preset: e.view.preset }, e.centre, e.occ ?? undefined);
+  }
+  for (const m of e.meshes) if (m.batch.wallId) m.mesh.visible = !hid.has(m.batch.wallId);
+  return [...hid].sort();
+}
+
+function disposeObject(o: import('three').Object3D): void {
+  o.traverse((x) => {
+    (x as import('three').Mesh).geometry?.dispose();
+    const m = (x as import('three').Mesh).material as import('three').Material | import('three').Material[] | undefined;
+    if (Array.isArray(m)) m.forEach((k) => k.dispose());
+    else m?.dispose();
+  });
+}
+
+/** Recrée les maillages depuis les lots purs (une matière par lot) ; traits d'appareils et contours de conflit. */
+function syncMeshes(e: Engine, batches: { meshes: readonly MeshBatch[]; lines: readonly LineBatch[] }, conflictEdges: Float32Array, jointEdges: Float32Array): void {
+  const three = e.three;
+  for (const m of e.meshes) { e.root.remove(m.mesh); disposeObject(m.mesh); }
+  for (const x of e.extras) { e.root.remove(x); disposeObject(x); }
+  e.meshes = [];
+  e.extras = [];
+  for (const b of batches.meshes) {
+    const geo = new three.BufferGeometry();
+    geo.setAttribute('position', new three.BufferAttribute(b.positions, 3));
+    geo.setAttribute('normal', new three.BufferAttribute(b.normals, 3));
+    const spec = materialFor(NEUTRAL_APPEARANCE, b.slot);
+    // Décalage de profondeur : sol derrière tout, volumes derrière les surfaces posées (façade, plan), traits devant.
+    const offset = b.slot === 'floor' ? 3 : b.doubleSided ? 1 : b.slot === 'carcass' || b.slot === 'obstacle' ? 2 : 0;
+    const mat = new three.MeshStandardMaterial({
+      color: b.conflict ? DISPLAY_STATES.conflict.fill : spec.color, roughness: spec.roughness, metalness: spec.metalness,
+      transparent: spec.opacity < 1, opacity: spec.opacity, side: b.doubleSided ? three.DoubleSide : three.FrontSide,
+      polygonOffset: offset > 0, polygonOffsetFactor: offset, polygonOffsetUnits: offset,
+    });
+    const mesh = new three.Mesh(geo, mat);
+    mesh.name = b.key;
+    e.root.add(mesh);
+    e.meshes.push({ mesh, batch: b });
+  }
+  const lines = (pos: Float32Array, mat: import('three').LineBasicMaterial | import('three').LineDashedMaterial, name: string) => {
+    const geo = new three.BufferGeometry();
+    geo.setAttribute('position', new three.BufferAttribute(pos, 3));
+    const seg = new three.LineSegments(geo, mat);
+    seg.name = name;
+    e.root.add(seg);
+    e.extras.push(seg);
+    return seg;
+  };
+  for (const l of batches.lines) lines(l.positions, new three.LineBasicMaterial({ color: materialFor(NEUTRAL_APPEARANCE, l.slot).color }), l.key);
+  // Joints : un seul tampon pour tous les meubles (1 appel de dessin), sous les traits de conflit et de sélection.
+  if (jointEdges.length) lines(jointEdges, new three.LineBasicMaterial({ color: DISPLAY_STATES.joint.color, transparent: true, opacity: DISPLAY_STATES.joint.opacity, depthWrite: false }), 'modules|joints');
+  if (conflictEdges.length) lines(conflictEdges, new three.LineDashedMaterial({ color: DISPLAY_STATES.conflict.color, dashSize: 60, gapSize: 40 }), 'conflict|edges').computeLineDistances();
+}
+
+/** Contour de sélection : trait plein (masqué par les volumes) + trait atténué visible à travers. */
+function setOutline(e: Engine, edges: Float32Array | null): void {
+  const three = e.three;
+  if (e.outline) { e.root.remove(e.outline); disposeObject(e.outline); e.outline = null; }
+  if (!edges) return;
+  const g = new three.Group();
+  g.name = 'selection|edges';
+  for (const through of [false, true]) {
+    const geo = new three.BufferGeometry();
+    geo.setAttribute('position', new three.BufferAttribute(edges, 3));
+    const seg = new three.LineSegments(geo, new three.LineBasicMaterial({ color: DISPLAY_STATES.selection.color, depthTest: !through, transparent: through, opacity: through ? 0.35 : 1 }));
+    seg.renderOrder = through ? 10 : 11;
+    g.add(seg);
+  }
+  e.root.add(g);
+  e.outline = g;
+}
+
+function bodyOf(g: Geometry3D | null, id: string) {
+  return g?.prisms.find((p) => p.id === `${id}#body`) ?? null;
+}
+
+/** Centre de l'emprise, élévation médiane et cap de chaque module (m, repère three) : contrat `data-meshes` inchangé. */
+function moduleMarks(scene: Scene) {
+  return scene.modules.map((m) => {
+    const f = m.footprint;
+    const cx = f.reduce((s, p) => s + p.x, 0) / f.length;
+    const cy = f.reduce((s, p) => s + p.y, 0) / f.length;
+    return { id: m.id, x: cx / 1000, y: (m.zMin + m.zMax) / 2000, z: -cy / 1000, ry: Math.atan2(f[1]!.y - f[0]!.y, f[1]!.x - f[0]!.x), cx, cy };
+  });
+}
+
+const PRESETS: readonly { id: ViewPreset; label: string; short: string; Icon: typeof House }[] = [
+  { id: 'dollhouse', label: 'Vue maison de poupée', short: 'Maison', Icon: House },
+  { id: 'perspective', label: 'Vue en perspective', short: 'Perspective', Icon: Eye },
+  { id: 'top', label: 'Vue de dessus', short: 'Dessus', Icon: Grid2x2 },
+  { id: 'elevation', label: 'Élévation d’un mur', short: 'Élévation', Icon: PanelTop },
+];
+
+export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPlan, captureRef, poseRef }: {
   scene: Scene; digest: string; flagged: ReadonlyMap<string, 'FAIL' | 'UNKNOWN'>; selected: string | null;
-  captureRef?: React.MutableRefObject<Capture3D | null>;
+  onSelect?: (id: string | null) => void;
+  /** Écran étroit : la 3D remplace le plan ; ce bouton y ramène (la sélection et le point de vue sont conservés). */
+  onShowPlan?: () => void;
+  captureRef?: MutableRefObject<Capture3D | null>;
+  poseRef?: MutableRefObject<SavedPose | null>;
 }) {
-  const specs = useMemo(() => meshSpecs(scene), [scene]);
+  const geo = useMemo(() => sceneGeometry3d(scene), [scene]);
+  const axes = useMemo(() => wallAxes(scene), [scene]);
+  const occ = useMemo(() => occlusionInput(scene), [scene]);
+  const conflicted = useMemo(() => new Set([...flagged].filter(([, v]) => v === 'FAIL').map(([k]) => k)), [flagged]);
+  const batches = useMemo(() => meshBatches(geo, { conflicted, openingWall: new Map(scene.openings.map((o) => [o.id, o.wallId])) }), [geo, conflicted, scene.openings]);
+  const conflictEdges = useMemo(() => moduleEdges(geo, conflicted), [conflicted, geo]);
+  const jointEdges = useMemo(() => moduleEdges(geo), [geo]);
+  const marks = useMemo(() => moduleMarks(scene), [scene]);
+
   const host = useRef<HTMLDivElement | null>(null);
+  const eng = useRef<Engine | null>(null);
   const [mode, setMode] = useState<Mode>('loading');
   const [reason, setReason] = useState('');
-  // Objets three conservés entre rendus (renderer, scène, groupe des boîtes).
-  const ctx = useRef<{ three: typeof import('three'); renderer: import('three').WebGLRenderer; group: import('three').Group; render: () => void; dispose: () => void } | null>(null);
+  const [lost, setLost] = useState(false);
+  const [gen, setGen] = useState(0);
+  const [preset, setPreset] = useState<ViewPreset>(poseRef?.current?.preset ?? 'dollhouse');
+  const [wallId, setWallId] = useState<string | null>(poseRef?.current?.wallId ?? null);
+  const [tier, setTier] = useState<QualityTier>(0);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const [axo, setAxo] = useState(0);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
 
+  // Initialisation unique : contexte, caméras, contrôles, boucle à la demande, perte de contexte, redimensionnement.
   useEffect(() => {
     let cancelled = false;
+    let cleanup: (() => void) | null = null;
     (async () => {
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
       if (!gl) {
-        setReason('WebGL indisponible dans ce navigateur : représentation textuelle équivalente ci-dessous.');
+        setReason('WebGL indisponible dans ce navigateur : vue axonométrique indicative (non cotée) et description textuelle ci-dessous.');
         setMode('fallback');
         return;
       }
@@ -55,122 +295,459 @@ export function Studio3D({ scene, digest, flagged, selected, captureRef }: {
       if (cancelled || !host.current) return;
       let renderer: import('three').WebGLRenderer;
       try {
-        renderer = new three.WebGLRenderer({ canvas, context: gl as WebGLRenderingContext, antialias: true, preserveDrawingBuffer: true });
-      } catch (e) {
-        setReason(`Initialisation WebGL refusée (${e instanceof Error ? e.message : 'erreur'}) : représentation textuelle ci-dessous.`);
+        renderer = new three.WebGLRenderer({ canvas, context: gl as WebGL2RenderingContext, antialias: true });
+      } catch (err) {
+        setReason(`Initialisation WebGL refusée (${err instanceof Error ? err.message : 'erreur'}) : vue axonométrique et description textuelle ci-dessous.`);
         setMode('fallback');
         return;
       }
       const el = host.current;
-      const w = el.clientWidth || 600;
-      const h = Math.round(w * 0.6);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
+      const forced = forcedTier(window.location.search);
+      const monitor = new FrameMonitor(forced ?? 0);
+      const size = { w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) };
+      renderer.setPixelRatio(pixelRatioFor(monitor.tier, window.devicePixelRatio));
+      renderer.setSize(size.w, size.h, false);
       canvas.setAttribute('aria-hidden', 'true');
       canvas.dataset['testid'] = 'studio3d-canvas';
+      canvas.className = 'absolute inset-0 block h-full w-full';
       el.appendChild(canvas);
-      const s3 = new three.Scene();
-      s3.background = new three.Color(0xf5f5f4);
-      s3.add(new three.HemisphereLight(0xffffff, 0x8c7b6b, 2.2));
-      const sun = new three.DirectionalLight(0xffffff, 1.4);
-      sun.position.set(4, 8, 6);
-      s3.add(sun);
-      const group = new three.Group();
-      s3.add(group);
-      const camera = new three.PerspectiveCamera(45, w / h, 0.05, 200);
-      const controls = new OrbitControls(camera, canvas);
-      const render = () => renderer.render(s3, camera);
-      controls.addEventListener('change', render);
-      ctx.current = {
-        three, renderer, group, render,
-        dispose: () => { controls.dispose(); renderer.dispose(); canvas.remove(); },
+      const world = new three.Scene();
+      world.background = new three.Color(BACKGROUND_3D);
+      const L = NEUTRAL_LIGHTING;
+      world.add(new three.HemisphereLight(L.hemisphere.sky, L.hemisphere.ground, L.hemisphere.intensity));
+      const sun = new three.DirectionalLight(0xffffff, L.sun.intensity);
+      sun.position.set(...L.sun.direction);
+      world.add(sun);
+      // Repère pièce (mm, z haut) → monde three (m, Y haut) : UNE transformation, aucun arrondi.
+      const root = new three.Group();
+      root.rotation.x = -Math.PI / 2;
+      root.scale.setScalar(0.001);
+      world.add(root);
+      const persp = new three.PerspectiveCamera(FOV, size.w / size.h, 0.05, 100);
+      const ortho = new three.OrthographicCamera(-1, 1, 1, -1, 0.01, 100);
+      const controls = new OrbitControls(ortho, canvas);
+      controls.enableDamping = !reducedMotion();
+      controls.dampingFactor = 0.15;
+      const e: Engine = {
+        three, renderer, canvas, world, root, persp, ortho, cam: ortho, controls, meshes: [], extras: [], outline: null,
+        view: { preset: 'dollhouse', wallId: null, halfHeight: 3 }, anim: null, size, monitor, lost: false, pristine: true,
+        geo: null, axes: [], centre: { x: 0, y: 0 }, occ: null, requestRender: () => undefined,
       };
-      // Cadrage initial sur l'étendue des murs (une seule fois : la caméra de l'utilisateur est ensuite conservée).
-      const xs = specs.map((s) => s.position[0]);
-      const zs = specs.map((s) => s.position[2]);
-      const cx = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 2;
-      const cz = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : -1.5;
-      const span = Math.max(xs.length ? Math.max(...xs) - Math.min(...xs) : 4, zs.length ? Math.max(...zs) - Math.min(...zs) : 3, 2);
-      camera.position.set(cx + span * 0.9, span * 1.1, cz + span * 1.3);
-      controls.target.set(cx, 0.5, cz);
-      controls.update();
+      let raf = 0;
+      let last: number | null = null;
+      let interacting = false;
+      const frame = (t: number) => {
+        raf = 0;
+        if (e.lost) { last = null; return; }
+        if (last !== null && forced === null) {
+          const before = e.monitor.tier;
+          const now = e.monitor.push(t - last);
+          if (now !== before) {
+            renderer.setPixelRatio(pixelRatioFor(now, window.devicePixelRatio));
+            renderer.setSize(e.size.w, e.size.h, false);
+            setTier(now);
+          }
+        }
+        if (e.anim) {
+          const a = e.anim;
+          const k = Math.min(1, (t - a.t0) / a.dur);
+          const s = k * (2 - k);
+          e.cam.position.lerpVectors(a.p0, a.p1, s);
+          controls.target.lerpVectors(a.q0, a.q1, s);
+          if (isOrtho(e.cam)) { e.view.halfHeight = a.h0 + (a.h1 - a.h0) * s; setOrtho(e.cam, e.view.halfHeight, e.size.w / e.size.h); e.cam.updateProjectionMatrix(); }
+          if (k >= 1) e.anim = null;
+        }
+        controls.update();
+        const hid = updateHidden(e);
+        renderer.render(world, e.cam);
+        setHidden((h) => (h.join() === hid.join() ? h : hid));
+        // Image suivante : geste ou transition en cours, ou amortissement (déjà programmé par « change »).
+        if (interacting || e.anim) e.requestRender();
+        last = raf ? t : null;
+      };
+      e.requestRender = () => { if (!raf && !e.lost) raf = requestAnimationFrame(frame); };
+      controls.addEventListener('change', () => e.requestRender());
+      controls.addEventListener('start', () => { interacting = true; e.pristine = false; e.anim = null; e.requestRender(); });
+      controls.addEventListener('end', () => { interacting = false; if (poseRef) poseRef.current = currentPose(e); e.requestRender(); });
+
+      // Sélection au clic (sans glisser) : rayon → triangle → propriétaire. Murs masqués exclus.
+      const ray = new three.Raycaster();
+      let down: { x: number; y: number; t: number } | null = null;
+      const onDown = (ev: PointerEvent) => { down = ev.button === 0 ? { x: ev.clientX, y: ev.clientY, t: performance.now() } : null; };
+      const onUp = (ev: PointerEvent) => {
+        const d = down;
+        down = null;
+        if (!d || Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6 || performance.now() - d.t > 700) return;
+        const r = canvas.getBoundingClientRect();
+        ray.setFromCamera(new three.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), e.cam);
+        for (const h of ray.intersectObjects(e.meshes.filter((m) => m.mesh.visible).map((m) => m.mesh), false)) {
+          const b = e.meshes.find((m) => m.mesh === h.object)?.batch;
+          const o = b && h.faceIndex != null ? ownerAt(b, h.faceIndex) : null;
+          if (!o) continue;
+          onSelectRef.current?.(o.ownerKind === 'module' ? o.ownerId : null);
+          return;
+        }
+        onSelectRef.current?.(null);
+      };
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointerup', onUp);
+
+      // Perte / restauration du contexte : three gère son état interne ; la vue reconstruit ses maillages.
+      const onLost = (ev: Event) => { ev.preventDefault(); e.lost = true; if (raf) cancelAnimationFrame(raf); raf = 0; setLost(true); };
+      const onRestored = () => { e.lost = false; setLost(false); setGen((g) => g + 1); };
+      canvas.addEventListener('webglcontextlost', onLost);
+      canvas.addEventListener('webglcontextrestored', onRestored);
+
+      const ro = new ResizeObserver(() => {
+        const w = Math.max(1, el.clientWidth);
+        const h = Math.max(1, el.clientHeight);
+        if (w === e.size.w && h === e.size.h) return;
+        e.size = { w, h };
+        renderer.setSize(w, h, false);
+        e.persp.aspect = w / h;
+        e.persp.updateProjectionMatrix();
+        setOrtho(e.ortho, e.view.halfHeight, w / h);
+        e.ortho.updateProjectionMatrix();
+        if (e.pristine) {
+          const v = poseFor(e, e.view.preset, e.view.wallId);
+          if (v) applyPose(e, poseToSaved(v), v.near, v.far, false);
+        }
+        e.requestRender();
+      });
+      ro.observe(el);
+
+      // Crochets de recette (`?verif3d=1`) : passe d'identifiants et projection écran, aucune donnée projet exposée.
+      const verif = new URLSearchParams(window.location.search).get('verif3d') === '1';
+      if (verif) (window as unknown as { __kosVerif3d: unknown }).__kosVerif3d = verifHooks(e);
+
+      cleanup = () => {
+        if (raf) cancelAnimationFrame(raf);
+        ro.disconnect();
+        canvas.removeEventListener('pointerdown', onDown);
+        canvas.removeEventListener('pointerup', onUp);
+        canvas.removeEventListener('webglcontextlost', onLost);
+        canvas.removeEventListener('webglcontextrestored', onRestored);
+        if (poseRef && e.geo) poseRef.current = currentPose(e);
+        controls.dispose();
+        for (const m of e.meshes) disposeObject(m.mesh);
+        for (const x of e.extras) disposeObject(x);
+        if (e.outline) disposeObject(e.outline);
+        renderer.dispose();
+        // Libère le contexte tout de suite (nombre de contextes limité par le navigateur).
+        renderer.forceContextLoss();
+        canvas.remove();
+        if (verif) delete (window as unknown as { __kosVerif3d?: unknown }).__kosVerif3d;
+      };
+      eng.current = e;
+      setTier(monitor.tier);
       setMode('webgl');
-    })().catch((e: unknown) => {
+    })().catch((err: unknown) => {
       if (!cancelled) {
-        setReason(`Vue 3D indisponible (${e instanceof Error ? e.message : 'erreur'}) : représentation textuelle ci-dessous.`);
+        setReason(`Vue 3D indisponible (${err instanceof Error ? err.message : 'erreur'}) : vue axonométrique et description textuelle ci-dessous.`);
         setMode('fallback');
       }
     });
     return () => {
       cancelled = true;
-      ctx.current?.dispose();
-      ctx.current = null;
+      cleanup?.();
+      eng.current = null;
     };
-    // Initialisation unique ; les mises à jour de scène passent par l'effet suivant.
+    // Initialisation unique ; scène, sélection et point de vue passent par les effets suivants.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Scène → maillages (et reconstruction après restauration du contexte). Premier passage : cadrage ou pose conservée.
   useEffect(() => {
-    const c = ctx.current;
-    if (mode !== 'webgl' || !c) return;
-    const { three, group } = c;
-    for (const o of [...group.children]) {
-      group.remove(o);
-      const mesh = o as import('three').Mesh;
-      mesh.geometry?.dispose();
-      (mesh.material as import('three').Material | undefined)?.dispose();
+    const e = eng.current;
+    if (mode !== 'webgl' || !e || e.lost) return;
+    const first = e.geo === null;
+    e.geo = geo;
+    e.axes = axes;
+    e.occ = occ;
+    e.centre = geo.bounds ? { x: (geo.bounds.min.x + geo.bounds.max.x) / 2, y: (geo.bounds.min.y + geo.bounds.max.y) / 2 } : { x: 0, y: 0 };
+    syncMeshes(e, batches, conflictEdges, jointEdges);
+    if (geo.bounds) {
+      // Cible bornée à la pièce (demi-diagonale + 0,5 m), distances et zooms bornés.
+      const b = geo.bounds;
+      const diag = Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z) / 1000;
+      e.controls.cursor.set(...toWorld({ x: e.centre.x, y: e.centre.y, z: (b.min.z + b.max.z) / 2 }));
+      e.controls.maxTargetRadius = diag / 2 + 0.5;
+      e.controls.minDistance = 0.3;
+      e.controls.maxDistance = Math.max(4, diag * 4);
+      e.controls.minZoom = 0.25;
+      e.controls.maxZoom = 12;
     }
-    for (const s of specs) {
-      const geo = new three.BoxGeometry(Math.max(s.size[0], 0.001), Math.max(s.size[1], 0.001), Math.max(s.size[2], 0.001));
-      const mat = new three.MeshStandardMaterial({
-        color: colorOf(s, flagged), transparent: s.kind === 'wall' || s.kind === 'opening', opacity: s.kind === 'wall' ? 0.35 : s.kind === 'opening' ? 0.6 : 1,
-        emissive: s.id === selected ? 0x1d4ed8 : 0x000000, emissiveIntensity: s.id === selected ? 0.35 : 0,
-      });
-      const mesh = new three.Mesh(geo, mat);
-      mesh.position.set(s.position[0], s.position[1], s.position[2]);
-      mesh.rotation.y = s.rotationY;
-      mesh.name = s.id;
-      group.add(mesh);
+    if (first) {
+      const saved = poseRef?.current ?? null;
+      const v = poseFor(e, saved?.preset ?? preset, saved?.wallId ?? wallId);
+      if (saved) { applyPose(e, saved, v?.near ?? 0.05, Math.max(v?.far ?? 100, 100), false); e.pristine = false; }
+      else if (v) applyPose(e, poseToSaved(v), v.near, v.far, false);
     }
-    c.render();
+    e.requestRender();
     if (captureRef) {
-      const canvas = c.renderer.domElement;
       captureRef.current = () => {
-        c.render();
-        const url = canvas.toDataURL('image/png');
+        if (e.lost) return null;
+        updateHidden(e);
+        e.renderer.render(e.world, e.cam);
+        const url = e.canvas.toDataURL('image/png');
         return url.startsWith('data:image/png') ? { png: dataUrlBytes(url), digest } : null;
       };
     }
-  }, [specs, mode, flagged, selected, captureRef, digest]);
+    // `preset`/`wallId` : lus au premier passage seulement (ensuite pilotés par `goTo`).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [batches, conflictEdges, jointEdges, geo, axes, occ, mode, gen, captureRef, digest]);
 
-  // Sans WebGL (ou démonté) : aucune capture possible, jamais d'image de remplacement.
+  // Contour de sélection (forme, pas seulement couleur).
+  useEffect(() => {
+    const e = eng.current;
+    if (mode !== 'webgl' || !e || e.lost) return;
+    const b = selected ? bodyOf(geo, selected) : null;
+    setOutline(e, b ? prismEdges(b) : null);
+    e.requestRender();
+  }, [selected, geo, mode, gen, batches]);
+
+  // Sans WebGL (ou démonté, ou contexte perdu) : aucune capture possible, jamais d'image de remplacement.
   useEffect(() => {
     if (!captureRef) return;
-    if (mode !== 'webgl') captureRef.current = null;
+    if (mode !== 'webgl' || lost) captureRef.current = null;
     return () => { captureRef.current = null; };
-  }, [mode, captureRef]);
+  }, [mode, lost, captureRef]);
 
-  const modules = specs.filter((s) => s.kind === 'module');
+  const goTo = (p: ViewPreset, wall: string | null = wallId) => {
+    const e = eng.current;
+    const w = p === 'elevation' ? (wall ?? axes[0]?.wallId ?? null) : wall;
+    setPreset(p);
+    setWallId(w);
+    if (!e) return;
+    const v = poseFor(e, p, w);
+    if (!v) return;
+    applyPose(e, poseToSaved(v), v.near, v.far, !reducedMotion());
+    e.pristine = true;
+    if (poseRef) poseRef.current = poseToSaved(v);
+    e.requestRender();
+  };
+
+  /** Cadre le module sélectionné dans la direction de vue courante (même projection). */
+  const frameSelection = () => {
+    const e = eng.current;
+    const b = selected ? bodyOf(geo, selected) : null;
+    if (!e || !b) return;
+    const xs = b.polygon.map((p) => p.x);
+    const ys = b.polygon.map((p) => p.y);
+    const corners = boxCorners({ x: Math.min(...xs) - 300, y: Math.min(...ys) - 300, z: b.z0 }, { x: Math.max(...xs) + 300, y: Math.max(...ys) + 300, z: b.z1 + 100 });
+    const d = e.cam.position.clone().sub(e.controls.target);
+    const dir: V3 = e.view.preset === 'top' ? PRESET_DIRECTIONS.top : [d.x, d.y, d.z];
+    const ortho = isOrtho(e.cam);
+    const v = frameCorners(corners, dir, ortho ? 'orthographic' : 'perspective', frameOpts(e), e.view.preset);
+    applyPose(e, { ...poseToSaved(v), wallId: e.view.wallId }, ortho ? v.near : 0.05, ortho ? v.far : 100, !reducedMotion());
+    e.pristine = false;
+    if (poseRef) poseRef.current = { ...poseToSaved(v), wallId: e.view.wallId };
+    e.requestRender();
+  };
+
+  /** Clavier sur la vue : flèches = tourner (ou déplacer en dessus/élévation), + / − = zoomer, Origine = recadrer. */
+  const onKey = (ev: ReactKeyboardEvent) => {
+    const e = eng.current;
+    if (!e) return;
+    const c = e.controls;
+    const rot = c.enableRotate;
+    const k = ev.key;
+    if (k === 'Home') { ev.preventDefault(); goTo(preset); return; }
+    if (k === 'ArrowLeft') { if (rot) c.rotateLeft(0.2); else c.pan(40, 0); }
+    else if (k === 'ArrowRight') { if (rot) c.rotateLeft(-0.2); else c.pan(-40, 0); }
+    else if (k === 'ArrowUp') { if (rot) c.rotateUp(0.12); else c.pan(0, 40); }
+    else if (k === 'ArrowDown') { if (rot) c.rotateUp(-0.12); else c.pan(0, -40); }
+    else if (k === '+' || k === '=') c.dollyIn(1.2);
+    else if (k === '-' || k === '_') c.dollyOut(1.2);
+    else return;
+    ev.preventDefault();
+    e.pristine = false;
+    e.anim = null;
+    c.update();
+    if (poseRef) poseRef.current = currentPose(e);
+    e.requestRender();
+  };
+
+  const axoView = useMemo(() => {
+    if (mode !== 'fallback' && !lost) return null;
+    const th = Math.PI / 4 + (axo % 4) * (Math.PI / 2);
+    const c = geo.bounds ? { x: (geo.bounds.min.x + geo.bounds.max.x) / 2, y: (geo.bounds.min.y + geo.bounds.max.y) / 2 } : { x: 0, y: 0 };
+    // Observateur de l'axonométrie (loin, côté y' négatif, élévation tan = 0,5 comme sa projection sy = −y'/2 − z) :
+    // mêmes règles de murs masqués qu'en maison de poupée, occultation des murs rentrants comprise.
+    const pos: V3 = [(c.x - Math.sin(th) * 50_000) / 1000, 25, -(c.y - Math.cos(th) * 50_000) / 1000];
+    return axonometricView(geo, axo, hiddenWalls(axes, { position: pos, target: [c.x / 1000, 0, -c.y / 1000], preset: 'dollhouse' }, c, occ));
+  }, [mode, lost, geo, axes, occ, axo]);
+
+  const meshesAttr = JSON.stringify(marks.map(({ id, x, y, z, ry }) => ({ id, x, y, z, ry })));
+  const elevWall = preset === 'elevation' ? (wallId ?? axes[0]?.wallId ?? null) : null;
   return (
-    <section className="panel space-y-2" aria-labelledby="v3d-h" data-testid="studio3d" data-render={mode} data-scene-digest={digest}
-      data-meshes={JSON.stringify(modules.map((s) => ({ id: s.id, x: s.position[0], y: s.position[1], z: s.position[2], ry: s.rotationY })))}>
-      <h2 id="v3d-h" className="text-sm font-semibold">Vue 3D (même scène que le plan)</h2>
-      <p className="text-[11px] text-ko-muted">Volumes génériques, couleurs indicatives : ni rendu photoréaliste, ni matière, ni validation. Rotation : glisser ; zoom : molette.
-        {scene.unplaced.length > 0 && <> {scene.unplaced.length} élément(s) non représenté(s) faute de position ou de dimension connue (jamais supposées).</>}</p>
+    <section className="panel flex h-full min-h-0 flex-col gap-2" aria-labelledby="v3d-h" data-testid="studio3d" data-render={mode} data-scene-digest={digest}
+      data-meshes={meshesAttr} data-preset={preset} data-tier={tier} data-context={lost ? 'lost' : 'ok'} data-hidden-walls={hidden.join(',')}>
+      <div className="flex flex-wrap items-center gap-2">
+        {onShowPlan && (
+          <button type="button" onClick={onShowPlan} data-testid="view3d-plan"
+            className="ko-target inline-flex items-center gap-1 rounded-lg border border-ko-sand bg-ko-surface px-2 text-sm text-ko-ink hover:bg-ko-sand-soft lg:hidden">
+            <ArrowLeft size={18} aria-hidden="true" />Plan 2D
+          </button>
+        )}
+        <h2 id="v3d-h" className="mr-auto text-sm font-semibold max-sm:sr-only">Vue 3D <span className="font-normal text-ko-muted">(même scène que le plan)</span></h2>
+        {mode === 'webgl' && (
+          <div role="group" aria-label="Point de vue 3D" className="flex flex-wrap items-center gap-1" data-testid="view3d-presets">
+            {PRESETS.map(({ id, label, short, Icon }) => (
+              <button key={id} type="button" aria-pressed={preset === id} title={label} onClick={() => goTo(id)} data-testid={`view3d-${id}`}
+                className={`ko-target inline-flex items-center justify-center gap-1 rounded-lg border px-2 text-sm ${preset === id ? 'border-ko-ink bg-ko-ink text-ko-surface' : 'border-ko-sand bg-ko-surface text-ko-ink hover:bg-ko-sand-soft'}`}>
+                <Icon size={18} aria-hidden="true" /><span className="max-md:sr-only">{short}</span>
+              </button>
+            ))}
+            {elevWall !== null && (
+              <label className="inline-flex items-center gap-1 text-sm">
+                <span className="sr-only">Mur en élévation</span>
+                <select className="ko-target rounded-lg border border-ko-sand bg-ko-surface px-2" value={elevWall} onChange={(ev) => goTo('elevation', ev.target.value)} data-testid="view3d-wall">
+                  {axes.map((a, i) => <option key={a.wallId} value={a.wallId}>Mur {i + 1}</option>)}
+                </select>
+              </label>
+            )}
+            <IconButton label="Cadrer la sélection" onClick={frameSelection} disabled={!selected} testId="view3d-frame" className="border border-ko-sand"><Focus size={18} aria-hidden="true" /></IconButton>
+          </div>
+        )}
+      </div>
+      <p className="text-[11px] text-ko-muted"><span className="max-sm:hidden">Volumes génériques, couleurs neutres : ni rendu photoréaliste, ni matière, ni validation. Glisser : tourner ; molette ou pincement : zoomer ; clic : sélectionner ; clavier : flèches, + et −.</span>
+        <span className="sm:hidden">Volumes génériques indicatifs, sans validation. Glisser : tourner ; pincer : zoomer ; toucher : sélectionner.</span>
+        {scene.unplaced.length > 0 && <> {scene.unplaced.length} élément(s) non représenté(s) faute de position ou de dimension connue (jamais supposées).</>}
+        {geo.markers.length > 0 && <> {geo.markers.length} ouverture(s) sans hauteur ou allège connue : repère « à vérifier », aucun trou supposé.</>}
+        {mode === 'webgl' && tier > 0 && <> Qualité d’affichage réduite automatiquement ({TIERS[tier].label}) pour rester fluide.</>}</p>
       {mode === 'loading' && <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p>}
+      {lost && <p role="status" className="rounded-lg border border-ko-sand bg-ko-warning-soft px-3 py-2 text-sm text-ko-warning" data-testid="studio3d-lost">Vue 3D interrompue — votre projet est intact. Elle reprend automatiquement ; le plan 2D reste utilisable.</p>}
       {mode === 'fallback' && <p role="status" className="text-xs text-ko-warning" data-testid="studio3d-fallback">{reason}</p>}
-      <div ref={host} className="w-full overflow-hidden rounded" />
+      <div className={`relative min-h-[200px] w-full sm:min-h-[220px] ${mode === 'fallback' ? 'hidden' : 'flex-1'}`}>
+        {/* Contexte perdu : canevas masqué (Chromium y dessine une image cassée), axonométrie SVG de la même géométrie à la place. */}
+        <div ref={host} tabIndex={mode === 'webgl' ? 0 : -1} onKeyDown={onKey} role={mode === 'webgl' ? 'group' : undefined}
+          aria-label={mode === 'webgl' ? 'Vue 3D : flèches pour tourner, plus et moins pour zoomer, Origine pour recadrer' : undefined}
+          className={`absolute inset-0 overflow-hidden rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-ko-focus ${lost ? 'invisible' : ''}`} />
+        {lost && axoView && (
+          <div className="absolute inset-0 overflow-auto rounded-lg">
+            <AxoFallback view={axoView} angle={axo} onRotate={(d) => setAxo((a) => (a + d + 4) % 4)}
+              caption="Vue indicative pendant l’interruption, même géométrie que la 3D ; la 3D reprend automatiquement." fill />
+          </div>
+        )}
+      </div>
+      {mode === 'fallback' && axoView && <AxoFallback view={axoView} angle={axo} onRotate={(d) => setAxo((a) => (a + d + 4) % 4)}
+        caption="Vue indicative sans WebGL, même géométrie que la 3D ; murs face à l’observateur masqués." />}
       <details className="text-xs" open={mode === 'fallback'}>
-        <summary className="min-h-[44px] cursor-pointer py-2.5 leading-6">Description textuelle de la vue 3D ({modules.length} module(s))</summary>
+        <summary className="min-h-[44px] cursor-pointer py-2.5 leading-6">Description textuelle de la vue 3D ({scene.modules.length} module(s))</summary>
         <ul className="mt-1 space-y-0.5" data-testid="studio3d-list">
-          {modules.map((s) => (
-            <li key={s.id}>
-              {s.id} : {Math.round(s.size[0] * 1000)} × {Math.round(s.size[2] * 1000)} × {Math.round(s.size[1] * 1000)} mm, centre ({Math.round(s.position[0] * 1000)} ; {Math.round(-s.position[2] * 1000)}) mm, haut à {Math.round((s.position[1] + s.size[1] / 2) * 1000)} mm
-              {flagged.get(s.id) === 'FAIL' ? ' — en conflit' : ''}
+          {scene.modules.map((m, i) => (
+            <li key={m.id} data-selected={m.id === selected ? 'true' : undefined}>
+              {m.id === selected ? <strong>{m.id} (sélectionné)</strong> : m.id} : {Math.round(m.widthMm)} × {Math.round(m.depthMm)} × {Math.round(m.zMax - m.zMin)} mm, centre ({Math.round(marks[i]!.cx)} ; {Math.round(marks[i]!.cy)}) mm, haut à {Math.round(m.zMax)} mm
+              {flagged.get(m.id) === 'FAIL' ? ' — en conflit' : ''}
             </li>
           ))}
         </ul>
       </details>
     </section>
   );
+}
+
+/** Repli sans WebGL : faces triées (peintre), ombrage par orientation, rotation par quart de tour. */
+function AxoFallback({ view, angle, onRotate, caption, fill = false }: { view: ReturnType<typeof axonometricView>; angle: number; onRotate: (d: number) => void; caption: string; fill?: boolean }) {
+  const [x, y, w, h] = view.viewBox;
+  const shade = (color: number, s: number) => {
+    const k = 1 - s * 0.35;
+    return `rgb(${Math.round(((color >> 16) & 255) * k)},${Math.round(((color >> 8) & 255) * k)},${Math.round((color & 255) * k)})`;
+  };
+  const stroke = `#${materialFor(NEUTRAL_APPEARANCE, 'appliance').color.toString(16).padStart(6, '0')}`;
+  return (
+    <figure className={`m-0 ${fill ? 'flex h-full flex-col gap-1' : 'space-y-1'}`} data-testid="studio3d-axo" data-angle={angle}>
+      <svg viewBox={`${x} ${y} ${w} ${h}`} role="img" aria-label={`Vue axonométrique indicative, non cotée, orientation ${angle + 1} sur 4 : les cotes du plan font foi`}
+        className={`${fill ? 'min-h-0 w-full flex-1' : 'h-auto max-h-[60vh] w-full'} rounded-lg`} style={{ background: `#${BACKGROUND_3D.toString(16).padStart(6, '0')}` }}>
+        {view.faces.map((f) => (
+          <polygon key={f.key} points={f.points.map((p) => `${p.x},${p.y}`).join(' ')} data-owner={f.ownerId}
+            fill={shade(materialFor(NEUTRAL_APPEARANCE, f.slot).color, f.shade)} stroke={stroke} strokeOpacity={0.45} strokeWidth={Math.max(w, h) / 900} strokeLinejoin="round" />
+        ))}
+      </svg>
+      <figcaption className="flex items-center gap-1 text-xs text-ko-muted">
+        <IconButton label="Tourner la vue vers la gauche" onClick={() => onRotate(-1)} testId="axo-left" className="border border-ko-sand"><RotateCcw size={18} aria-hidden="true" /></IconButton>
+        <IconButton label="Tourner la vue vers la droite" onClick={() => onRotate(1)} testId="axo-right" className="border border-ko-sand"><RotateCw size={18} aria-hidden="true" /></IconButton>
+        <span>{caption}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Crochets de recette (`?verif3d=1` uniquement) :
+ * - `mask(id, région, mm/px)` : rendu orthographique de dessus du SEUL volume du module, depuis les tampons affichés
+ *   (même transformation de groupe), relu en pixels → masque binaire (base64, 1 octet par pixel, ligne 0 = bas) ;
+ * - `project(id)` : position écran (px client) du centre du dessus du module, pour un clic de recette ;
+ * - `state()` : préréglage, palier, murs masqués, appels de dessin du dernier rendu.
+ */
+function verifHooks(e: Engine) {
+  const three = e.three;
+  return {
+    mask(ownerId: string, region: { minX: number; minY: number; maxX: number; maxY: number }, mmPerPx: number) {
+      const w = Math.round((region.maxX - region.minX) / mmPerPx);
+      const h = Math.round((region.maxY - region.minY) / mmPerPx);
+      const rt = new three.WebGLRenderTarget(w, h);
+      const ts = new three.Scene();
+      ts.background = new three.Color(0x000000);
+      const g = new three.Group();
+      g.rotation.copy(e.root.rotation);
+      g.scale.copy(e.root.scale);
+      ts.add(g);
+      const white = new three.MeshBasicMaterial({ color: 0xffffff });
+      const tmp: import('three').BufferGeometry[] = [];
+      for (const { mesh, batch } of e.meshes) {
+        if (batch.slot !== 'carcass') continue;
+        for (const r of batch.owners) {
+          if (r.ownerId !== ownerId) continue;
+          const bg = new three.BufferGeometry();
+          bg.setAttribute('position', mesh.geometry.getAttribute('position'));
+          bg.setDrawRange(r.firstTriangle * 3, r.triangleCount * 3);
+          tmp.push(bg);
+          g.add(new three.Mesh(bg, white));
+        }
+      }
+      const W = (w * mmPerPx) / 1000;
+      const H = (h * mmPerPx) / 1000;
+      const cx = (region.minX + (w * mmPerPx) / 2) / 1000;
+      const cy = (region.minY + (h * mmPerPx) / 2) / 1000;
+      const cam = new three.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 1, 100);
+      cam.up.set(0, 0, -1);
+      cam.position.set(cx, 50, -cy);
+      cam.lookAt(cx, 0, -cy);
+      cam.updateMatrixWorld();
+      const buf = new Uint8Array(w * h * 4);
+      e.renderer.setRenderTarget(rt);
+      e.renderer.render(ts, cam);
+      e.renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
+      e.renderer.setRenderTarget(null);
+      rt.dispose();
+      white.dispose();
+      tmp.forEach((x) => x.dispose());
+      const bits = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) bits[i] = buf[i * 4]! > 127 ? 1 : 0;
+      let s = '';
+      for (let i = 0; i < bits.length; i += 0x8000) s += String.fromCharCode(...bits.subarray(i, i + 0x8000));
+      e.requestRender();
+      return { w, h, bits: btoa(s), triangles: tmp.reduce((n, x) => n + x.drawRange.count / 3, 0) };
+    },
+    project(ownerId: string) {
+      const b = bodyOf(e.geo, ownerId);
+      if (!b) return null;
+      const cx = b.polygon.reduce((s, p) => s + p.x, 0) / b.polygon.length;
+      const cy = b.polygon.reduce((s, p) => s + p.y, 0) / b.polygon.length;
+      const top: Vec3 = { x: cx, y: cy, z: b.z1 };
+      const v = new three.Vector3(...toWorld(top)).project(e.cam);
+      const r = e.canvas.getBoundingClientRect();
+      return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+    },
+    state() {
+      const p = e.cam.position;
+      return {
+        preset: e.view.preset, wallId: e.view.wallId, projection: isOrtho(e.cam) ? 'orthographic' : 'perspective', position: [p.x, p.y, p.z],
+        tier: e.monitor.tier, lost: e.lost, calls: e.renderer.info.render.calls, triangles: e.renderer.info.render.triangles,
+        meshes: e.meshes.length, outline: e.outline !== null, hidden: updateHidden(e),
+      };
+    },
+  };
 }

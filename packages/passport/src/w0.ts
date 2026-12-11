@@ -13,7 +13,7 @@ import { canonicalJson, revisionIdOf, sha256Hex, valueOrNull } from '@kitchenos/
 import { GENERIC_CATALOG, variantById } from '@kitchenos/catalog';
 import { analyzeRoom } from '@kitchenos/rules';
 import type { ExteriorDimensions, ModuleSymbol, Scene } from '@kitchenos/layout';
-import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
+import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, openingSwingSymbols, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
 import type { Vec2 } from '@kitchenos/geometry';
 import { PDFDocument } from 'pdf-lib';
 import { renderPassportPdf } from './pdf';
@@ -121,7 +121,7 @@ export function exteriorDimsSvg(ext: ExteriorDimensions, fontMm: number): string
     const t = { x: ((d.x - d.y) / Math.SQRT2) * fontMm * 0.4, y: ((d.x + d.y) / Math.SQRT2) * fontMm * 0.4 };
     const cuts = [ch.segments[0]?.p0 ?? a, ...ch.segments.map((sg) => sg.p1)];
     out.push(`<g data-wall-id="${xml(ch.wallId)}" data-chain-role="${ch.role}" data-level="${ch.level}" data-total-mm="${r1(ch.totalMm)}">`);
-    out.push(`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}"/>`);
+    for (const [p, q] of ch.strokes) out.push(`<line data-role="dim-line" x1="${r1(p.x)}" y1="${r1(-p.y)}" x2="${r1(q.x)}" y2="${r1(-q.y)}"/>`);
     for (const [p, q] of ch.extensions) out.push(`<line x1="${r1(p.x)}" y1="${r1(-p.y)}" x2="${r1(q.x)}" y2="${r1(-q.y)}" stroke-width="${r1(fontMm * 0.04)}"/>`);
     for (const c of cuts) out.push(`<line x1="${r1(c.x - t.x)}" y1="${r1(-(c.y - t.y))}" x2="${r1(c.x + t.x)}" y2="${r1(-(c.y + t.y))}" stroke-width="${r1(fontMm * 0.12)}"/>`);
     for (const sg of ch.segments) {
@@ -167,6 +167,8 @@ export function planSvg(scene: Scene, revisionId: string, sceneDigest: string, t
     ...scene.walls.map((w) => `<line data-id="${xml(w.id)}" x1="${r1(w.a.x)}" y1="${r1(-w.a.y)}" x2="${r1(w.b.x)}" y2="${r1(-w.b.y)}"/>`),
     '</g>',
     ...scene.openings.map((o) => `<line data-id="${xml(o.id)}" x1="${r1(o.a.x)}" y1="${r1(-o.a.y)}" x2="${r1(o.b.x)}" y2="${r1(-o.b.y)}" stroke="#1d4ed8" stroke-width="${r1(u * 0.3)}"/>`),
+    // Débattement (sens connu au relevé) : même source que R-LAY-005 ; fenêtre en pointillé.
+    ...openingSwingSymbols(scene).map((s) => `<g data-role="swing" data-for="${xml(s.openingId)}" fill="none" stroke="#1d4ed8" stroke-width="${r1(u * 0.07)}"${s.dashed ? ` stroke-dasharray="${r1(u / 4)} ${r1(u / 6)}"` : ''}><title>${xml(s.title)}</title><polyline points="${poly(s.arc)}"/><line x1="${r1(s.leaf[0].x)}" y1="${r1(-s.leaf[0].y)}" x2="${r1(s.leaf[1].x)}" y2="${r1(-s.leaf[1].y)}"/></g>`),
     ...scene.obstacles.map((o) => `<polygon data-id="${xml(o.id)}" points="${poly(o.footprint)}" fill="#fde68a" stroke="#a16207" stroke-width="${r1(u * 0.08)}"/>`),
     ...scene.modules.map((m) => {
       return [

@@ -18,7 +18,7 @@ import { GENERIC_CATALOG, moduleFromVariant, variantById } from '@kitchenos/cata
 import type { CatalogVariant } from '@kitchenos/catalog';
 import type { Vec2 } from '@kitchenos/geometry';
 import { add, scale, vec } from '@kitchenos/geometry';
-import { buildScene, DIM_SIDES, exteriorDimensions, exteriorOptions, footprint, moduleClearances, placeOnWall, planSymbols, poseForClearance, sceneDigest, snapPose } from '@kitchenos/layout';
+import { buildScene, DIM_SIDES, exteriorDimensions, exteriorOptions, footprint, moduleClearances, openingSwingSymbols, placeOnWall, planSymbols, poseForClearance, sceneDigest, snapPose } from '@kitchenos/layout';
 import type { Clearance, DimSide, Scene, SnapCandidate } from '@kitchenos/layout';
 import { analyzeRoom, evaluateProject, summarize } from '@kitchenos/rules';
 import type { RuleResult } from '@kitchenos/rules';
@@ -32,7 +32,7 @@ import { newLocalId, nowIso } from '../lib/ids';
 import { downloadBytes } from '../lib/download';
 import { headRevision } from '../lib/workspace';
 import { arrowDeg, clearanceDone, clearanceLabel, fmtDim, SIDE_ROLE, targetLabel } from '../lib/dims-view';
-import type { Capture3D } from './Studio3D';
+import type { Capture3D, SavedPose } from './Studio3D';
 import { useProject } from '../lib/use-project';
 import { MeasuredInput } from './MeasuredInput';
 import { PhaseGuard, SyncBar } from './Shell';
@@ -132,6 +132,8 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
   const [panelOpen, setPanelOpen] = useState(true);
   const [busy, setBusy] = useState(false);
   const capture = useRef<Capture3D | null>(null);
+  /** Point de vue 3D conservé entre deux affichages de la vue (projet et sélection, eux, sont l’état du Studio). */
+  const pose3d = useRef<SavedPose | null>(null);
   useEffect(() => {
     setShow3d(window.localStorage.getItem(VIEW_KEY) === '1');
     setSnapOn(window.localStorage.getItem(SNAP_KEY) !== '0');
@@ -255,7 +257,7 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
       )}
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section aria-label="Espace de travail" data-testid="studio-workspace"
-          className={`relative grid min-h-[280px] flex-1 gap-3 p-2 sm:p-3 ${show3d ? 'grid-rows-2 lg:grid-cols-2 lg:grid-rows-1' : ''}`}>
+          className={`relative grid min-h-[280px] flex-1 gap-3 p-2 sm:p-3 ${show3d ? 'lg:grid-cols-2' : ''}`}>
           <p role="status" aria-live="polite" data-testid="studio-message"
             className="pointer-events-none absolute left-1/2 top-[64px] z-10 sm:top-5 max-w-[min(90%,560px)] -translate-x-1/2 rounded-full border border-ko-sand bg-ko-surface px-4 py-1.5 text-center text-sm text-ko-ink empty:hidden">{msg}</p>
           <StudioPlan scene={scene} digest={digest} content={shown} frames={frames} flagged={flagged} selected={selected} preview={preview} snapOn={snapOn} onToggleSnap={toggleSnap}
@@ -280,8 +282,8 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
               return true;
             }} />
           {show3d && (
-            <div className="min-h-0 overflow-auto">
-              <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} captureRef={capture} />
+            <div className="flex min-h-0 flex-col overflow-auto">
+              <Studio3D scene={scene} digest={digest} flagged={flagged} selected={selected} onSelect={setSelected} onShowPlan={toggle3d} captureRef={capture} poseRef={pose3d} />
             </div>
           )}
         </section>
@@ -404,6 +406,8 @@ function StudioPlan(props: {
   onKey: (e: React.KeyboardEvent) => boolean;
 }) {
   const { scene, content, frames, flagged, selected, preview } = props;
+  // Débattement des ouvertures : même source que la règle R-LAY-005 (P3a2), sens connu seulement.
+  const swings = useMemo(() => openingSwingSymbols(scene), [scene]);
   const svg = useRef<SVGSVGElement | null>(null);
   /** Ancrage du geste : centre et pointeur au départ ; la pose est recalculée depuis l'ancrage à chaque pas (aucun cumul). */
   const dragRef = useRef<{ id: string; start: Vec2; centre: Vec2; m: PlacedModule; pose: Pose | null; snap: SnapCandidate | null } | null>(null);
@@ -430,7 +434,16 @@ function StudioPlan(props: {
   const maxY = pts.length ? Math.max(...ys) : 3000;
   // Cadrage : la pièce entière tient dans la zone en laissant des marges écran aux commandes flottantes (coins haut et bas),
   // quelle que soit la taille de la zone (mesurée) ; zoom et décalage sont de l'affichage seulement (aucune commande).
-  const frameRef = useRef<HTMLElement | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  // < 640 px : commandes dans une barre sous le plan (jamais au-dessus des cotes) → marges de cadrage réduites.
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const on = () => setWide(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const [box, setBox] = useState({ w: 800, h: 600 });
   useLayoutEffect(() => {
     const el = frameRef.current;
@@ -449,8 +462,8 @@ function StudioPlan(props: {
   });
   const rw = Math.max(maxX - minX, 500);
   const rh = Math.max(maxY - minY, 500);
-  const mx = Math.min(28, box.w * 0.08);
-  const my = Math.min(64, box.h * 0.2);
+  const mx = wide ? Math.min(28, box.w * 0.08) : 8;
+  const my = wide ? Math.min(64, box.h * 0.2) : 8;
   const sRoom = Math.max(1e-6, Math.min((box.w - 2 * mx) / rw, (box.h - 2 * my) / rh));
   // Cadrage avec le calque : marges écran mesurées au cadrage de la pièce (tailles d'annotation constantes en pixels).
   const extFit = useMemo(() => (extOn ? exteriorDimensions(scene, exteriorOptions((14 * EXT_SCALE) / sRoom)) : null), [extOn, scene, sRoom]);
@@ -525,9 +538,11 @@ function StudioPlan(props: {
   const area = scene.traceStatus === 'closed' && scene.walls.length > 2 ? scene.walls.map((w) => w.a) : null;
   const ext = useMemo(() => (extOn ? exteriorDimensions(scene, exteriorOptions(unit * EXT_SCALE)) : null), [extOn, scene, unit]);
   const pill = 'flex items-center gap-1 rounded-full border border-ko-sand bg-ko-surface px-1 text-sm text-ko-ink';
+  // Écran étroit (< lg) : plan et 3D ne tiennent pas ensemble ; la 3D prend toute la zone et propose « Plan 2D » pour revenir.
   return (
-    <figure ref={frameRef} className="relative m-0 min-h-[240px] overflow-hidden rounded-ko border border-ko-sand" style={{ background: PLAN.background }} data-testid="plan-region">
+    <figure className={`relative m-0 flex min-h-[240px] flex-col overflow-hidden rounded-ko border border-ko-sand ${props.show3d ? 'max-lg:hidden' : ''}`} style={{ background: PLAN.background }} data-testid="plan-region">
       <figcaption className="sr-only">Plan d’implantation (vue de dessus)</figcaption>
+      <div ref={frameRef} className="relative min-h-0 flex-1" data-testid="plan-area">
       <svg ref={svg} data-testid="studio-plan" data-scene-digest={props.digest} data-snap={props.snap ? `${props.snap.kind}:${props.snap.ref}` : ''} data-zoom={view.zoom} role="group" tabIndex={0}
         aria-label={`Plan d’implantation : ${scene.modules.length} module(s)${flagged.size ? `, ${[...flagged.values()].filter((x) => x === 'FAIL').length} en conflit` : ''}`}
         viewBox={viewBox} className="absolute inset-0 h-full w-full touch-none"
@@ -561,6 +576,14 @@ function StudioPlan(props: {
         {scene.walls.map((w) => <line key={w.id} x1={w.a.x} y1={-w.a.y} x2={w.b.x} y2={-w.b.y} stroke={PLAN.wall} strokeWidth={unit * 0.24} strokeLinecap="round" />)}
         {scene.openings.map((o) => (
           <g key={o.id}><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke={PLAN.background} strokeWidth={unit * 0.8} /><line x1={o.a.x} y1={-o.a.y} x2={o.b.x} y2={-o.b.y} stroke={PLAN.opening} strokeWidth={unit * 0.28} /></g>
+        ))}
+        {swings.map((sw) => (
+          <g key={`swing-${sw.openingId}`} data-testid={`swing-${sw.openingId}`} data-side={sw.side} fill="none" stroke={PLAN.opening} strokeWidth={unit * 0.07}
+            strokeDasharray={sw.dashed ? `${unit / 4} ${unit / 6}` : undefined} pointerEvents="none">
+            <title>{sw.title}</title>
+            <polyline points={poly(sw.arc)} />
+            <line x1={sw.leaf[0].x} y1={-sw.leaf[0].y} x2={sw.leaf[1].x} y2={-sw.leaf[1].y} strokeWidth={unit * 0.1} />
+          </g>
         ))}
         {scene.obstacles.map((o) => <polygon key={o.id} points={poly(o.footprint)} fill={PLAN.obstacleFill} stroke={PLAN.obstacleStroke} strokeWidth={unit * 0.08}><title>{o.label} (élément fixe)</title></polygon>)}
         {ghosts.map((g) => <polygon key={g.key} points={poly(g.q)} fill={PLAN.ghostFill} fillOpacity={g.wall ? 0.5 : 0.8} stroke={PLAN.ghostStroke} strokeDasharray={`${unit / 3} ${unit / 5}`} strokeWidth={unit * 0.08} data-testid="ghost-module" />)}
@@ -641,26 +664,31 @@ function StudioPlan(props: {
           </div>
         </div>
       )}
+      </div>
 
-      <div className="absolute left-2 top-2 flex flex-wrap items-center gap-2 sm:left-3 sm:top-3">
-        <label className={`${pill} min-h-[44px] cursor-pointer px-3`}>
-          <input type="checkbox" checked={props.snapOn} onChange={props.onToggleSnap} data-testid="snap-toggle" />
-          <Magnet size={16} aria-hidden="true" />Aimantation
+      {/* < 640 px : barre statique sous le plan ; ≥ 640 px : `contents`, chaque groupe flotte dans son coin (z-10). */}
+      <div className="flex flex-wrap items-center gap-1 border-t border-ko-sand bg-ko-surface p-1 sm:contents" data-testid="plan-toolbar">
+      <div className="flex items-center gap-1 sm:absolute sm:left-3 sm:top-3 sm:z-10 sm:flex-wrap sm:gap-2">
+        <label className={`${pill} min-h-[44px] min-w-[44px] cursor-pointer px-1.5 sm:px-3`}>
+          <input type="checkbox" checked={props.snapOn} onChange={props.onToggleSnap} data-testid="snap-toggle" aria-label="Aimantation" />
+          <Magnet size={16} aria-hidden="true" /><span className="max-sm:sr-only">Aimantation</span>
         </label>
-        <label className={`${pill} min-h-[44px] cursor-pointer px-3`}>
+        <label className={`${pill} min-h-[44px] min-w-[44px] cursor-pointer px-1.5 sm:px-3`}>
           <input type="checkbox" checked={extOn} onChange={toggleExt} data-testid="ext-dims-toggle" aria-label="Cotes extérieures" />
-          <Ruler size={16} aria-hidden="true" /><span className="sm:hidden">Cotes</span><span className="hidden sm:inline">Cotes extérieures</span>
+          <Ruler size={16} aria-hidden="true" /><span className="max-sm:sr-only">Cotes extérieures</span>
         </label>
-        <span className="rounded-full bg-ko-surface/90 px-3 py-1 text-sm text-ko-muted empty:hidden" data-testid="snap-target" aria-live="polite">
+        {/* Mobile : retour d'aimantation en surimpression haute pendant le glissé seulement (transitoire) ; état désactivé lu par
+            le lecteur d'écran et visible sur la case décochée, sans masquer de cote. */}
+        <span className={`rounded-full bg-ko-surface/90 px-3 py-1 text-sm text-ko-muted empty:hidden max-sm:pointer-events-none max-sm:absolute max-sm:left-2 max-sm:top-2 ${props.snap ? '' : 'max-sm:sr-only'}`} data-testid="snap-target" aria-live="polite">
           {props.snap ? `Aimanté : ${SNAP_FR[props.snap.kind]}` : props.snapOn ? '' : 'Aimantation désactivée : position libre'}
         </span>
       </div>
 
-      <details className="group absolute right-2 top-2 sm:right-3 sm:top-3" data-testid="plan-help">
-        <summary className={`${pill} ko-target cursor-pointer list-none justify-center px-3 [&::-webkit-details-marker]:hidden`}>
+      <details className="group relative order-last sm:absolute sm:right-3 sm:top-3 sm:z-10" data-testid="plan-help">
+        <summary className={`${pill} ko-target cursor-pointer list-none justify-center px-2 sm:px-3 [&::-webkit-details-marker]:hidden`}>
           <CircleHelp size={18} aria-hidden="true" /><span className="hidden sm:inline">Aide</span><span className="sr-only sm:hidden">Aide du plan</span>
         </summary>
-        <div className="absolute right-0 z-20 mt-2 w-[min(86vw,360px)] space-y-2 rounded-ko border border-ko-sand bg-ko-surface p-3 text-sm text-ko-ink">
+        <div className="absolute bottom-full right-0 z-20 mb-2 w-[min(86vw,360px)] space-y-2 sm:bottom-auto sm:top-full sm:mb-0 sm:mt-2 rounded-ko border border-ko-sand bg-ko-surface p-3 text-sm text-ko-ink">
           <p><strong>Clavier</strong> : Tab = module suivant · flèches = 10 mm (Maj : 100 mm) · r / R = rotation ±90° · Suppr = retirer · Échap = désélectionner · Ctrl+Z / Ctrl+Maj+Z = annuler / rétablir · + / − / 0 = zoom, recentrer.</p>
           <p><strong>Lecture</strong> : cotes argile = distance libre (mm) du module sélectionné ou déplacé jusqu’au mur, au voisin ou à l’élément fixe le plus proche, arrondie vers le bas au dixième ; aucune cote sans cible (jamais 0 par défaut). Trait épais = façade. Pointillés = meuble haut. Triangle « ! » et contour rouge = conflit certain (chevauchement, hors pièce, élément fixe, baie) ; « ? » = à vérifier. Bleu pointillé = aperçu d’une proposition (non appliquée).</p>
           <p><strong>Cotes extérieures</strong> (à activer) : chaînes hors de la pièce, du mur vers l’extérieur — meubles bas, meubles hauts s’ils diffèrent, ouvertures, longueur du mur. Leur somme égale la longueur du mur ; « ≈ » = valeur non entière (exacte en infobulle). Symboles génériques : évier, plaque, hotte, LV (lave-vaisselle), F (four), R (réfrigérateur), tiroirs, angle, fileur — jamais une marque.</p>
@@ -668,18 +696,19 @@ function StudioPlan(props: {
         </div>
       </details>
 
-      <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3">
+      <div className="sm:absolute sm:bottom-3 sm:left-3 sm:z-10">
         <button type="button" aria-pressed={props.show3d} onClick={props.onToggle3d} data-testid="toggle-3d"
-          className={`${pill} ko-target px-3 font-semibold ${props.show3d ? 'border-ko-ink bg-ko-ink text-ko-surface' : ''}`}>
-          <Box size={18} aria-hidden="true" />Vue 3D
+          className={`${pill} ko-target px-1.5 font-semibold sm:px-3 ${props.show3d ? 'border-ko-ink bg-ko-ink text-ko-surface' : ''}`}>
+          <Box size={18} aria-hidden="true" /><span className="max-sm:sr-only">Vue </span>3D
         </button>
       </div>
 
-      <div role="group" aria-label="Zoom du plan" className={`${pill} absolute bottom-2 right-2 sm:bottom-3 sm:right-3`}>
+      <div role="group" aria-label="Zoom du plan" className={`${pill} ml-auto max-sm:px-0.5 sm:absolute sm:bottom-3 sm:right-3 sm:z-10`}>
         <IconButton label="Dézoomer" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={view.zoom <= ZOOM_MIN} testId="zoom-out"><Minus size={18} aria-hidden="true" /></IconButton>
-        <output className="min-w-[3.5rem] text-center tabular-nums" data-testid="zoom-level" aria-live="polite">{Math.round(view.zoom * 100)} %</output>
+        <output className="min-w-[3.5rem] text-center tabular-nums max-sm:sr-only" data-testid="zoom-level" aria-live="polite">{Math.round(view.zoom * 100)} %</output>
         <IconButton label="Zoomer" onClick={() => zoomBy(ZOOM_STEP)} disabled={view.zoom >= ZOOM_MAX} testId="zoom-in"><Plus size={18} aria-hidden="true" /></IconButton>
         <IconButton label="Recentrer le plan" onClick={fit} testId="zoom-fit"><Scan size={18} aria-hidden="true" /></IconButton>
+      </div>
       </div>
     </figure>
   );

@@ -17,6 +17,7 @@
     "test:evidence": "vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json",
     "build:web": "npm run build -w @kitchenos/web",
     "e2e": "playwright test --trace off",
+    "perf:3d": "playwright test -c playwright.perf.config.ts --trace off",
     "matrix": "node scripts/build-matrix.mjs",
     "verify": "node scripts/verify.mjs",
     "build:server": "node scripts/build-server.mjs",

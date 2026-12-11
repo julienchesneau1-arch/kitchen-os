@@ -1,0 +1,17 @@
+{
+  "pass": "P3a2",
+  "decision": "D-R11-49",
+  "requirement": "PRD-G3-06",
+  "environment": "Chromium headless + SwiftShader (WebGL logiciel), émulation, non représentatif d'un appareil physique ; scènes génériques sans texture ni décor",
+  "frozenDirs": [
+    "evidence/perf/p3a/baseline",
+    "evidence/perf/p3a/apres"
+  ],
+  "sha256": {
+    "evidence/perf/p3a/baseline/results.json": "1beb22f1fb5a14ec13b497d5747329773f06972ee2dd3dba053547098e43b65a",
+    "evidence/perf/p3a/baseline/playwright.json": "326fefea9f8606d5850060377ad3941dcf0230db7cb316e94ec6026802932166",
+    "evidence/perf/p3a/apres/results.json": "b91a03fe4c5099c632c081ef1080b63eab72efb3785cfd3bae5fe8a1c017cb32",
+    "evidence/perf/p3a/apres/playwright.json": "14d41692eb9f266de13e39eaada9c6f16830ce6f3e2c43ee941e7db38e6056f0",
+    "evidence/perf/p3a/apres/endurance.json": "cd3de9a320cf18794e411ce3b3108fd055f313fd3d66055dd9bb2a3ac430ae06"
+  }
+}

@@ -52,7 +52,7 @@ describe('plan W0 SVG et PDF : projection de la scène canonique (P3a1)', () => 
     }
   });
 
-  it('[PRD-G2-02][L7-PDF-01] PDF : échelle choisie cotes comprises, chaînes imprimées, légende de provenance', async () => {
+  it('[PRD-G2-02][PRD-G3-02][L7-PDF-01] PDF : échelle choisie cotes comprises, chaînes imprimées, légende de provenance', async () => {
     const box = { w: 841.89 - 80, h: 595.28 - 80 - 92 };
     for (const id of ['LIN', 'U', 'OBL'] as const) {
       const { c, scene } = sceneOf(id);
@@ -64,8 +64,13 @@ describe('plan W0 SVG et PDF : projection de la scène canonique (P3a1)', () => 
       const snapshot = await buildSnapshot({ projectId: 'proj-t', revision: 1, content: c, generatedAt: '2026-12-11T12:00:00.000Z' });
       const txt = pdfText(await renderPassportPdf(snapshot, c));
       const printed = new Set(txt);
-      // Chaque étiquette de cote est imprimée telle quelle (espaces fines → espace, « ≈ » → « ~ » en WinAnsi).
-      for (const ch of sc.ext.chains) for (const s of ch.segments) expect(printed.has(s.label.text.replace(/[  ]/g, ' ').replace('≈', '~')), `${id} ${s.label.text}`).toBe(true);
+      // Chaque étiquette de cote est imprimée telle quelle (espaces fines → espace) ; valeur non entière = « env. »,
+      // jamais « ~ » ni « ≈ » (absent des polices standard, ambigu avec « − » à l'écran — gate P3a1, PRD-G3-02).
+      for (const ch of sc.ext.chains) for (const s of ch.segments) {
+        expect(printed.has(s.label.text.replace(/[  ]/g, ' ')), `${id} ${s.label.text}`).toBe(true);
+        if (s.label.approx) expect(s.label.text, `${id} ${s.label.title}`).toMatch(/(^|: )env\. /);
+      }
+      expect(txt.filter((t) => /~|≈/.test(t)), id).toEqual([]);
       expect(txt.join('\n')).toContain('Cotes extérieures calculées depuis la scène');
       expect(txt.join('\n')).toContain('Les cotes du relevé font foi');
     }

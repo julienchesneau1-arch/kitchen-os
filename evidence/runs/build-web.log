@@ -1,5 +1,5 @@
 $ npm run build -w @kitchenos/web
-# exit=0 durée=3639 ms
+# exit=0 durée=5110 ms
 
 
 > @kitchenos/web@0.1.0 build
@@ -9,15 +9,15 @@ $ npm run build -w @kitchenos/web
 [32m[1m✓[22m[39m Running next.config.mjs took 14ms
 
 [37m[1m [22m[39m Creating an optimized production build ...
-[32m[1m✓[22m[39m Compiled successfully in 181ms
+[32m[1m✓[22m[39m Compiled successfully in 857ms
 [37m[1m [22m[39m Running TypeScript ...
-[37m[1m [22m[39m Finished TypeScript in 2.2s ...
+[37m[1m [22m[39m Finished TypeScript in 2.9s ...
 [37m[1m [22m[39m Collecting page data using 3 workers ...
 [37m[1m [22m[39m Generating static pages using 3 workers (0/12) ...
 [37m[1m [22m[39m Generating static pages using 3 workers (3/12) 
 [37m[1m [22m[39m Generating static pages using 3 workers (6/12) 
 [37m[1m [22m[39m Generating static pages using 3 workers (9/12) 
-[32m[1m✓[22m[39m Generating static pages using 3 workers (12/12) in 303ms
+[32m[1m✓[22m[39m Generating static pages using 3 workers (12/12) in 304ms
 [37m[1m [22m[39m Finalizing page optimization ...
 
 [4mRoute (app)[24m

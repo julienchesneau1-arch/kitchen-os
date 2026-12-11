@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const ledger = readFileSync(join(ROOT, 'docs/REUSE_LEDGER.md'), 'utf8');
+const notices = existsSync(join(ROOT, 'THIRD_PARTY_NOTICES.md')) ? readFileSync(join(ROOT, 'THIRD_PARTY_NOTICES.md'), 'utf8') : '';
 
 /** Lignes d'un tableau markdown dont l'en-tête commence par `firstHeader`. */
 const table = (src: string, firstHeader: string): string[][] => {
@@ -50,12 +51,17 @@ describe('registre de réutilisation', () => {
         const r = oss.get(c);
         if (!r) bad.push(`${dir} : concept ${c} absent du registre OSS`);
         else if (!r.verif.startsWith('VERIFIEE_CLONE') || !/^[0-9a-f]{40}$/.test(r.version)) bad.push(`${dir} : concept ${c} non lu au clone à SHA figé`);
-        else if (!['BENCHMARK', 'REJECT'].includes(r.decision)) bad.push(`${dir} : concept ${c} en ${r.decision}`);
+        else if (!['BENCHMARK', 'REJECT', 'REUSE'].includes(r.decision)) bad.push(`${dir} : concept ${c} en ${r.decision}`);
+        // Source dont du code est adapté (décision REUSE) : licence permissive obligatoire.
+        else if (r.decision === 'REUSE' && !PERMISSIVE.test(r.licence)) bad.push(`${dir} : source ${c} REUSE sous licence ${r.licence}`);
       }
-      // Code tiers adapté : SHA figé, licence permissive lue au clone, décision REUSE au registre.
+      // Code tiers adapté : au moins une source REUSE (SHA figé, licence permissive lue au clone), notice tierce présente.
       if (status === 'ADAPTED') {
-        const srcs = list(concepts).map((c) => oss.get(c));
-        if (!srcs.length || srcs.some((r) => !r || r.decision !== 'REUSE' || !PERMISSIVE.test(r.licence))) bad.push(`${dir} : ADAPTED sans source REUSE permissive`);
+        const srcs = list(concepts).map((c) => oss.get(c)).filter((r) => r?.decision === 'REUSE');
+        if (!srcs.length) bad.push(`${dir} : ADAPTED sans source REUSE permissive`);
+        for (const c of list(concepts).filter((x) => oss.get(x)?.decision === 'REUSE')) {
+          if (!notices.includes(oss.get(c)!.version)) bad.push(`${dir} : notice tierce absente pour ${c}`);
+        }
       }
     }
     expect(bad).toEqual([]);

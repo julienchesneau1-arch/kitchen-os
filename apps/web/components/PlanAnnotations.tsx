@@ -18,7 +18,7 @@ export function ExteriorDimsLayer({ ext, fontMm }: { ext: ExteriorDimensions; fo
         const cuts = [ch.segments[0]?.p0 ?? a, ...ch.segments.map((s) => s.p1)];
         return (
           <g key={`${ch.wallId}:${ch.role}`} data-testid={`ext-chain-${ch.wallId}-${ch.role}`} data-wall-id={ch.wallId} data-chain-role={ch.role} data-total-mm={ch.totalMm}>
-            <line x1={a.x} y1={-a.y} x2={b.x} y2={-b.y} />
+            {ch.strokes.map(([p, q], i) => <line key={`l${i}`} data-testid="ext-stroke" x1={p.x} y1={-p.y} x2={q.x} y2={-q.y} />)}
             {ch.extensions.map(([p, q], i) => <line key={`e${i}`} x1={p.x} y1={-p.y} x2={q.x} y2={-q.y} strokeWidth={fontMm * 0.04} stroke={PLAN.moduleStroke} />)}
             {cuts.map((c, i) => <line key={`t${i}`} x1={c.x - t.x} y1={-(c.y - t.y)} x2={c.x + t.x} y2={-(c.y + t.y)} strokeWidth={fontMm * 0.12} />)}
             {ch.segments.map((s, i) => (

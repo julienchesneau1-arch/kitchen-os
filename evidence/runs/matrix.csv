@@ -1,13 +1,13 @@
 id;source;lot;statut_exigence;proprietaire;resultat;nb_tests;preuve;note
-T01;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
+T01;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T02;PRD §7;L1;DECLARED;CTO;PASS;1;packages/geometry/test/geometry.test.ts (vitest);
 T03;PRD §7;L1;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest);
-T04;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
+T04;PRD §7;L1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/passport/test/passport.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T05;PRD §7;L1;DECLARED;CTO;PASS;3;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 T06;PRD §7;L1;DECLARED;Julien (seuils H-14);PASS;1;packages/rules/test/rules.test.ts (vitest);
 T07;PRD §7;L1;DECLARED;CTO;PASS;1;packages/rules/test/rules.test.ts (vitest);
 T08;PRD §7;L1/L3;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/layout-rules.test.ts (vitest);
-T09;PRD §7;L3;DECLARED;CTO;PASS;4;apps/web/lib/three-scene.test.ts (vitest) + packages/layout/test/layout.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
+T09;PRD §7;L3;DECLARED;CTO;PASS;5;packages/layout/test/layout.test.ts (vitest) + apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);
 T10;PRD §7;L4;DECLARED;CTO;NOT_RUN;0;;Matières/façades = L4
 T11;PRD §7;L3;DECLARED;CTO;PASS;2;apps/web/lib/studio-state.test.ts (vitest) + packages/catalog/test/catalog.test.ts (vitest);
 T12;PRD §7;L9;DECLARED;CTO;NOT_RUN;0;;Catalogue commercial = L9
@@ -53,7 +53,7 @@ M02-06;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/rules/test/rules.test.ts (v
 M02-07;Atelier 02;L3;DECLARED;Julien;PASS;1;packages/rules/test/layout-rules.test.ts (vitest);
 M02-08;Atelier 02;L3;DECLARED;Julien;PASS;3;apps/web/lib/studio-state.test.ts (vitest) + packages/rules/test/layout-rules.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
 M02-09;Atelier 02;L3;DECLARED;Julien;PASS;1;packages/rules/test/layout-rules.test.ts (vitest);
-M02-10;Atelier 02;L3;DECLARED;Julien;PASS;3;apps/web/lib/three-scene.test.ts (vitest) + packages/passport/test/coherence.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
+M02-10;Atelier 02;L3;DECLARED;Julien;PASS;3;packages/passport/test/coherence.test.ts (vitest) + apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
 M02-11;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/domain/test/discovery.test.ts (vitest);L2
 M02-12;Atelier 02;L2;DECLARED;Julien;PASS;1;packages/passport/test/dossier.test.ts (vitest);Partiel : déclaré vs inconnu dans le PDF (L1-PASS-01/03) · souhaits = L2
 M02-13;Atelier 02;L1;DECLARED;Julien;PASS;1;packages/passport/test/passport.test.ts (vitest);
@@ -114,7 +114,7 @@ PRD-P-05;V3 §2;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-P-06;V3 §2;L6;DECLARED;CTO;NOT_RUN;0;;
 PRD-S01;V3 §3;L2;DECLARED;CTO;PASS;3;apps/web/lib/sync.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-S02;V3 §3;L2;DECLARED;CTO;PASS;2;packages/domain/test/discovery.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
-PRD-S03;V3 §3;L2;DECLARED;CTO;PASS;6;packages/domain/test/discovery.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
+PRD-S03;V3 §3;L2;DECLARED;CTO;PASS;6;packages/domain/test/discovery.test.ts (vitest) + packages/passport/test/dossier.test.ts (vitest) + packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
 PRD-S04;V3 §3;L1;DECLARED;CTO;PASS;1;apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 PRD-S05;V3 §3;L3;DECLARED;CTO;PASS;9;apps/web/lib/studio-state.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium);
 PRD-S06;V3 §3;L4;DECLARED;CTO;NOT_RUN;0;;
@@ -248,7 +248,7 @@ V6-T01;PRD V6 §recette;P4;DECLARED;CTO;PARTIAL;1;apps/web/e2e/l1.spec.ts (playw
 V6-T02;PRD V6 §recette;P7;DECLARED;Julien;BLOCKED;0;;test humain non organisé · recrutement et consentement = Julien
 V6-T03;PRD V6 §recette;P1;DECLARED;CTO;PASS;5;packages/catalog/test/universal.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest);manquantes : L5-OR-05 · contradictoires : L5-CAT-06 (QUARANTINE, candidats conservés, aucun choix)
 V6-T04;PRD V6 §recette;P1;DECLARED;CTO;PARTIAL;3;packages/rules/test/oracles-r5.test.ts (vitest) + packages/rules/test/rules.test.ts (vitest);fixtures synthétiques + oracles R5 portés (L5-OR-01..10, zéro écart) · corpus humain BLOCKED
-V6-T05;PRD V6 §recette;P3;DECLARED;CTO;PASS;5;apps/web/lib/three-scene.test.ts (vitest) + packages/passport/test/coherence.test.ts (vitest) + packages/passport/test/w0.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
+V6-T05;PRD V6 §recette;P3;DECLARED;CTO;PASS;6;packages/passport/test/coherence.test.ts (vitest) + packages/passport/test/w0.test.ts (vitest) + apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V6-T06;PRD V6 §recette;P1;DECLARED;CTO;PASS;3;apps/web/lib/sync.test.ts (vitest) + apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l1.spec.ts (playwright:desktop-chromium);
 V6-T07;PRD V6 §recette;P3;DECLARED;CTO;NOT_RUN;0;;repli textuel présent dans le code mais jamais forcé en test · perte de contexte WebGL — P3 (PR5)
 V6-T08;PRD V6 §recette;P1;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest);
@@ -300,17 +300,17 @@ V8-S5;PRD V8 §5;P7;DECLARED;CTO;NOT_RUN;0;;qualification P7
 V8-S6;PRD V8 §6;P0;DECLARED;CTO;PARTIAL;2;tests/oss-register.test.ts (vitest) + tests/reuse-ledger.test.ts (vitest);OSS_REGISTER.csv produit et contrôlé · BASELINE_BENCHMARK — P7
 V9-S01;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;9;apps/web/lib/dims-view.test.ts (vitest) + apps/web/lib/studio-state.test.ts (vitest) + packages/layout/test/dimensions.test.ts (vitest) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);L6-DIM-01..06 (cotes exactes 4 côtés), L6-E2E-01 (approche, cote visible, adossement), L6-E2E-06 (largeur clavier + rechargement), L6-E2E-07 (mur oblique)
 V9-S02;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;1;packages/rules/test/row20.test.ts (vitest);L6-ROW-01 : 20 modules contigus, 40 tirages, aucune dérive ni superposition (mutation vérifiée)
-V9-S03;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;4;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest) + packages/layout/test/layout.test.ts (vitest) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);L5-OR-07 : fixture 87°, angle recalculé, adossé PASS, poussé → mesure = oracle analytique
+V9-S03;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;4;packages/layout/test/layout.test.ts (vitest) + packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);L5-OR-07 : fixture 87°, angle recalculé, adossé PASS, poussé → mesure = oracle analytique
 V9-S04;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/geometry/test/geometry.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest);L5-OR-04 : contact PASS · 0–1 mm UNKNOWN « à vérifier » (H-12, D-R11-13) · 2 mm FAIL
 V9-S05;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/rules/test/layout-rules.test.ts (vitest) + packages/rules/test/oracles-r5.test.ts (vitest);L5-OR-09 : tiroir exact, porte en quarts de disque, charnière inconnue UNKNOWN, hors hauteur PASS (D-R11-14)
 V9-S06;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;10;apps/web/lib/studio-session.test.ts (vitest) + packages/layout/test/snap-cycles.test.ts (vitest) + packages/layout/test/snap.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V9-S07;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;2;apps/web/lib/studio-session.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V9-S08;PRD V9 SCENARIOS;P3;DECLARED;CTO;PARTIAL;2;packages/passport/test/coherence.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09;PRD V9 SCENARIOS;P3;DECLARED;CTO;NOT_RUN;0;;P3 (PR5)
-V9-S10;PRD V9 SCENARIOS;P2;DECLARED;CTO;PARTIAL;2;apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);glisser, clavier et tactile émulé testés (L6-E2E-01/05) · perte de contexte WebGL — P3a
-V9-S11;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/catalog/test/catalog.test.ts (vitest) + packages/assist/test/assist.test.ts (vitest);
+V9-S10;PRD V9 SCENARIOS;P2;DECLARED;CTO;PARTIAL;4;apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);glisser, clavier et tactile émulé testés (L6-E2E-01/05) · perte de contexte WebGL testée en P3a2 (projet, empreinte et sélection intacts, axonométrie pendant l'interruption, reprise automatique) · tactile et GPU sur appareils réels : PRD-G2-04 BLOCKED
+V9-S11;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/assist/test/assist.test.ts (vitest) + packages/catalog/test/catalog.test.ts (vitest);
 V9-S12;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;1;packages/rules/test/catalog-r9.test.ts (vitest);L5-CAT-11 : R-LAY-012 UNKNOWN blocks_technical_export, exploration libre
-V9-S13;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/rules/test/layout-rules.test.ts (vitest) + packages/passport/test/reentry.test.ts (vitest);
+V9-S13;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/passport/test/reentry.test.ts (vitest) + packages/rules/test/layout-rules.test.ts (vitest);
 V9-S14;PRD V9 SCENARIOS;P6;DECLARED;CTO;PASS;4;packages/passport/test/w0.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
 V9-S15;PRD V9 SCENARIOS;P4;DECLARED;Julien;BLOCKED;0;;test humain non organisé
 V9-S16;PRD V9 SCENARIOS;P6;DECLARED;CTO;PASS;2;packages/server/test/api.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium);
@@ -343,7 +343,7 @@ V11-UX03;PRD V11 §recette;P4;DECLARED;CTO;NOT_RUN;0;;P4
 V11-UX04;PRD V11 §recette;P4;DECLARED;CTO;NOT_RUN;0;;P4
 V11-UX05;PRD V11 §recette;P4;DECLARED;CTO;NOT_RUN;0;;P4
 V11-UX06;PRD V11 §recette;P4;DECLARED;CTO;PARTIAL;24;apps/web/lib/tokens.test.ts (vitest) + apps/web/e2e/l2-quality.spec.ts (playwright:desktop-chromium);écrans L2/L3 contrôlés · jetons « Maison vivante » AA calculés (L6-UX-06) · Studio : cibles ≥ 44 px en 390 (L6-UX-02), conflit icône + texte (L6-UX-04), reduced-motion (L6-UX-03) · nouveaux écrans V11 — P4 · tactile réel non testé
-V11-UX07;PRD V11 §recette;P3;DECLARED;CTO;NOT_RUN;0;;perte WebGL non simulée — P3
+V11-UX07;PRD V11 §recette;P3;DECLARED;CTO;PASS;2;apps/web/lib/scene3d/camera.test.ts (vitest) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);perte WebGL non simulée — P3
 V11-UX08;PRD V11 §recette;P2;DECLARED;CTO;PARTIAL;3;apps/web/lib/workspace.test.ts (vitest) + apps/web/e2e/l2.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);sauvegarde locale réelle : erreur de stockage visible + téléchargement de secours (L6-SAVE-01, L6-E2E-03) · écrans V11 — P4
 V11-UX09;PRD V11 §recette;P1;DECLARED;CTO;PASS;4;tests/architecture.test.ts (vitest) + apps/web/e2e/bundle-scan.spec.ts (playwright:desktop-chromium);L5-BUNDLE-01/02 (BUNDLE-02 NOT_RUN si la liste privée hors Git est absente)
 V11-UX10;PRD V11 §recette;P6;DECLARED;CTO;NOT_RUN;0;;annuaire absent — P6 · règle ADR-004
@@ -361,10 +361,16 @@ R9-CAT09;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/un
 R9-CAT10;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/catalog-staging/test/staging.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT11;R9 catalogue §tests;P7;DECLARED;Julien;BLOCKED;0;;projets réels non autorisés
 PRD-G2-01;Julien 11/12 gate P2;P3;DECLARED;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);corrigé P3a1 (E2E 390 px) · appareils physiques = PRD-G2-04
-PRD-G2-02;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;12;packages/layout/test/exterior-dims.test.ts (vitest) + packages/layout/test/implantations.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);chaînes, somme exacte, « ≈ » et rendus Studio / W0 / PDF testés · conventions de niveaux à valider par des concepteurs (D-R11-33) · en 390 px les chaînes basses passent sous les commandes flottantes · lignes croisées aux angles rentrants
-PRD-G2-03;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;6;packages/layout/test/implantations.test.ts (vitest) + packages/layout/test/symbols.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);évier, plaque, hotte, LV / F / R, tiroirs, angle, fileur testés (Studio, W0, PDF) · sens d'ouverture des portes non dessiné : charnière absente du modèle, rien n'est inventé · lecture par des concepteurs NOT_RUN
+PRD-G2-02;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;12;packages/layout/test/exterior-dims.test.ts (vitest) + packages/layout/test/implantations.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);chaînes, somme exacte, « ≈ » et rendus Studio / W0 / PDF testés · conventions de niveaux à valider par des concepteurs (D-R11-33) · recouvrement mobile et croisements aux angles rentrants corrigés en P3a2 (PRD-G3-03)
+PRD-G2-03;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;6;packages/layout/test/implantations.test.ts (vitest) + packages/layout/test/symbols.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);évier, plaque, hotte, LV / F / R, tiroirs, angle, fileur testés (Studio, W0, PDF) · battants des portes de la pièce dessinés depuis la charnière du relevé (P3a2, PRD-G3-04) · portes de meubles : charnière absente du modèle, sens non dessiné, rien n'est inventé · lecture par des concepteurs NOT_RUN
 PRD-G2-04;Julien 11/12 gate P2;P7;DECLARED;Julien (appareils);BLOCKED;0;;aucun appareil physique dans l'environnement : mesures en émulation Chromium headless (SwiftShader, ralentissement CPU) seulement
 PRD-G2-05;Julien 11/12 gate P2;P7;DECLARED;Julien (revue);NOT_RUN;0;;revue humaine non réalisée — aucun test automatique n'en tient lieu
+PRD-G3-01;Julien 11/12 gate P3a1;P3;DECLARED;CTO;PASS;1;apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);P3a2 : volumes 3D comparés aux emprises 2D par passe d'identifiants (IoU ≥ 0,99) · W0 / PDF déjà sur la même scène (P3a1)
+PRD-G3-02;Julien 11/12 gate P3a1;P3;DECLARED;CTO;PASS;2;packages/layout/test/exterior-dims.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest);mention « env. » en clair à la place de « ≈ » absent des polices PDF standard · infobulle et valeur exacte conservées dans le Studio et la W0
+PRD-G3-03;Julien 11/12 gate P3a1;P3;DECLARED;CTO;PARTIAL;4;packages/layout/test/exterior-dims.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);commandes du plan sorties du dessin en 390 px · traits de rappel interrompus aux angles rentrants · lecture par des concepteurs NOT_RUN
+PRD-G3-04;Julien 11/12 gate P3a1;P3;DECLARED;CTO;PASS;4;packages/layout/test/swing.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);swingQuarter partagé par R-LAY-005 et les symboles Studio / W0 / PDF · portes de meubles sans charnière dans le modèle : sens non dessiné et R-LAY-007 prudente (D-R11-14)
+PRD-G3-05;Julien 11/12 gate P3a1;P3;DECLARED;CTO;PARTIAL;2;tests/architecture.test.ts (vitest) + apps/web/lib/scene3d/geometry.test.ts (vitest);P3a2 : couches séparées et garde d'architecture (aucun import de la géométrie vers l'apparence ou le décor) · géométrie et geometryHash invariants · Living Engine non construit (P3c) : invariance BOM / W0 à prouver en P3c
+PRD-G3-06;Julien 11/12 clôture P3a2;P3;DECLARED;CTO;PARTIAL;1;tests/perf-reference.test.ts (vitest);référence figée (empreintes sha256, refus d'écriture du harnais) vérifiée · comparaison et arbitrage à chaque passe 3D (P3b, P3c, P3d) · appareils réels : PRD-G2-04 BLOCKED
 L1-API-01;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
 L1-API-02;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
 L1-API-03;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
@@ -502,8 +508,8 @@ L2-SYNC-05;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts
 L2-SYNC-06;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
 L2-SYNC-07;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;apps/web/lib/sync.test.ts (vitest);
 L2-TRACE-01;CTO (dérivée L2);L2;HYPOTHESIS;CTO;PASS;1;tests/requirements.test.ts (vitest);
-L3-3D-01;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;apps/web/lib/three-scene.test.ts (vitest);
-L3-3D-02;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;apps/web/lib/three-scene.test.ts (vitest);
+L3-3D-01;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;2;apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);
+L3-3D-02;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/geometry.test.ts (vitest);
 L3-AI-01;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;packages/assist/test/assist.test.ts (vitest);
 L3-AI-02;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;packages/assist/test/assist.test.ts (vitest);
 L3-AI-03;CTO (dérivée L3);L3;HYPOTHESIS;CTO;PASS;1;packages/assist/test/assist.test.ts (vitest);
@@ -632,6 +638,20 @@ L6-UX-05;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts 
 L6-UX-06;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;24;apps/web/lib/tokens.test.ts (vitest);
 L6-UX-07;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts (playwright:desktop-chromium);
 L6-UX-08;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts (playwright:desktop-chromium);
+L7-3D-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;2;apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-3D-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;4;apps/web/lib/scene3d/geometry.test.ts (vitest) + apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-3D-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);
+L7-3D-04;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;2;apps/web/lib/scene3d/mesh.test.ts (vitest) + apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);
+L7-3D-05;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;2;tests/architecture.test.ts (vitest) + apps/web/lib/scene3d/geometry.test.ts (vitest);
+L7-3D-06;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/geometry.test.ts (vitest);
+L7-3D-07;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-3D-08;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-3D-09;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-3d.spec.ts (playwright:desktop-chromium);
+L7-AXO-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/camera.test.ts (vitest);
+L7-CAM-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;4;apps/web/lib/scene3d/camera.test.ts (vitest);
+L7-CAM-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/camera.test.ts (vitest);
+L7-CAM-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/camera.test.ts (vitest);
+L7-CAM-04;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/camera.test.ts (vitest);
 L7-DIM-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-DIM-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-DIM-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
@@ -639,15 +659,25 @@ L7-DIM-04;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exter
 L7-DIM-05;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-DIM-06;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-DIM-07;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-08;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-09;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-10;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-GEO-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
 L7-IMP-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/implantations.test.ts (vitest);
 L7-IMP-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/implantations.test.ts (vitest);
 L7-PDF-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);
+L7-PERF-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-PERF-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/lib/scene3d/mesh.test.ts (vitest);
+L7-SWING-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/swing.test.ts (vitest);
+L7-SWING-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/swing.test.ts (vitest);
+L7-SWING-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/swing.test.ts (vitest);
 L7-SYM-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
 L7-SYM-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
 L7-SYM-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
 L7-UI-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
 L7-UI-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
 L7-UI-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
+L7-UI-04;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
+L7-UI-05;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
 L7-W0-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);
 L7-W0-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);
