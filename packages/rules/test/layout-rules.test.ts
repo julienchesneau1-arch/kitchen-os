@@ -156,7 +156,7 @@ describe('règles d’implantation L3', () => {
 
   it('[L3-RULE-11][PRD-RU-02][PRD-RU-03] familles de contrôles couvertes ; seuil métier = déclaré « à valider », aucune norme revendiquée', () => {
     const ids = LAYOUT_RULESET.rules.map((r) => r.id);
-    expect(ids).toEqual(['R-LAY-001', 'R-LAY-002', 'R-LAY-003', 'R-LAY-004', 'R-LAY-005', 'R-LAY-006', 'R-LAY-007', 'R-LAY-008', 'R-LAY-009', 'R-LAY-010', 'R-LAY-011', 'R-LAY-012']);
+    expect(ids).toEqual(['R-LAY-001', 'R-LAY-002', 'R-LAY-003', 'R-LAY-004', 'R-LAY-005', 'R-LAY-006', 'R-LAY-007', 'R-LAY-008', 'R-LAY-009', 'R-LAY-010', 'R-LAY-011', 'R-LAY-012', 'R-LAY-013']);
     for (const r of LAYOUT_RULESET.rules) {
       expect(r.source.length).toBeGreaterThan(0);
       expect(['DETERMINISTIC_GEOMETRY', 'DECLARED_OWNER', 'DECLARED_PRD']).toContain(r.sourceStatus);

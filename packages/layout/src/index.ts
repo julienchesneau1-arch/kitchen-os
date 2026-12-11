@@ -9,7 +9,7 @@
  * - Module : origine au coin ARRIÈRE GAUCHE, x le long de la largeur, y vers la façade ; rotation θ (CCW) autour de z.
  *   Un module adossé à un mur de direction d a θ = cap(d) : son axe y local = normale intérieure du mur.
  */
-import type { FrontKind, PlacedModule, ProjectContent, Provenance, SwingSpec } from '@kitchenos/domain';
+import type { CompositionId, FrontKind, HandleSystem, PlacedModule, ProjectContent, Provenance, SwingSpec } from '@kitchenos/domain';
 import { canonicalJson, sha256Hex, valueOrNull } from '@kitchenos/domain';
 import type { Vec2, WallFrame } from '@kitchenos/geometry';
 import { add, dot, placeSpanOnWall, rigid, scale, sub, vec, wallRectangle } from '@kitchenos/geometry';
@@ -179,6 +179,8 @@ export interface SceneModule extends SceneBox {
   /** Partie ouvrante le long de x local [from ; to] (mm). */
   readonly frontSpan: { readonly fromMm: number; readonly toMm: number };
   readonly hasWorktop: boolean;
+  /** Composition générique choisie (D-R11-52), recopiée telle quelle ; absente = non renseignée. Hors `geometryHash`. */
+  readonly frontComposition?: CompositionId;
 }
 
 export interface Unplaced {
@@ -198,6 +200,8 @@ export interface Scene {
   readonly modules: readonly SceneModule[];
   /** Éléments non représentés faute de données (jamais placés à une position supposée). */
   readonly unplaced: readonly Unplaced[];
+  /** Système de prise choisi (D-R11-54), recopié tel quel ; absent = non renseigné. Hors `geometryHash`. */
+  readonly frontSystem?: HandleSystem;
 }
 
 export function sceneModule(m: PlacedModule): SceneModule {
@@ -224,6 +228,8 @@ export function sceneModule(m: PlacedModule): SceneModule {
     frontKind: m.front.kind,
     frontSpan: { fromMm: m.front.spanFromMm, toMm: m.front.spanToMm },
     hasWorktop: m.hasWorktop,
+    // Clé absente si non choisie : scènes antérieures identiques octet pour octet (D-R11-55).
+    ...(m.front.composition ? { frontComposition: m.front.composition.id } : {}),
   };
 }
 
@@ -276,6 +282,7 @@ export function buildScene(content: Pick<ProjectContent, 'room' | 'layout'>, geo
     obstacles,
     modules: content.layout.modules.map(sceneModule),
     unplaced,
+    ...(content.layout.frontSystem ? { frontSystem: content.layout.frontSystem.handle } : {}),
   };
 }
 

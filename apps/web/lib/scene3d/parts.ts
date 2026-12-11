@@ -9,6 +9,9 @@
  *   2. catalogue universel : `FamilyComposition` (nombre de portes, tiroirs, coulissants) — null = inconnu ;
  *   3. conventions d'affichage (`DISPLAY`, hypothèses H-40 à H-42) : socle, épaisseur de façade, joints, épaisseur du plan ;
  *   4. style (`PartStyle`, H-43 / H-44) : poignée, gorge, crédence — intention esthétique, hors géométrie métier.
+ * P3b2a (D-R11-52 / D-R11-54) : une COMPOSITION GÉNÉRIQUE choisie par l'utilisateur (`frontComposition`, canonique,
+ * provenance `user_generic`) prime sur le catalogue ; le système de prise (`scene.frontSystem`) donne le style par
+ * défaut, l'URL de recette (`?poignee3d=`) garde la priorité. Ni l'un ni l'autre n'entre dans `geometryHash`.
  *
  * Invariants (tests `parts.test.ts`) :
  *   - toute pièce reste dans l'enveloppe, sauf la poignée (saillie ≤ 35 mm) et le plan, les équipements posés et la
@@ -26,8 +29,10 @@
  */
 import type { Vec2 } from '@kitchenos/geometry';
 import { vec } from '@kitchenos/geometry';
+import type { CompositionId, HandleSystem } from '@kitchenos/domain';
+import { COMPOSITION_ROWS } from '@kitchenos/domain';
 import type { FamilyComposition } from '@kitchenos/catalog';
-import { familyOfGeneric, GENERIC_CATALOG, variantById } from '@kitchenos/catalog';
+import { familyOfGeneric, GENERIC_CATALOG, GENERIC_PROPORTIONS_NOTE, ROW_WEIGHT, variantById } from '@kitchenos/catalog';
 import type { Scene, SceneModule } from '@kitchenos/layout';
 import { localToRoom, planSymbols, roomToLocal } from '@kitchenos/layout';
 import type { Geometry3D, Prism, SurfaceSlot, Trace, Vec3 } from './geometry';
@@ -77,7 +82,7 @@ export const HANDLE_STYLES: readonly HandleStyle[] = ['none', 'bar', 'knob', 'pr
 export type PartKind =
   | 'carcass' | 'plinth' | 'door' | 'drawer' | 'pullout' | 'front' | 'appliance_front' | 'filler_front'
   | 'handle' | 'gorge' | 'worktop' | 'splashback' | 'basin' | 'hob' | 'hood';
-export type PartProvenance = 'canonical' | 'catalogue' | 'display_convention' | 'style';
+export type PartProvenance = 'canonical' | 'catalogue' | 'user_generic' | 'display_convention' | 'style';
 /** Sens du fil / repère de texture (axe local) : façades selon la hauteur, plan et socle selon la longueur. */
 export type Grain = 'x' | 'z' | 'none';
 /** Hors enveloppe autorisé : saillie de poignée, ou pose au-dessus (plan, équipement, crédence) sur l'emprise. */
@@ -96,7 +101,8 @@ export interface Part {
   readonly outside: Outside;
 }
 
-export type CompositionStatus = 'known' | 'unknown' | 'not_applicable';
+/** `generic` : composition générique choisie par l'utilisateur (proportions non documentées, à valider). */
+export type CompositionStatus = 'known' | 'generic' | 'unknown' | 'not_applicable';
 
 export interface ModuleParts {
   readonly moduleId: string;
@@ -112,6 +118,7 @@ export interface ModuleParts {
 export const NOTE_COMPOSITION = 'Composition de façade non renseignée : à préciser avec votre concepteur';
 export const NOTE_APPLIANCE = 'Composition de l’appareil non renseignée (position, portes) : à préciser avec votre concepteur';
 export const NOTE_GORGE = 'Gorge choisie : poignées non dessinées ; cotes réelles du système sans poignée avec votre concepteur';
+export const NOTE_GENERIC = GENERIC_PROPORTIONS_NOTE;
 
 /** Composition du catalogue universel (variante générique), null si inconnue ou variante absente. */
 export function catalogComposition(m: Pick<SceneModule, 'variantId'>): FamilyComposition | null {
@@ -132,6 +139,11 @@ export function frontRows(kind: SceneModule['frontKind'], c: FamilyComposition |
   for (let i = 0; i < c.visiblePulloutCount; i++) rows.push({ kind: 'pullout', weight: 2, leaves: 1 });
   if (doors > 0) rows.push({ kind: 'door', weight: 3, leaves: doors });
   return rows.length ? rows : null;
+}
+
+/** Rangées d'une composition générique (table du domaine, poids d'affichage H-44) : même source que la 2D et la W0. */
+export function compositionRows(id: CompositionId): readonly Row[] {
+  return COMPOSITION_ROWS[id].map((r) => ({ kind: r.kind, weight: ROW_WEIGHT[r.kind], leaves: r.leaves }));
 }
 
 const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Box3 => ({ x0, x1, y0, y1, z0, z1 });
@@ -217,13 +229,17 @@ export function moduleParts(
         if (!integrated) notes.push(NOTE_APPLIANCE);
         leaf('appliance', 'appliance_front', from, to, plinth, zTop, integrated, 'canonical');
       } else {
-        const rows = frontRows(m.frontKind, opts.composition !== undefined ? opts.composition : catalogComposition(m));
+        // Composition générique choisie (canonique) > catalogue universel > inconnue (aucune rangée inventée).
+        const generic = m.frontComposition !== undefined && opts.composition === undefined;
+        const rows = generic ? compositionRows(m.frontComposition!) : frontRows(m.frontKind, opts.composition !== undefined ? opts.composition : catalogComposition(m));
+        const rowProvenance: PartProvenance = generic ? 'user_generic' : 'catalogue';
         if (!rows) {
           composition = 'unknown';
           notes.push(NOTE_COMPOSITION);
           leaf('front', 'front', from, to, plinth, zTop, false, 'canonical');
         } else {
-          composition = 'known';
+          composition = generic ? 'generic' : 'known';
+          if (generic) notes.push(NOTE_GENERIC);
           const total = rows.reduce((s, r) => s + r.weight, 0);
           const zh = zTop - plinth;
           let acc = 0;
@@ -233,7 +249,7 @@ export function moduleParts(
             acc += r.weight;
             const z0 = zTop - (acc / total) * zh;
             const lw = (to - from) / r.leaves;
-            for (let k = 0; k < r.leaves; k++) leaf(`${r.kind}-r${ri}-l${k}`, r.kind, from + k * lw, from + (k + 1) * lw, z0, z1, true, 'catalogue');
+            for (let k = 0; k < r.leaves; k++) leaf(`${r.kind}-r${ri}-l${k}`, r.kind, from + k * lw, from + (k + 1) * lw, z0, z1, true, rowProvenance);
           });
         }
       }
@@ -372,12 +388,38 @@ export function partsKey(parts: readonly ModuleParts[]): string {
 }
 
 /**
- * Style imposé par l'URL (recette, captures et mesures : `?poignee3d=none|bar|knob|profile&gorge3d=1&credence3d=0`).
- * Aucune donnée projet : l'interface et la persistance du style viennent en P3b2 (`presentation`).
+ * Style d'affichage du système de prise CHOISI (`layout.frontSystem`, canonique, D-R11-54) ; absent = convention
+ * barre (H-43). `push` (sans poignée apparente) → aucune poignée ; `gorge` → gorge sous plan, aucune poignée.
  */
-export function styleFromSearch(search: string): PartStyle {
+export function styleFromSystem(system: HandleSystem | undefined): PartStyle {
+  switch (system) {
+    case 'knob': return { ...DEFAULT_PART_STYLE, handle: 'knob' };
+    case 'profile': return { ...DEFAULT_PART_STYLE, handle: 'profile' };
+    case 'push': return { ...DEFAULT_PART_STYLE, handle: 'none' };
+    case 'gorge': return { ...DEFAULT_PART_STYLE, handle: 'none', gorge: true };
+    default: return DEFAULT_PART_STYLE;
+  }
+}
+
+/** Surcharges de recette lues dans l'URL (`?poignee3d=none|bar|knob|profile&gorge3d=0|1&credence3d=0|1`) ; absentes = {}. */
+export function styleOverridesFromSearch(search: string): Partial<PartStyle> {
   const q = new URLSearchParams(search);
-  const h = q.get('poignee3d');
-  const handle = HANDLE_STYLES.find((x) => x === h) ?? DEFAULT_PART_STYLE.handle;
-  return { handle, gorge: q.get('gorge3d') === '1', splashback: q.get('credence3d') !== '0' };
+  const out: { handle?: HandleStyle; gorge?: boolean; splashback?: boolean } = {};
+  const h = HANDLE_STYLES.find((x) => x === q.get('poignee3d'));
+  if (h) out.handle = h;
+  const g = q.get('gorge3d');
+  if (g === '0' || g === '1') out.gorge = g === '1';
+  const c = q.get('credence3d');
+  if (c === '0' || c === '1') out.splashback = c === '1';
+  return out;
+}
+
+/** Style effectif : système choisi, puis surcharges de recette (l'URL garde la priorité). */
+export function partStyleFor(system: HandleSystem | undefined, overrides: Partial<PartStyle> = {}): PartStyle {
+  return { ...styleFromSystem(system), ...overrides };
+}
+
+/** Style imposé par l'URL seule (recette, captures, mesures) : `partStyleFor(undefined, …)`. */
+export function styleFromSearch(search: string): PartStyle {
+  return partStyleFor(undefined, styleOverridesFromSearch(search));
 }

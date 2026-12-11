@@ -8,6 +8,7 @@ import { PDFDocument, StandardFonts, rgb, degrees, LineCapStyle } from 'pdf-lib'
 import type { PDFFont, PDFPage, RGB } from 'pdf-lib';
 import type { ProjectContent, Room } from '@kitchenos/domain';
 import { valueOrNull } from '@kitchenos/domain';
+import { compositionById, HANDLE_SYSTEM_LABELS } from '@kitchenos/catalog';
 import { add, placeSpanOnWall, scale as vscale, wallRectangle } from '@kitchenos/geometry';
 import type { Vec2 } from '@kitchenos/geometry';
 import { analyzeRoom } from '@kitchenos/rules';
@@ -391,8 +392,18 @@ function moduleLines(content: ProjectContent, frames: ReturnType<typeof analyzeR
         : m.front.clearanceMm.kind === 'known'
           ? `${fmtInt(m.front.clearanceMm.value)} mm`
           : 'INCONNU';
-    return `${m.id} — ${m.label} (${ref}) — L ${fmtInt(m.widthMm)} × P ${fmtInt(m.depthMm)} × H ${fmtInt(m.heightMm)}, élévation ${fmtInt(m.elevationMm)} — x ${fmtInt(m.xMm)}, y ${fmtInt(m.yMm)}, rotation ${String(m.rotationDeg).replace('.', ',')}° — ${where} — débattement façade ${clr} — provenance ${m.provenance.sourceType}`;
+    const comp = m.front.kind === 'none' || m.front.kind === 'open' ? undefined : m.front.composition;
+    const facade = comp ? ` — façade ${compositionById(comp.id).label.toLowerCase()} (composition générique, à valider)` : '';
+    return `${m.id} — ${m.label} (${ref}) — L ${fmtInt(m.widthMm)} × P ${fmtInt(m.depthMm)} × H ${fmtInt(m.heightMm)}, élévation ${fmtInt(m.elevationMm)} — x ${fmtInt(m.xMm)}, y ${fmtInt(m.yMm)}, rotation ${String(m.rotationDeg).replace('.', ',')}° — ${where} — débattement façade ${clr}${facade} — provenance ${m.provenance.sourceType}`;
   });
+}
+
+/** Système de prise choisi (D-R11-54) : une ligne, jamais supposée ; absent = aucune ligne. */
+function handleSystemLine(content: ProjectContent): string | null {
+  const s = content.layout.frontSystem;
+  if (!s) return null;
+  const gorge = s.handle === 'gorge' ? ' ; incidence possible sur les hauteurs (BR-DIM-USAGE, R12 en attente) : aucune cote modifiée' : '';
+  return `Système de prise choisi : ${HANDLE_SYSTEM_LABELS[s.handle].toLowerCase()} (générique, à valider avec votre concepteur${gorge}).`;
 }
 
 /* --------------------------- Fiche de ressaisie --------------------------- */
@@ -582,7 +593,7 @@ export async function renderPassportPdf(snapshot: PassportSnapshot, fullContent:
   drawLayoutAxo(ctx, pa, scene);
   pages.push(
     ...drawSections(ctx, 'Implantation — modules', snapshot, [
-      { title: `Modules (repère pièce, mm) · scène ${snapshot.layout.sceneDigest}`, lines: moduleLines(content, analysis.frames) },
+      { title: `Modules (repère pièce, mm) · scène ${snapshot.layout.sceneDigest}`, lines: [...moduleLines(content, analysis.frames), ...[handleSystemLine(content)].filter((l): l is string => l !== null)] },
       {
         title: 'Conventions',
         lines: [

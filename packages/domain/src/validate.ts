@@ -3,7 +3,7 @@
  * future API). Une erreur ici = 422. Les contradictions géométriques (fermeture, ouverture
  * hors mur…) ne sont PAS des erreurs de schéma : elles relèvent du moteur de règles.
  */
-import { SCHEMA_VERSION } from './model';
+import { COMPOSITION_IDS, HANDLE_SYSTEMS, SCHEMA_VERSION } from './model';
 import type { ProjectContent } from './model';
 
 export interface Issue {
@@ -387,6 +387,14 @@ function validateLayout(v: V, l: unknown): void {
   if (!Array.isArray(refused) || refused.length > LIMITS.maxEntities || !refused.every((x) => typeof x === 'string' && /^[A-Za-z0-9:_-]{1,128}$/.test(x))) {
     v.err(`${P}.refusedProposals`, 'type', 'liste de signatures [A-Za-z0-9:_-]{1,128} attendue');
   }
+  if ('frontSystem' in l) {
+    const fs = l['frontSystem'];
+    if (!isObj(fs) || Object.keys(fs).sort().join() !== 'handle,source') v.err(`${P}.frontSystem`, 'type', 'système de prise {handle, source} attendu');
+    else {
+      v.oneOf(fs, 'handle', HANDLE_SYSTEMS as readonly string[], `${P}.frontSystem`);
+      v.oneOf(fs, 'source', ['user_generic'], `${P}.frontSystem`);
+    }
+  }
   list(v, l, 'modules', P).forEach((m, i) => {
     const p = `${P}.modules[${i}]`;
     if (!isObj(m)) return v.err(p, 'type', 'module attendu');
@@ -422,6 +430,16 @@ function validateLayout(v: V, l: unknown): void {
       const w = m['widthMm'];
       if (!Number.isInteger(from) || !Number.isInteger(to) || typeof w !== 'number' || (from as number) < 0 || (to as number) <= (from as number) || (to as number) > w) {
         v.err(`${p}.front.spanFromMm`, 'span', 'partie ouvrante [from ; to] entière, 0 ≤ from < to ≤ largeur attendue');
+      }
+      // Extension additive (D-R11-55) : absente = non renseignée ; présente = stricte.
+      if ('composition' in f) {
+        const c = f['composition'];
+        if (!isObj(c) || Object.keys(c).sort().join() !== 'id,source') v.err(`${p}.front.composition`, 'type', 'composition {id, source} attendue');
+        else if (f['kind'] !== 'door' && f['kind'] !== 'drawers') v.err(`${p}.front.composition`, 'kind', 'composition seulement sur une façade à portes ou à tiroirs');
+        else {
+          v.oneOf(c, 'id', COMPOSITION_IDS as readonly string[], `${p}.front.composition`);
+          v.oneOf(c, 'source', ['user_generic'], `${p}.front.composition`);
+        }
       }
     }
     v.bool(m, 'hasWorktop', p);

@@ -1,31 +1,33 @@
 # État de reprise
 
-Date : 2026-12-11 — P3a2 clôturée et fusionnée (PR #8, e69a5bb) sur accord de Julien ; P3b1 en cours de clôture
-Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p3b1-pieces` · base e69a5bb (fusion P3a2) — commit de la passe : voir `git log -1`
-Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91), P1.1 (57986a7), P2a (6d93265), P2b (a4e8b13), P3a1 (528a255) et P3a2 (e69a5bb) fusionnées
-Passe active : P3b1 pièces paramétriques → à fusionner ; suivante : P3b2 matières, ambiances, lumière, paliers de qualité (`claude/r11-p3b2-matieres`)
-Sous-passes P3 (consigne Julien 11/12) : P3a1 projection commune (fait) · P3a2 3D fidèle (fait) · P3b1 pièces (en cours) · P3b2 matières · P3c Living Engine · P3d visite écran par clics ; aucune P4 avant qualification de P3
-Tâche active : commit, push, PR et fusion de P3b1
-Dernière preuve : EV-R11-P3B1-01..09 (verify : EV-R11-P3B1-07 ; matrice finale : EV-R11-P3B1-08)
+Date : 2026-12-11 — P3b1 fusionnée (PR #9, 9cd7ed2) ; P3b2a (façades) en cours de clôture ; dossier Surface Engine R4 reçu (lecture seule, audit après P3b2)
+Dépôt / branche / commit : `julienchesneau1-arch/kitchen-os` · `claude/r11-p3b2a-facades` · base 9cd7ed2 (fusion P3b1) — commit de la passe : voir `git log -1`
+Baseline : P0 (77b371c), tranche verticale (158366a), P1 (705fa91), P1.1 (57986a7), P2a (6d93265), P2b (a4e8b13), P3a1 (528a255), P3a2 (e69a5bb) et P3b1 (9cd7ed2) fusionnées
+Passe active : P3b2a façades → à fusionner ; suivante : P3b2b matières, finitions, veinage, ambiances, qualité, écran « Matières » (`claude/r11-p3b2b-matieres`), puis audit de compatibilité R4 (`docs/audits/SURFACE_ENGINE_R4.md`, aucune implémentation sans accord)
+Sous-passes P3 (consigne Julien 11/12) : P3a1 (fait) · P3a2 (fait) · P3b1 (fait) · P3b2a façades (en cours) · P3b2b matières · P3c Living Engine · P3d visite écran par clics ; aucune P4 avant qualification de P3
+Tâche active : commit, push, PR et fusion de P3b2a
+Dernière preuve : EV-R11-P3B2A-01..10 (verify 10/10 : vitest 354/354, Playwright 69/69 ; matrice 709 : PASS 488 · PARTIAL 53 · FAIL 0 · NOT_RUN 136 · BLOCKED 29 · N/A 3)
 Changements utilisateur non committés : aucun connu
-Livré par P3b1 :
-- exigences PRD-G4-01..12 (consigne Julien, clôture P3a2) dans la matrice ;
-- moteur pur `apps/web/lib/scene3d/parts.ts` : chaque module décomposé en pièces typées dans son enveloppe canonique (socle, caisson, portes, tiroirs, coulissants, façade d'appareil, poignées, gorge, plan de travail, crédence, cuve, verre de plaque, hotte), identifiants stables, surface de matière, sens du fil, provenance ;
-- aucune référence fabricant ; composition inconnue jamais inventée : façade d'un seul tenant et texte « composition de façade non renseignée » (D-R11-52, question à Julien) ;
-- style (poignée barre / bouton / profil / aucune, gorge, crédence) sans effet sur `geometryHash`, la scène, la nomenclature ni la W0 ; réglable par l'URL de recette seulement en P3b1 (D-R11-51) ;
-- deux niveaux en 3D : enveloppe = vérification (IoU, sélection, cadrage, repli), pièces = rendu ; `?pieces3d=0` rend P3a2 sur le même build (D-R11-50) ;
-- conventions d'affichage déclarées H-40 à H-45 (socle 100 / retrait 50, façade 19, joint 3, plan 30, poignées, rangées 1:2:3, crédence) ;
-- captures avant / après sur 6 implantations, styles en élévation, mobile 390 (`evidence/screenshots/p3b1/`) ; captures vivantes déplacées dans `evidence/screenshots/p3/`, P3a2 figées (D-R11-53).
-Limites connues : mesures GPU sous Chromium headless + SwiftShader (émulation, non représentatif) ; appareils physiques BLOCKED (PRD-G2-04) ; joues absentes du modèle canonique (non dessinées) ; débord du plan de travail non transporté par la scène (plan affleurant) ; tiroirs des variantes génériques non renseignés ; matières, éclairage réaliste, décor et visite non construits (P3b2 à P3d).
-Prochaine action : P3b2 — `presentation.ambiance` persistée hors empreinte, bibliothèque de matières génériques (procédurales, Poly Haven CC0 seulement après spike mesuré), sens du fil, éclairage, paliers adaptés à l'appareil, écran « Matières » ; mesures `PERF_PASS=p3b2` contre la référence P3a2.
+Livré par P3b2a :
+- exigences PRD-G5-01..13 (consigne Julien, clôture P3b1) dans la matrice ; G5-01..05 couvertes par cette passe, G5-06..13 (matières) en P3b2b ;
+- D-R11-52 ACCEPTED (Julien) : composition GÉNÉRIQUE de façade par meuble (8 compositions), jamais une référence certifiée, proportions dites génériques partout, validation finale par le concepteur ;
+- ligne de partage constructif / esthétique (D-R11-54) : composition et système de prise dans le modèle canonique, par commandes annulables, vérifiés par les règles ; l'esthétique (P3b2b) restera hors scène et hors empreinte ;
+- extension additive du schéma 3 (D-R11-55) : `front.composition`, `layout.frontSystem` ; projets existants octet pour octet identiques ; nomenclature W0 `/2` et PDF ;
+- règles (D-R11-56) : R-LAY-007 1.2.0 (union vantaux + tiroirs, débattement re-dérivé), R-LAY-013 (jamais PASS ; gorge → hauteurs à valider), BR-FRONT-COMPOSITION non validée, proposition H-46 ;
+- interface : inspecteur « Façade » (pictogrammes issus de la même table que la 3D, compatibles seulement, « Non renseignée »), réglage « Poignées » avec avertissement gorge ; 44 px (radio native couvrant le libellé, défaut 18 × 18 trouvé par L6-UX-02 et corrigé, EV-R11-P3B2A-06), clavier, sélection non portée par la couleur seule ;
+- 3D : rangées de la composition (provenance `user_generic`), style dérivé du système de prise, URL de recette prioritaire ; symbole 2D des tiroirs selon les rangées ;
+- amendement ADR-003 : couches géométrie / construction / apparence / textures (compatibilité Surface Engine R4).
+Limites connues : aucune mesure de performance propre à P3b2a (NOT_RUN, campagne complète en P3b2b) ; mesures GPU sous Chromium headless + SwiftShader (émulation, non représentatif) ; appareils physiques BLOCKED (PRD-G2-04) ; proportions des rangées génériques (H-44) ; compatibilités H-46 non validées ; joues absentes du modèle canonique ; débord du plan non transporté par la scène ; matières, éclairage, décor et visite non construits (P3b2b à P3d).
+Prochaine action : P3b2b — `content.presentation`, bibliothèque d'aspects génériques sans marque, textures CC0 (accès réseau à demander) ou procédurales, spike JPEG / KTX2 mesuré, ambiances, paliers, écran « Matières » ; `PERF_PASS=p3b2` contre P3a2 et P3b1.
 Blocages et décisions attendues (Julien) :
-- dépôt encore PUBLIC (D-R11-01) → sources R11, données R9, photos et maquettes restent hors Git ; des libellés d'exigences PRD citent des noms et quelques cotes fabricants ;
-- usage des cotes coexistantes 761/798 : implantation, nomenclature, affichage (Q-R11-01 · BR-DIM-USAGE) — attendu avec l'addendum R12 ;
+- dépôt encore PUBLIC (D-R11-01) → sources R11, données R9, photos, maquettes et dossier R4 restent hors Git ; des libellés d'exigences PRD citent des noms et quelques cotes fabricants ;
+- usage des cotes coexistantes 761/798 (Q-R11-01 · BR-DIM-USAGE), y compris l'incidence d'une gorge choisie — attendu avec l'addendum R12 ;
+- compatibilités des compositions (BR-FRONT-COMPOSITION, H-46) et proportions des rangées (H-44) : à faire valider par des concepteurs ;
 - règles fileur / plan de travail / tarifs (Q-R11-02 · BR-FILLER, BR-WORKTOP, BR-PRICING) et BR-SIDE-FINISH, BR-CORNER-PLAN, BR-HEIGHTS-PLINTH, BR-DEPTH-660 : configurables, NON VALIDÉES ;
 - relevé photos Smart : seconde lecture humaine (EV-R11-P1-06) ;
 - catalogue industriel complet (R12) : intégration seulement en environnement privé et autorisé ;
+- Surface Engine R4 : registre et règles candidates citent des marques et documents fabricants ; rien n'entre dans le dépôt public sans décision ; aucune règle candidate n'est une validation industrielle ;
 - accès Winner W1 (Q-R11-03) ; tests humains, appareils réels, partenaires réels : BLOCKED.
 - immersion : visite écran par clics uniquement, casque / WebXR en HOLD (reprise du 11/12 §7) ; R12 industriel non chargé sans accord ;
-- conventions de cotation extérieure (D-R11-33) : à faire relire par des concepteurs ; revue visuelle des captures P2 / P3a1 / P3a2 / P3b1 par Julien (PRD-G2-05) : NOT_RUN ;
-- composition générique des tiroirs (D-R11-52 PROPOSED) : proposition CTO à valider, non bloquante ;
+- conventions de cotation extérieure (D-R11-33) : à faire relire par des concepteurs ; revue visuelle des captures P2 à P3b2a par Julien (PRD-G2-05) : NOT_RUN ;
 Verdict global : HOLD lancement (non qualifié, aucune autorisation de staging ni de pilote)

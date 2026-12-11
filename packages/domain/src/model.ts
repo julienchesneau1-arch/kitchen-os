@@ -287,6 +287,47 @@ export interface FrontSpec {
   /** Partie ouvrante de la façade le long de x local [from ; to] (ex. angle : partie aveugle exclue). Défaut [0 ; largeur]. */
   readonly spanFromMm: number;
   readonly spanToMm: number;
+  /**
+   * Composition GÉNÉRIQUE choisie par l'utilisateur (D-R11-52, Julien 11/12) : jamais une référence certifiée.
+   * Absente = « non renseignée » (état antérieur, aucune migration, D-R11-55). Les rangées viennent de la table du
+   * catalogue (`@kitchenos/catalog` compositions) ; `kind` et `clearanceMm` en sont dérivés par la commande.
+   */
+  readonly composition?: FrontComposition;
+}
+
+/** Compositions génériques de façades (D-R11-52) : 8 entrées, aucune proportion documentée (H-44). */
+export const COMPOSITION_IDS = ['door1', 'door2', 'drawer1_door1', 'drawer1_door2', 'pullout2', 'drawer1_pullout2', 'drawer3', 'drawer4'] as const;
+export type CompositionId = (typeof COMPOSITION_IDS)[number];
+
+export type CompositionRowKind = 'door' | 'drawer' | 'pullout';
+export interface CompositionRow { readonly kind: CompositionRowKind; readonly leaves: 1 | 2 }
+
+/** Rangées de chaque composition, de haut en bas : SEULE source (catalogue, règles, symboles 2D, pièces 3D). */
+export const COMPOSITION_ROWS: Readonly<Record<CompositionId, readonly CompositionRow[]>> = (() => {
+  const D: CompositionRow = { kind: 'drawer', leaves: 1 };
+  const P: CompositionRow = { kind: 'pullout', leaves: 1 };
+  const door = (leaves: 1 | 2): CompositionRow => ({ kind: 'door', leaves });
+  const t: Record<CompositionId, readonly CompositionRow[]> = {
+    door1: [door(1)], door2: [door(2)], drawer1_door1: [D, door(1)], drawer1_door2: [D, door(2)],
+    pullout2: [P, P], drawer1_pullout2: [D, P, P], drawer3: [D, D, D], drawer4: [D, D, D, D],
+  };
+  for (const k of COMPOSITION_IDS) Object.freeze(t[k]);
+  return Object.freeze(t);
+})();
+
+export interface FrontComposition {
+  readonly id: CompositionId;
+  /** Choix de l'utilisateur sur une liste générique ; la validation finale reste au concepteur (catalogue réel). */
+  readonly source: 'user_generic';
+}
+
+/** Système de prise des façades (constructif : une gorge peut changer les hauteurs, BR-DIM-USAGE, R12 en attente). */
+export const HANDLE_SYSTEMS = ['bar', 'knob', 'profile', 'push', 'gorge'] as const;
+export type HandleSystem = (typeof HANDLE_SYSTEMS)[number];
+
+export interface FrontSystem {
+  readonly handle: HandleSystem;
+  readonly source: 'user_generic';
 }
 
 export interface CatalogRef {
@@ -329,6 +370,8 @@ export interface Layout {
   readonly worktopOverhangMm: Measured<number>;
   /** Signatures des propositions refusées : jamais reproposées automatiquement (M02-03, M03-06). */
   readonly refusedProposals: readonly string[];
+  /** Système de prise choisi (D-R11-54) ; absent = non renseigné, convention d'affichage barre (H-43). */
+  readonly frontSystem?: FrontSystem;
 }
 
 export interface ProjectContentV1 {

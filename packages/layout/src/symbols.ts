@@ -6,6 +6,7 @@
  * Primitives en coordonnées PIÈCE (mm), toutes contenues dans l'emprise du module. Pur, O(1) par module.
  * Mêmes primitives pour le Studio, la W0 SVG et le PDF.
  */
+import { COMPOSITION_ROWS } from '@kitchenos/domain';
 import type { Vec2 } from '@kitchenos/geometry';
 import { rigid, vec } from '@kitchenos/geometry';
 import type { SceneModule } from './index';
@@ -95,8 +96,10 @@ export function planSymbols(m: SceneModule): ModuleSymbol {
     // Côté façade (0,72·d) : hors du centre (libellé du module) et hors de la zone des meubles hauts (≤ 350 mm du mur).
     prims.push({ kind: 'text', at: L(w / 2, d * 0.72), text: LETTER[t]!, sizeMm: Math.min(small * 0.2, 100), angleDeg });
   }
-  if (tags.has('drawers') && !tags.has('hob')) {
-    names.push(SYMBOL_FR['drawers']!);
+  // Composition générique choisie (D-R11-52) : elle décide du symbole ; sinon les étiquettes (état antérieur).
+  const drawerRows = m.frontComposition ? COMPOSITION_ROWS[m.frontComposition].some((r) => r.kind !== 'door') : tags.has('drawers') && !tags.has('hob');
+  if (drawerRows) {
+    names.push(m.frontComposition ? `${SYMBOL_FR['drawers']!} (composition générique)` : SYMBOL_FR['drawers']!);
     for (const y of [d - 45, d - 90]) prims.push({ kind: 'line', a: L(w * 0.2, y), b: L(w * 0.8, y), dashed: false });
   }
   if (tags.has('corner')) {

@@ -39,6 +39,7 @@ import { PhaseGuard, SyncBar } from './Shell';
 import { IconButton, SaveErrorBanner, StepBar, StudioHeader } from './StudioChrome';
 import { Box, Check, CircleHelp, Magnet, Minus, PanelRightClose, PanelRightOpen, Plus, Ruler, Scan, TriangleAlert, ChevronDown, ChevronUp } from 'lucide-react';
 import { ExteriorDimsLayer, ModuleSymbolLayer } from './PlanAnnotations';
+import { FrontCompositionPicker, HandleSystemPicker } from './FrontPicker';
 import { PLAN } from '../lib/plan-colors';
 
 const Studio3D = dynamic(() => import('./Studio3D').then((m) => m.Studio3D), { ssr: false, loading: () => <p className="text-xs" aria-busy="true">Chargement de la vue 3D…</p> });
@@ -318,6 +319,9 @@ function Studio({ project }: { project: ReturnType<typeof useProject> }) {
                   <MeasuredInput label="Débord du plan au-delà des façades" value={c.layout.worktopOverhangMm} unit="mm" integer min={0} max={500} testId="overhang"
                     {...(c.layout.worktopOverhangMm.kind === 'unknown' ? { hint: 'Inconnu : les passages entre meubles ne sont pas certifiés.' } : {})}
                     onCommit={(v) => send('layout.set_overhang', { value: v, at: nowIso() }, 'Débord du plan')} />
+                </section>
+                <section className="panel space-y-2" aria-label="Poignées">
+                  <HandleSystemPicker value={c.layout.frontSystem?.handle ?? null} onPick={(h) => send('layout.set_front_system', { handle: h }, 'Poignées')} />
                 </section>
                 <section className="panel space-y-2" aria-labelledby="w0-h">
                   <h2 id="w0-h" className="text-base font-semibold">Dossier du projet</h2>
@@ -881,6 +885,7 @@ function Inspector({ m, send, onDone, results, scene, dims, onClearance }: {
         {!m.catalogRef && <option value="">(sans référence)</option>}
         {same.map((v) => <option key={v.variantId} value={v.variantId}>{v.label}</option>)}
       </select>
+      <FrontCompositionPicker m={m} onPick={(id) => send('module.set_front_composition', { id: m.id, compositionId: id, at: nowIso() }, 'Façade')} />
       <div className="grid grid-cols-3 gap-2">
         <NumField label="X (mm)" value={m.xMm} testId="insp-x" onCommit={(v) => send('module.set_pose', { id: m.id, xMm: v }, 'Position')} />
         <NumField label="Y (mm)" value={m.yMm} testId="insp-y" onCommit={(v) => send('module.set_pose', { id: m.id, yMm: v }, 'Position')} />

@@ -1,16 +1,16 @@
 {
   "render": "webgl",
-  "zipBytes": 86174,
+  "zipBytes": 86527,
   "manifest": {
     "format": "kitchenos.w0-manifest/1",
     "kind": "implantation",
-    "revisionId": "proj-9e2cb9ed0155@r1#ac7c30138652",
-    "projectId": "proj-9e2cb9ed0155",
+    "revisionId": "proj-9dce1d0a9def@r1#79c650ed19bc",
+    "projectId": "proj-9dce1d0a9def",
     "revision": 1,
     "schemaVersion": 3,
-    "revisionChecksum": "sha256:ac7c30138652c9805b7ce34a748431484225312b5a4a71f5d099225243521a89",
+    "revisionChecksum": "sha256:79c650ed19bc4d5a8665c9ae9bc895e87735d95745b625abe23706a0b1b9b52a",
     "sceneDigest": "sha256:323b73dc2b843adb1f0f0f9e7d140a2c0376baac54370f093fcc733a8a4f9c4c",
-    "generatedAt": "2026-12-11T13:45:54.076Z",
+    "generatedAt": "2026-12-11T17:54:14.292Z",
     "generator": {
       "name": "kitchenos-passport",
       "version": "0.3.0"
@@ -24,16 +24,16 @@
         "name": "passport-r1.pdf",
         "role": "pdf",
         "mediaType": "application/pdf",
-        "bytes": 34020,
-        "sha256": "sha256:fb6323aba21b0d24d3b3efc337c0574dee0facb8a9afe59eb514e8005b2069a4",
-        "revisionBinding": "métadonnées PDF : mots-clés revision:1, project:proj-9e2cb9ed0155, scene:sha256:323b73dc2b843adb1f0f0f9e7d140a2c0376baac54370f093fcc733a8a4f9c4c"
+        "bytes": 34085,
+        "sha256": "sha256:e88cf790495400405dd35dbc8ab8f76411205f1f2981ce9eb5c1508827236cca",
+        "revisionBinding": "métadonnées PDF : mots-clés revision:1, project:proj-9dce1d0a9def, scene:sha256:323b73dc2b843adb1f0f0f9e7d140a2c0376baac54370f093fcc733a8a4f9c4c"
       },
       {
         "name": "plan-r1.svg",
         "role": "plan_svg",
         "mediaType": "image/svg+xml",
         "bytes": 10816,
-        "sha256": "sha256:c6eede361715749175ed09938e04211b261dd9e2337540c422f1fba4efb985e0",
+        "sha256": "sha256:bf89453702b842423b9b036cf37ff99459483691fa8b37b899d1ff4213b18fac",
         "revisionBinding": "attribut data-revision-id et <metadata>"
       },
       {
@@ -41,15 +41,15 @@
         "role": "view_3d_png",
         "mediaType": "image/png",
         "bytes": 14060,
-        "sha256": "sha256:6f5a956bd8a43c3eff02ffdf96e399e3f32fa28ec4591fb2753469b1ca10a45f",
+        "sha256": "sha256:4a50d0328498765e07d0693d79bc58cc36af24139dbe3e3ffb9c0aee71fc85a3",
         "revisionBinding": "chunks PNG tEXt kitchenos:revisionId et kitchenos:sceneDigest"
       },
       {
         "name": "nomenclature-r1.csv",
         "role": "bom_csv",
         "mediaType": "text/csv;charset=utf-8",
-        "bytes": 884,
-        "sha256": "sha256:68ce402d163bc08d884f98f26e434780b3149ae0d758cc07c81005f6145e000a",
+        "bytes": 1005,
+        "sha256": "sha256:58eef372742b0b6e6b336ede1c5049578188f802c513bbd3b72871a1035de578",
         "revisionBinding": "colonne revision_id (chaque ligne)"
       },
       {
@@ -57,7 +57,7 @@
         "role": "project_json",
         "mediaType": "application/json",
         "bytes": 18257,
-        "sha256": "sha256:73b826aa8141e49e5b5ca3624ab949185f1e310caeee9fa051d109226cffc797",
+        "sha256": "sha256:db015ca1992435ee04cf4844db3bd9d38beb3bb8919e79f26a8a58ddcc9f8425",
         "revisionBinding": "champ revisionId"
       }
     ],
@@ -159,7 +159,13 @@
         "note": "aucun prix calculé par KitchenOS"
       },
       {
-        "concept": "Façades, finitions, matières",
+        "concept": "Façades : composition et système de prise",
+        "status": "OMITTED",
+        "file": null,
+        "note": "non renseignés par l’utilisateur"
+      },
+      {
+        "concept": "Finitions, matières",
         "status": "OMITTED",
         "file": null,
         "note": "non modélisées dans cette version"
