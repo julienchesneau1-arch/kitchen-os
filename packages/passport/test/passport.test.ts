@@ -29,7 +29,12 @@ async function passport(c: ProjectContent, revision = 3) {
  */
 // L3 (2026-12-08) : schéma Passport 0.3 (pages d'implantation, empreinte de scène, version de schéma source) ;
 // déterminisme vérifié (2 rendus identiques) et pages revues visuellement (F01 + F08 avec proposition appliquée).
-const GOLDEN_F01_SHA256 = '7b3f1ceda08c28ce4e6dc22081dfbcd969eb1c74cb4e16135652ca26b9d72371';
+// P3a1 (2026-12-11) : format de scène kitchenos.scene/2 → seule l'empreinte de scène des métadonnées change ; prouvé en
+// rendant le PDF avec l'empreinte scene/1 recalculée : octets identiques à l'ancien golden 7b3f1ced…72371 (EVIDENCE).
+// P3a1 (2026-12-11, 2e mise à jour) : page « Implantation — vue de dessus » avec cotation extérieure, symboles et
+// légende (PRD-G2-02/03), cadre élargi. Pages comparées à l'ancien rendu (pdftotext page par page) : seules les pages 4
+// (implantation) et 6 (empreinte de scène) changent ; page 4 revue visuellement (pdftoppm, EVIDENCE).
+const GOLDEN_F01_SHA256 = 'cf47c80ad5b7a168872a4b6c4563de010ac4032a791d48c00d37ef55e6e24468';
 
 describe('Passport — instantané', () => {
   it('[T27] budget inconnu : listé comme inconnu, jamais 0', async () => {

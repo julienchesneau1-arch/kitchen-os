@@ -308,7 +308,7 @@ V9-S07;PRD V9 SCENARIOS;P2;DECLARED;CTO;PASS;2;apps/web/lib/studio-session.test.
 V9-S08;PRD V9 SCENARIOS;P3;DECLARED;CTO;PARTIAL;2;packages/passport/test/coherence.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);2D/3D/plan SVG/vue PNG/JSON/CSV/PDF concordent (tranche verticale) · élévation absente — P3
 V9-S09;PRD V9 SCENARIOS;P3;DECLARED;CTO;NOT_RUN;0;;P3 (PR5)
 V9-S10;PRD V9 SCENARIOS;P2;DECLARED;CTO;PARTIAL;2;apps/web/e2e/l3.spec.ts (playwright:desktop-chromium) + apps/web/e2e/p2-studio.spec.ts (playwright:desktop-chromium);glisser, clavier et tactile émulé testés (L6-E2E-01/05) · perte de contexte WebGL — P3a
-V9-S11;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/assist/test/assist.test.ts (vitest) + packages/catalog/test/catalog.test.ts (vitest);
+V9-S11;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/catalog/test/catalog.test.ts (vitest) + packages/assist/test/assist.test.ts (vitest);
 V9-S12;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;1;packages/rules/test/catalog-r9.test.ts (vitest);L5-CAT-11 : R-LAY-012 UNKNOWN blocks_technical_export, exploration libre
 V9-S13;PRD V9 SCENARIOS;P1;DECLARED;CTO;PASS;2;packages/rules/test/layout-rules.test.ts (vitest) + packages/passport/test/reentry.test.ts (vitest);
 V9-S14;PRD V9 SCENARIOS;P6;DECLARED;CTO;PASS;4;packages/passport/test/w0.test.ts (vitest) + apps/web/e2e/vertical-slice.spec.ts (playwright:desktop-chromium);
@@ -360,6 +360,11 @@ R9-CAT08;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/un
 R9-CAT09;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;1;packages/catalog/test/universal.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT10;R9 catalogue §tests;P1;DECLARED;CTO;PARTIAL;2;packages/catalog/test/universal.test.ts (vitest) + packages/catalog-staging/test/staging.test.ts (vitest);logique testée sur profils SYNTHETIC · profils fabricants non chargés (dépôt public, droits non établis)
 R9-CAT11;R9 catalogue §tests;P7;DECLARED;Julien;BLOCKED;0;;projets réels non autorisés
+PRD-G2-01;Julien 11/12 gate P2;P3;DECLARED;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);corrigé P3a1 (E2E 390 px) · appareils physiques = PRD-G2-04
+PRD-G2-02;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;12;packages/layout/test/exterior-dims.test.ts (vitest) + packages/layout/test/implantations.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);chaînes, somme exacte, « ≈ » et rendus Studio / W0 / PDF testés · conventions de niveaux à valider par des concepteurs (D-R11-33) · en 390 px les chaînes basses passent sous les commandes flottantes · lignes croisées aux angles rentrants
+PRD-G2-03;Julien 11/12 gate P2;P3;DECLARED;CTO;PARTIAL;6;packages/layout/test/implantations.test.ts (vitest) + packages/layout/test/symbols.test.ts (vitest) + packages/passport/test/plan-projection.test.ts (vitest) + apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);évier, plaque, hotte, LV / F / R, tiroirs, angle, fileur testés (Studio, W0, PDF) · sens d'ouverture des portes non dessiné : charnière absente du modèle, rien n'est inventé · lecture par des concepteurs NOT_RUN
+PRD-G2-04;Julien 11/12 gate P2;P7;DECLARED;Julien (appareils);BLOCKED;0;;aucun appareil physique dans l'environnement : mesures en émulation Chromium headless (SwiftShader, ralentissement CPU) seulement
+PRD-G2-05;Julien 11/12 gate P2;P7;DECLARED;Julien (revue);NOT_RUN;0;;revue humaine non réalisée — aucun test automatique n'en tient lieu
 L1-API-01;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
 L1-API-02;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
 L1-API-03;CTO (dérivée L1);L1;HYPOTHESIS;CTO;PASS;1;packages/domain/test/domain.test.ts (vitest);
@@ -627,3 +632,22 @@ L6-UX-05;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts 
 L6-UX-06;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;24;apps/web/lib/tokens.test.ts (vitest);
 L6-UX-07;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts (playwright:desktop-chromium);
 L6-UX-08;CTO (dérivée L6);L6;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p2-ux.spec.ts (playwright:desktop-chromium);
+L7-DIM-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-04;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-05;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-06;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-DIM-07;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-GEO-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/exterior-dims.test.ts (vitest);
+L7-IMP-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/implantations.test.ts (vitest);
+L7-IMP-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/implantations.test.ts (vitest);
+L7-PDF-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);
+L7-SYM-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
+L7-SYM-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
+L7-SYM-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/layout/test/symbols.test.ts (vitest);
+L7-UI-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
+L7-UI-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
+L7-UI-03;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;apps/web/e2e/p3-projection.spec.ts (playwright:desktop-chromium);
+L7-W0-01;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);
+L7-W0-02;CTO (dérivée L7);L7;HYPOTHESIS;CTO;PASS;1;packages/passport/test/plan-projection.test.ts (vitest);

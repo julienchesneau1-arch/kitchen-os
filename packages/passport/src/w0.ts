@@ -12,8 +12,8 @@ import type { PlacedModule, ProjectContent } from '@kitchenos/domain';
 import { canonicalJson, revisionIdOf, sha256Hex, valueOrNull } from '@kitchenos/domain';
 import { GENERIC_CATALOG, variantById } from '@kitchenos/catalog';
 import { analyzeRoom } from '@kitchenos/rules';
-import type { Scene } from '@kitchenos/layout';
-import { buildScene, wallAttachment } from '@kitchenos/layout';
+import type { ExteriorDimensions, ModuleSymbol, Scene } from '@kitchenos/layout';
+import { buildScene, exteriorDimensions, exteriorOptions, moduleLabel, planSymbols, readableAngle, wallAttachment } from '@kitchenos/layout';
 import type { Vec2 } from '@kitchenos/geometry';
 import { PDFDocument } from 'pdf-lib';
 import { renderPassportPdf } from './pdf';
@@ -87,21 +87,76 @@ const ascii = (s: string): string => s.replace(/[^\x20-\x7e]/g, '_');
 
 /* ------------------------------- Plan SVG ------------------------------- */
 
-/** Plan 2D indicatif (vue de dessus) dérivé de la scène : mêmes coordonnées que la vue 3D et le PDF. */
+/** Légende des chaînes (convention à valider par des concepteurs, D-R11-33). */
+export const EXTERIOR_LEGEND = 'Cotes extérieures, du mur vers l’extérieur : meubles bas, meubles hauts (si différents), ouvertures, longueur du mur. « ≈ » : valeur non entière, exacte en infobulle.';
+const SYM_STROKE = '#57534e';
+const DIM_STROKE = '#1f1d1a';
+
+/** Symboles 2D génériques (même source que le Studio et le PDF) ; repère SVG à y inversé. */
+export function symbolSvg(sym: ModuleSymbol, u: number): string {
+  if (!sym.primitives.length) return '';
+  const sw = r1(u * 0.05);
+  const dash = ` stroke-dasharray="${r1(u / 5)} ${r1(u / 7)}"`;
+  const parts = sym.primitives.map((p) => {
+    switch (p.kind) {
+      case 'line': return `<line x1="${r1(p.a.x)}" y1="${r1(-p.a.y)}" x2="${r1(p.b.x)}" y2="${r1(-p.b.y)}"${p.dashed ? dash : ''}/>`;
+      case 'poly': return `<polygon points="${p.pts.map((q) => `${r1(q.x)},${r1(-q.y)}`).join(' ')}"${p.dashed ? dash : ''}/>`;
+      case 'circle': return `<circle cx="${r1(p.c.x)}" cy="${r1(-p.c.y)}" r="${r1(p.r)}"/>`;
+      case 'text': return `<text transform="translate(${r1(p.at.x)} ${r1(-p.at.y)}) rotate(${r1(-p.angleDeg)})" font-size="${r1(p.sizeMm)}" text-anchor="middle" dominant-baseline="middle" fill="${SYM_STROKE}" stroke="none">${xml(p.text)}</text>`;
+    }
+  });
+  return `<g data-role="symbol" data-module-id="${xml(sym.moduleId)}" fill="none" stroke="${SYM_STROKE}" stroke-width="${sw}"><title>${xml(sym.names.join(', '))}</title>${parts.join('')}</g>`;
+}
+
+/** Cotation extérieure (chaînes, attaches, tirets obliques, étiquettes) ; repère SVG à y inversé. */
+export function exteriorDimsSvg(ext: ExteriorDimensions, fontMm: number): string {
+  if (!ext.chains.length) return '';
+  const sw = r1(fontMm * 0.07);
+  const out: string[] = [`<g data-role="exterior-dims" fill="none" stroke="${DIM_STROKE}" stroke-width="${sw}" font-size="${r1(fontMm)}">`];
+  for (const ch of ext.chains) {
+    const [a, b] = ch.line;
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
+    // Tiret oblique à 45° (convention architecturale), longueur 0,8 corps.
+    const t = { x: ((d.x - d.y) / Math.SQRT2) * fontMm * 0.4, y: ((d.x + d.y) / Math.SQRT2) * fontMm * 0.4 };
+    const cuts = [ch.segments[0]?.p0 ?? a, ...ch.segments.map((sg) => sg.p1)];
+    out.push(`<g data-wall-id="${xml(ch.wallId)}" data-chain-role="${ch.role}" data-level="${ch.level}" data-total-mm="${r1(ch.totalMm)}">`);
+    out.push(`<line x1="${r1(a.x)}" y1="${r1(-a.y)}" x2="${r1(b.x)}" y2="${r1(-b.y)}"/>`);
+    for (const [p, q] of ch.extensions) out.push(`<line x1="${r1(p.x)}" y1="${r1(-p.y)}" x2="${r1(q.x)}" y2="${r1(-q.y)}" stroke-width="${r1(fontMm * 0.04)}"/>`);
+    for (const c of cuts) out.push(`<line x1="${r1(c.x - t.x)}" y1="${r1(-(c.y - t.y))}" x2="${r1(c.x + t.x)}" y2="${r1(-(c.y + t.y))}" stroke-width="${r1(fontMm * 0.12)}"/>`);
+    for (const sg of ch.segments) {
+      const l = sg.label;
+      if (l.leader) out.push(`<line x1="${r1(l.leader[0].x)}" y1="${r1(-l.leader[0].y)}" x2="${r1(l.leader[1].x)}" y2="${r1(-l.leader[1].y)}" stroke-width="${r1(fontMm * 0.04)}"/>`);
+      out.push(`<text data-value-mm="${r1(sg.valueMm)}" data-kind="${sg.kind}"${l.approx ? ' data-approx="true"' : ''} transform="translate(${r1(l.at.x)} ${r1(-l.at.y)}) rotate(${r1(-l.angleDeg)})" text-anchor="middle" dominant-baseline="middle" fill="${DIM_STROKE}" stroke="none"><title>${xml(l.title)}</title>${xml(l.text)}</text>`);
+    }
+    out.push('</g>');
+  }
+  out.push('</g>');
+  return out.join('');
+}
+
+/**
+ * Plan 2D indicatif (vue de dessus) dérivé de la scène : mêmes coordonnées que la vue 3D et le PDF. Cotation
+ * extérieure et symboles génériques issus de `@kitchenos/layout` (une seule source, PRD-G2-02/03).
+ */
 export function planSvg(scene: Scene, revisionId: string, sceneDigest: string, title: string): string {
-  const pts: Vec2[] = scene.walls.flatMap((w) => [w.a, w.b]);
-  const xs = pts.map((p) => p.x);
-  const ys = pts.map((p) => p.y);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-  const span = Math.max(maxX - minX, maxY - minY, 1000);
-  const pad = span * 0.12;
+  const wallPts: Vec2[] = scene.walls.flatMap((w) => [w.a, w.b]);
+  const wx = wallPts.map((p) => p.x);
+  const wy = wallPts.map((p) => p.y);
+  const span = Math.max(Math.max(...wx) - Math.min(...wx), Math.max(...wy) - Math.min(...wy), 1000);
   const u = span / 40;
+  const opts = exteriorOptions(u * 0.7);
+  const ext = exteriorDimensions(scene, opts);
+  const bx = ext.bounds ? [ext.bounds.minX, ext.bounds.maxX] : [];
+  const by = ext.bounds ? [ext.bounds.minY, ext.bounds.maxY] : [];
+  const minX = Math.min(...wx, ...bx);
+  const maxX = Math.max(...wx, ...bx);
+  const minY = Math.min(...wy, ...by);
+  const maxY = Math.max(...wy, ...by);
+  const pad = span * 0.06;
   const P = (p: Vec2) => `${r1(p.x)},${r1(-p.y)}`;
   const poly = (q: readonly Vec2[]) => q.map(P).join(' ');
-  const vb = `${r1(minX - pad)} ${r1(-(maxY + pad))} ${r1(maxX - minX + 2 * pad)} ${r1(maxY - minY + 2 * pad + u * 3)}`;
+  const vb = `${r1(minX - pad)} ${r1(-(maxY + pad))} ${r1(maxX - minX + 2 * pad)} ${r1(maxY - minY + 2 * pad + u * 3.6)}`;
   const meta = canonicalJson({ format: 'kitchenos.plan-svg/1', revisionId, sceneDigest, units: 'mm', frame: scene.frame });
   const lines: string[] = [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -111,26 +166,29 @@ export function planSvg(scene: Scene, revisionId: string, sceneDigest: string, t
     `<g fill="none" stroke="#1f1d1a" stroke-width="${r1(u * 0.2)}" stroke-linecap="round">`,
     ...scene.walls.map((w) => `<line data-id="${xml(w.id)}" x1="${r1(w.a.x)}" y1="${r1(-w.a.y)}" x2="${r1(w.b.x)}" y2="${r1(-w.b.y)}"/>`),
     '</g>',
-    ...scene.walls.map((w) => {
-      const mx = (w.a.x + w.b.x) / 2;
-      const my = (w.a.y + w.b.y) / 2;
-      return `<text x="${r1(mx)}" y="${r1(-my)}" font-size="${r1(u * 0.6)}" text-anchor="middle" fill="#57534e">${xml(w.label)} · ${Math.round(Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y))} mm</text>`;
-    }),
     ...scene.openings.map((o) => `<line data-id="${xml(o.id)}" x1="${r1(o.a.x)}" y1="${r1(-o.a.y)}" x2="${r1(o.b.x)}" y2="${r1(-o.b.y)}" stroke="#1d4ed8" stroke-width="${r1(u * 0.3)}"/>`),
     ...scene.obstacles.map((o) => `<polygon data-id="${xml(o.id)}" points="${poly(o.footprint)}" fill="#fde68a" stroke="#a16207" stroke-width="${r1(u * 0.08)}"/>`),
     ...scene.modules.map((m) => {
-      const c = m.footprint.reduce((s, p) => ({ x: s.x + p.x / 4, y: s.y + p.y / 4 }), { x: 0, y: 0 });
       return [
-        `<g data-id="${xml(m.id)}" data-x="${m.xMm}" data-y="${m.yMm}" data-rot="${m.rotationDeg}">`,
+        `<g data-id="${xml(m.id)}" data-x="${m.xMm}" data-y="${m.yMm}" data-rot="${m.rotationDeg}"><title>${xml(`${m.id} · ${m.widthMm}×${m.depthMm} mm`)}</title>`,
         `<polygon points="${poly(m.footprint)}" fill="${m.family === 'wall' ? '#f5ebdc' : '#e7d3b8'}" fill-opacity="${m.family === 'wall' ? '0.6' : '0.95'}" stroke="#6f4a25" stroke-width="${r1(u * 0.07)}"${m.family === 'wall' ? ` stroke-dasharray="${r1(u / 4)} ${r1(u / 6)}"` : ''}/>`,
+        symbolSvg(planSymbols(m), u),
         `<line x1="${r1(m.front.a.x)}" y1="${r1(-m.front.a.y)}" x2="${r1(m.front.b.x)}" y2="${r1(-m.front.b.y)}" stroke="#1f1d1a" stroke-width="${r1(u * 0.12)}"/>`,
-        `<text x="${r1(c.x)}" y="${r1(-c.y)}" font-size="${r1(u * 0.55)}" text-anchor="middle" dominant-baseline="middle">${xml(m.id)} · ${m.widthMm}×${m.depthMm}</text>`,
         '</g>',
       ].join('');
     }),
+    // Libellés en dernier (au-dessus des meubles hauts et des symboles), dans l'axe du module, halo blanc.
+    ...scene.modules.map((m) => {
+      const label = moduleLabel(m, u * 0.55);
+      if (!label) return '';
+      const c = m.footprint.reduce((s, p) => ({ x: s.x + p.x / 4, y: s.y + p.y / 4 }), { x: 0, y: 0 });
+      return `<text data-label-for="${xml(m.id)}" transform="translate(${r1(c.x)} ${r1(-c.y)}) rotate(${r1(-readableAngle(m.rotationDeg))})" font-size="${r1(u * 0.55)}" text-anchor="middle" dominant-baseline="middle" stroke="#ffffff" stroke-width="${r1(u * 0.12)}" paint-order="stroke">${xml(label)}</text>`;
+    }),
+    exteriorDimsSvg(ext, opts.fontMm),
     `<text x="${r1(minX - pad + u)}" y="${r1(-(minY - pad) + u * 2)}" font-size="${r1(u * 0.5)}" fill="#57534e">${xml(`Révision ${revisionId} · scène ${sceneDigest.slice(7, 23)}… · plan indicatif : les cotes saisies font foi, ne pas mesurer sur le plan.`)}</text>`,
+    ext.chains.length ? `<text x="${r1(minX - pad + u)}" y="${r1(-(minY - pad) + u * 2.8)}" font-size="${r1(u * 0.5)}" fill="#57534e">${xml(EXTERIOR_LEGEND)}</text>` : '',
     '</svg>',
-  ];
+  ].filter((l) => l !== '');
   return `${lines.join('\n')}\n`;
 }
 

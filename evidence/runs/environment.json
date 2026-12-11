@@ -1,6 +1,6 @@
 {
   "note": "Conteneur cloud éphémère — ce n’est PAS le desktop de référence du PRD §9.",
-  "at": "2026-12-11T03:09:48.542Z",
+  "at": "2026-12-11T07:31:07.287Z",
   "node": "v22.23.5",
   "platform": "Linux 6.18.44-fc-v1523 x64",
   "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz × 4",
@@ -11,61 +11,61 @@
       "step": "format",
       "command": "node scripts/format-check.mjs",
       "exit": 0,
-      "ms": 70
+      "ms": 51
     },
     {
       "step": "typecheck",
       "command": "npm run typecheck",
       "exit": 0,
-      "ms": 5499
+      "ms": 5773
     },
     {
       "step": "unit",
       "command": "npx vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json",
       "exit": 0,
-      "ms": 14645
+      "ms": 15897
     },
     {
       "step": "fixture-passports",
       "command": "npx vitest run --config scripts/vitest.scripts.config.ts",
       "exit": 0,
-      "ms": 1312
+      "ms": 1491
     },
     {
       "step": "build-web",
       "command": "npm run build -w @kitchenos/web",
       "exit": 0,
-      "ms": 3977
+      "ms": 3639
     },
     {
       "step": "build-server",
       "command": "npm run build:server",
       "exit": 0,
-      "ms": 252
+      "ms": 269
     },
     {
       "step": "e2e",
       "command": "npx playwright test --trace off",
       "exit": 0,
-      "ms": 135536
+      "ms": 143212
     },
     {
       "step": "matrix",
       "command": "node scripts/build-matrix.mjs",
       "exit": 0,
-      "ms": 55
+      "ms": 45
     },
     {
       "step": "npm-audit",
       "command": "npm audit --json",
       "exit": 0,
-      "ms": 398
+      "ms": 484
     },
     {
       "step": "licenses",
       "command": "node scripts/license-scan.mjs",
       "exit": 0,
-      "ms": 37
+      "ms": 34
     }
   ]
 }

@@ -47,10 +47,13 @@ function SaveStatus({ save }: { save: LocalSave }) {
 export function SaveErrorBanner({ save, draftJson }: { save: LocalSave; draftJson: () => string | null }) {
   if (save.status !== 'error') return null;
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 border-b border-ko-danger bg-ko-danger-soft px-4 py-2 text-sm text-ko-danger" data-testid="save-state" data-state="error">
-      <CircleAlert size={18} aria-hidden="true" className="shrink-0" />
-      <span className="min-w-0 flex-1">Non enregistré dans ce navigateur ({save.error}, {hhmmss(save.at)}). Vos modifications restent affichées mais seront perdues à la fermeture : téléchargez le brouillon.</span>
-      <button type="button" className="btn" data-testid="save-download"
+    <div role="alert" className="flex flex-col gap-2 border-b border-ko-danger bg-ko-danger-soft px-4 py-2 text-sm text-ko-danger sm:flex-row sm:items-center sm:gap-3" data-testid="save-state" data-state="error">
+      {/* Mobile : texte sur toute la largeur, action dessous (PRD-G2-01). */}
+      <p className="flex min-w-0 items-start gap-2 sm:flex-1" data-testid="save-error-text">
+        <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span>Non enregistré dans ce navigateur ({save.error}, {hhmmss(save.at)}). Vos modifications restent affichées mais seront perdues à la fermeture : téléchargez le brouillon.</span>
+      </p>
+      <button type="button" className="btn self-start sm:self-auto" data-testid="save-download"
         onClick={() => { const raw = draftJson(); if (raw) downloadBytes(raw, 'kitchenos-brouillon-non-enregistre.json', 'application/json'); }}>
         <Download size={18} aria-hidden="true" />Télécharger le brouillon
       </button>

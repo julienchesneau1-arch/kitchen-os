@@ -37,7 +37,7 @@ Les registres `docs/OSS_REGISTER.csv` et `docs/REUSE_LEDGER.md` sont contrôlés
 | 02 | Plan sur fond lin, en pleine largeur | Plan ≥ 70 % de la largeur à 1440 (`[L6-UX-01]`), ≥ 90 % panneau replié | conforme |
 | 02 | Murs épais hachurés | Murs au trait | volontaire : l'épaisseur des murs n'est pas saisie ; aucune valeur inventée (Null ≠ 0) |
 | 02 | Chaîne de cotes extérieures (4 200, 600/600/800…) | Cotes exactes du meuble sélectionné (4 côtés) | à corriger, passe ultérieure : cotation globale murs et modules, sans toucher au moteur |
-| 02 | Symboles évier, plaque, réfrigérateur, îlot décoré | Modules génériques étiquetés | volontaire : catalogue générique sans type d'appareil ; le décor relève du Living Engine (P3c), jamais du plan coté |
+| 02 | Symboles évier, plaque, réfrigérateur, îlot décoré | Modules génériques étiquetés | volontaire en P2b ; **mis à jour P3a1** : symboles fonctionnels génériques dérivés des étiquettes (D-R11-34, PRD-G2-03) ; le décor relève du Living Engine (P3c), jamais du plan coté |
 | 02 | Carte flottante de propriétés (largeur, profondeur, hauteur, « Remplacer ») | Panneau latéral de 340 px repliable : cotes, variante, position, rotation, dimensions « à valider » | volontaire : un seul panneau contextuel (V11-UX02) ; le remplacement passe par la variante |
 | 02 | Bascule 2D / 3D en bas à gauche, zoom en bas à droite | « Vue 3D » (vue partagée) en bas à gauche ; zoom −/%/+/ajuster en bas à droite | conforme |
 | 03 Studio 3D | Rendu 3D matières et lumière | Vue 3D existante (three) | P3a |
