@@ -206,6 +206,10 @@ export function contentPatch(a: ProjectContent, b: ProjectContent): PatchEntry[]
     const { modules: _b, ...rb } = b.layout;
     if (!same(ra, rb)) out.push({ path: 'layout', op: 'replace' });
   }
+  // Présentation esthétique (D-R11-54, additive) : une entrée unique, jamais confondue avec l'implantation.
+  if (a.presentation !== b.presentation && (a.presentation === undefined || b.presentation === undefined || !same(a.presentation, b.presentation))) {
+    out.push({ path: 'presentation', op: 'replace' });
+  }
   return out;
 }
 

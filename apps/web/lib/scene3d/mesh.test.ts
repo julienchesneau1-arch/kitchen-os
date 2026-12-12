@@ -10,7 +10,7 @@ import type { Scene } from '@kitchenos/layout';
 import { sceneGeometry3d } from './geometry';
 import { meshBatches, moduleEdges, ownerAt, prismEdges, triangulate } from './mesh';
 import type { MeshBatch } from './mesh';
-import { FRAME_WINDOW, FrameMonitor, forcedTier, pixelRatioFor } from './quality';
+import { FRAME_WINDOW, FrameMonitor, forcedTier, pixelRatioFor, SETTLE_FRAMES } from './quality';
 
 const IMPL: readonly ImplantationId[] = ['LIN', 'L', 'U', 'ILOT', 'OBL', 'STRESS100'];
 const sceneOf = (id: ImplantationId): Scene => {
@@ -169,5 +169,31 @@ describe('maillage 3D pur : triangulation, lots, propriétaires (P3a2)', () => {
     expect(forcedTier('?tier3d=2&verif3d=1')).toBe(2);
     expect(forcedTier('?tier3d=7')).toBeNull();
     expect(forcedTier('')).toBeNull();
+  });
+
+  it('[L7-PERF-03][PRD-G5-12] transition (changement de palier, textures en chargement) : images écartées, pas de descente en cascade', () => {
+    const m = new FrameMonitor();
+    for (let i = 0; i < FRAME_WINDOW; i++) m.push(16.7);
+    for (let i = 0; i < 4; i++) m.push(45);
+    expect(m.tier).toBe(1);
+    // Reconstruction des matières au palier 1 : coûts ponctuels écartés, fenêtre repartie de zéro.
+    m.settle();
+    for (let i = 0; i < SETTLE_FRAMES; i++) expect(m.push(120)).toBe(1);
+    // Ensuite, scène fluide : aucune seconde descente.
+    for (let i = 0; i < 4 * FRAME_WINDOW; i++) expect(m.push(16.7)).toBe(1);
+    // Une lenteur durable après la transition fait toujours descendre (la pause ne masque pas une scène trop lourde).
+    for (let i = 0; i < FRAME_WINDOW; i++) m.push(45);
+    expect(m.tier).toBe(2);
+    // Textures en chargement : pause renouvelée à chaque image, fenêtre vide, aucune décision.
+    const k = new FrameMonitor();
+    for (let i = 0; i < 5 * FRAME_WINDOW; i++) { k.settle(); k.push(90); }
+    expect(k.tier).toBe(0);
+    // `settle` ne raccourcit jamais une pause en cours.
+    const j = new FrameMonitor();
+    j.settle(100);
+    j.settle(5);
+    for (let i = 0; i < 99; i++) j.push(90);
+    for (let i = 0; i < FRAME_WINDOW; i++) j.push(16.7);
+    expect(j.tier).toBe(0);
   });
 });

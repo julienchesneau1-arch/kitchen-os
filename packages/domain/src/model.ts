@@ -374,6 +374,50 @@ export interface Layout {
   readonly frontSystem?: FrontSystem;
 }
 
+/**
+ * Présentation ESTHÉTIQUE (P3b2b, D-R11-54) : intentions d'aspect, de finition, de veinage et de lumière, par surface
+ * et par portée (tout, groupe de meubles, meuble). Jamais une matière réelle, un produit, une épaisseur ni une marque :
+ * hors scène, hors `geometryHash`, hors nomenclature, hors règles. Absente = rendu neutre (P3b1). Extension additive du
+ * schéma 3 (D-R11-55) : un projet sans présentation reste identique octet pour octet.
+ */
+export const PRESENTATION_SURFACES = ['fronts', 'carcass', 'worktop', 'splashback', 'plinth', 'handles', 'floor', 'walls'] as const;
+export type PresentationSurface = (typeof PRESENTATION_SURFACES)[number];
+/** Surfaces de la pièce : portée « all » seulement. */
+export const ROOM_SURFACES: readonly PresentationSurface[] = ['floor', 'walls'];
+export const PRESENTATION_GROUPS = ['base', 'wall', 'tall', 'island'] as const;
+export type PresentationGroup = (typeof PRESENTATION_GROUPS)[number];
+export const SURFACE_FINISHES = ['matt', 'satin', 'gloss'] as const;
+export type SurfaceFinish = (typeof SURFACE_FINISHES)[number];
+export const GRAIN_DIRECTIONS = ['vertical', 'horizontal'] as const;
+export type GrainDirection = (typeof GRAIN_DIRECTIONS)[number];
+export const LIGHT_MOODS = ['day', 'golden', 'evening'] as const;
+export type LightMood = (typeof LIGHT_MOODS)[number];
+export const MAX_SCHEMES = 3;
+export type AssignmentScope = 'all' | `group:${PresentationGroup}` | `module:${string}`;
+
+export interface AppearanceChoice {
+  /** Identifiant d'aspect générique de la bibliothèque (`@kitchenos/materials`), jamais une référence. */
+  readonly appearance: string;
+  readonly finish?: SurfaceFinish;
+  readonly grain?: GrainDirection;
+}
+export interface PresentationAssignment {
+  readonly surface: PresentationSurface;
+  readonly scope: AssignmentScope;
+  readonly choice: AppearanceChoice;
+}
+/** Variante d'aspect (PRD-PAR-E) : 1 à 3 par projet, une active. */
+export interface PresentationScheme {
+  readonly name: string;
+  readonly assign: readonly PresentationAssignment[];
+}
+export interface Presentation {
+  readonly version: 1;
+  readonly light: LightMood;
+  readonly active: number;
+  readonly schemes: readonly PresentationScheme[];
+}
+
 export interface ProjectContentV1 {
   readonly schemaVersion: 1;
   readonly name: string;
@@ -398,6 +442,8 @@ export interface ProjectContent {
   readonly discovery: Discovery;
   readonly sources: Sources;
   readonly layout: Layout;
+  /** Présentation esthétique (D-R11-54) ; absente = rendu neutre. */
+  readonly presentation?: Presentation;
 }
 
 export interface Project {

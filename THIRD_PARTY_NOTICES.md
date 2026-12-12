@@ -1,6 +1,6 @@
 # Notices de tiers
 
-Code tiers **adapté** dans les sources de KitchenOS (et non importé comme dépendance). Les dépendances npm, elles, sont
+Code tiers **adapté** dans les sources de KitchenOS (et non importé comme dépendance), puis assets tiers servis (textures). Les dépendances npm, elles, sont
 inventoriées par l'étape `licenses` de `npm run verify` (`scripts/license-scan.mjs` → `evidence/runs/licenses.json`) et dans
 `docs/REUSE_LEDGER.md`.
 
@@ -40,3 +40,21 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Poly Haven — CC0-1.0 (textures)
+
+Textures **non modifiées sur le fond** (redimensionnement 1024/512 et recompression JPEG seulement), servies sous
+`apps/web/public/materials/` et inventoriées fichier par fichier dans `docs/ASSETS_REGISTER.csv` (URL de téléchargement
+explicite, sha256 de l'original et des dérivés, date d'accès 11/12/2026). Licence : CC0 1.0 (domaine public,
+https://polyhaven.com/license) ; l'attribution n'est pas exigée, elle est donnée par courtoisie.
+
+- `beige_wall_001` — Dimitrios Savva (photo), Rico Cilliers (traitement) — https://polyhaven.com/a/beige_wall_001
+- `floor_tiles_04` — Rob Tuytel — https://polyhaven.com/a/floor_tiles_04
+- `floor_tiles_08` — Rob Tuytel — https://polyhaven.com/a/floor_tiles_08
+- `granite_tile` — Charlotte Baglioni — https://polyhaven.com/a/granite_tile
+- `herringbone_parquet` — Sergej Majboroda (photo), Jenelle van Heerden (traitement) — https://polyhaven.com/a/herringbone_parquet
+- `oak_veneer_01` — Jenelle van Heerden — https://polyhaven.com/a/oak_veneer_01
+- `rough_concrete` — Dimitrios Savva — https://polyhaven.com/a/rough_concrete
+- `walnut_veneer` — Jenelle van Heerden — https://polyhaven.com/a/walnut_veneer
+- `white_marble` — Dario Barresi — https://polyhaven.com/a/white_marble
+- `white_oak_veneer` — Jenelle van Heerden — https://polyhaven.com/a/white_oak_veneer

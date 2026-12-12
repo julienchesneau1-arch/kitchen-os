@@ -1,0 +1,308 @@
+{
+  "label": "endurance-bascules",
+  "fixture": "U",
+  "minutes": 10,
+  "note": "relevé toujours sur le même état (naturelle, jour) pour comparer",
+  "samples": [
+    {
+      "minute": 0,
+      "toggles": 0,
+      "heapMb": 9.5,
+      "gpuTextures": 14,
+      "gpuGeometries": 14,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 0.5,
+      "toggles": 17,
+      "heapMb": 10.9,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 1.1,
+      "toggles": 34,
+      "heapMb": 11.4,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 1.6,
+      "toggles": 51,
+      "heapMb": 11.6,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 2.1,
+      "toggles": 68,
+      "heapMb": 11.7,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 2.6,
+      "toggles": 85,
+      "heapMb": 11.9,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 3.2,
+      "toggles": 102,
+      "heapMb": 12.1,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 3.7,
+      "toggles": 119,
+      "heapMb": 12.2,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 4.2,
+      "toggles": 136,
+      "heapMb": 11.9,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 4.7,
+      "toggles": 153,
+      "heapMb": 11.9,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 5.3,
+      "toggles": 170,
+      "heapMb": 12,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 5.8,
+      "toggles": 187,
+      "heapMb": 12,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 6.3,
+      "toggles": 204,
+      "heapMb": 12.1,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 6.8,
+      "toggles": 221,
+      "heapMb": 12.1,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 7.4,
+      "toggles": 238,
+      "heapMb": 12.2,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 7.9,
+      "toggles": 255,
+      "heapMb": 12.4,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 8.4,
+      "toggles": 272,
+      "heapMb": 12.4,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 8.9,
+      "toggles": 289,
+      "heapMb": 12.5,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 9.5,
+      "toggles": 306,
+      "heapMb": 12.5,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    },
+    {
+      "minute": 10,
+      "toggles": 323,
+      "heapMb": 12.6,
+      "gpuTextures": 2,
+      "gpuGeometries": 16,
+      "cache": {
+        "wanted": 0,
+        "ready": 0,
+        "errors": 0,
+        "textures": 0,
+        "materials": 10,
+        "gpuBytes": 0
+      }
+    }
+  ]
+}

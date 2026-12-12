@@ -25,6 +25,7 @@ Statuts : `BUILT` = développé spécifiquement · `ADAPTED` = contient du code 
 | packages/catalog-staging | BUILT | — | — | importeur privé du format R9 isolé du web (garde d'architecture) : format propre au projet |
 | packages/passport | BUILT | pdf-lib | — | dossier W0, PDF, CSV de ressaisie, manifeste et ZIP stocké ; pdf-lib réutilisé pour le PDF, ZIP écrit en interne |
 | packages/assist | BUILT | — | — | assistant déterministe à schéma fermé, sans modèle de langage : protocole propre (V7) |
+| packages/materials | BUILT | — | — | bibliothèque limitée d'aspects génériques (intentions esthétiques, jamais matériau, produit ni épaisseur), résolution module → groupe → global, commandes de présentation : textures Poly Haven CC0 consommées comme données (`docs/ASSETS_REGISTER.csv`), aucun code tiers |
 | packages/fixtures | BUILT | — | — | corpus SYNTHETIC de test, aucune donnée réelle |
 | packages/server | BUILT | @electric-sql/pglite | — | API bac à sable : révisions, idempotence, partages, outbox ; PGlite réutilisé comme base embarquée |
 | apps/web | ADAPTED | @fontsource/instrument-serif, @fontsource/source-sans-3, lucide-react, next, react, react-dom, three, @types/react, @types/react-dom, @types/three, autoprefixer, postcss, tailwindcss | openPlan3D, Floorplay | interface KitchenOS (identité « Maison vivante » propre, jetons dans apps/web/lib/tokens.json) sur Next.js, React et three.js réutilisés ; polices OFL auto-hébergées et icônes ISC ; P3a2 : découpe des murs autour des ouvertures et cadrage de caméra adaptés d’openPlan3D (MIT, notice), Floorplay seulement consulté ; P3b1 : pièces paramétriques (`scene3d/parts.ts`) construites en propre, aucun code tiers, aucun dépôt employé |
@@ -36,6 +37,7 @@ Statuts : `UTILISÉ` (décision REUSE au registre OSS) · `CONSULTÉ` (BENCHMARK
 | dépôt | version ou commit | licence | statut | usage dans KitchenOS |
 |---|---|---|---|---|
 | next | 16.5.1 | MIT | UTILISÉ | framework web, export statique (ADR-001) |
+| Poly Haven | docs/ASSETS_REGISTER.csv (10 jeux, 29 cartes 1K) | CC0-1.0 | UTILISÉ | textures des aspects P3b2b (bois, marbre, béton, sols, enduit) : fichiers choisis à la main, dérivés 1024/512, registre par fichier (auteur, URL, date, sha256) ; aucun code tiers |
 | react | 19.3.1 | MIT | UTILISÉ | interface |
 | react-dom | 19.3.1 | MIT | UTILISÉ | interface |
 | three | 0.187.0 | MIT | UTILISÉ | vue 3D, scène unique (ADR-003) |

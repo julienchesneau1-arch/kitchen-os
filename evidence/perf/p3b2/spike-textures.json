@@ -1,0 +1,70 @@
+{
+ "environnement": "Chromium headless + SwiftShader (émulation, non représentatif)",
+ "cartes": 29,
+ "jeux": 10,
+ "repetitions": 3,
+ "extensions_webgl": [
+  "WEBGL_compressed_texture_etc",
+  "WEBGL_compressed_texture_s3tc",
+  "WEBGL_compressed_texture_astc",
+  "EXT_texture_compression_bptc",
+  "WEBGL_compressed_texture_etc1"
+ ],
+ "pipelines": [
+  {
+   "pipeline": "jpeg:jpeg:1024",
+   "ms_median": 697,
+   "ms": [
+    880,
+    694,
+    697
+   ],
+   "octets": 3422612,
+   "format_gpu": "rgba:1023",
+   "tas_js_mo": 9.5,
+   "gpu_mo_estime": 154.7
+  },
+  {
+   "pipeline": "jpeg:jpeg:512",
+   "ms_median": 220,
+   "ms": [
+    220,
+    209,
+    234
+   ],
+   "octets": 773264,
+   "format_gpu": "rgba:1023",
+   "tas_js_mo": 9.5,
+   "gpu_mo_estime": 38.7
+  },
+  {
+   "pipeline": "ktx2:ktx2:1024",
+   "ms_median": 692,
+   "ms": [
+    815,
+    692,
+    686
+   ],
+   "octets": 12250123,
+   "format_gpu": "compressed:36492",
+   "tas_js_mo": 57.5,
+   "gpu_mo_estime": 38.7,
+   "gpu_mo_estime_etc2_mobile": 19.3
+  },
+  {
+   "pipeline": "ktx2:ktx2b:1024",
+   "ms_median": 513,
+   "ms": [
+    514,
+    513,
+    508
+   ],
+   "octets": 5431431,
+   "format_gpu": "compressed:36492",
+   "tas_js_mo": 51,
+   "gpu_mo_estime": 38.7,
+   "gpu_mo_estime_etc2_mobile": 19.3
+  }
+ ],
+ "transcodeur_octets": 584862
+}

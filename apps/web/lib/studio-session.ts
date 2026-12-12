@@ -15,6 +15,8 @@ import type { Edit } from './studio-state';
 import { addFree, addOnWall, changeVariant, nudge, removeModule, rotate, setDims, setFrontComposition, setFrontSystem, setOverhang, setPose } from './studio-state';
 import { isCompositionId } from '@kitchenos/catalog';
 import { HANDLE_SYSTEMS } from '@kitchenos/domain';
+import type { PresentationEdit } from '@kitchenos/materials';
+import { addScheme, applyPreset, purgeMissingModules, removeScheme, renameScheme, selectScheme, setAppearance, setLight } from '@kitchenos/materials';
 import type { History } from './history';
 import { historyInit, historyPush, historyRedo, historyUndo } from './history';
 
@@ -26,6 +28,8 @@ const obj = (p: unknown): P | null => (p !== null && typeof p === 'object' && !A
 const isStr = (v: unknown): v is string => typeof v === 'string' && v.length > 0 && v.length <= 200;
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const fromEdit = (e: Edit): R => (e.ok ? { ok: true, next: e.content } : { ok: false, code: 'refused', error: e.error });
+/** Présentation (D-R11-54) : la commande ne modifie que `content.presentation`. */
+const fromPres = (e: PresentationEdit): R => (e.ok ? { ok: true, next: e.content } : { ok: false, code: 'refused', error: e.error });
 const frames = (c: ProjectContent) => analyzeRoom(c.room).frames;
 
 /** Contenu proposé par l'assistant : doit rester un ProjectContent identique hors implantation. */
@@ -35,7 +39,8 @@ function layoutOnly(doc: ProjectContent, p: unknown): R {
   const { layout: _a, ...restA } = doc;
   const { layout: _b, ...restB } = next;
   if (canonicalJson(restA) !== canonicalJson(restB)) return { ok: false, code: 'scope', error: 'Une proposition ne modifie que l’implantation (relevé, découverte et budget inchangés).' };
-  return { ok: true, next };
+  // Les choix « ce meuble » des meubles retirés par la proposition sont purgés explicitement (même règle que module.remove).
+  return { ok: true, next: purgeMissingModules(next) };
 }
 
 export const STUDIO_HANDLERS: CommandHandlers<ProjectContent> = Object.freeze({
@@ -84,7 +89,8 @@ export const STUDIO_HANDLERS: CommandHandlers<ProjectContent> = Object.freeze({
   'module.remove': (doc, p) => {
     const o = obj(p);
     if (!o || !isStr(o.id)) return bad('id attendu.');
-    return fromEdit(removeModule(doc, o.id));
+    const e = removeModule(doc, o.id);
+    return fromEdit(e.ok ? { ...e, content: purgeMissingModules(e.content) } : e);
   },
   'module.set_front_composition': (doc, p) => {
     const o = obj(p);
@@ -101,6 +107,17 @@ export const STUDIO_HANDLERS: CommandHandlers<ProjectContent> = Object.freeze({
     if (!o || !(o.value === null || (Number.isInteger(o.value) && (o.value as number) >= 0)) || !isStr(o.at)) return bad('value (entier ≥ 0 ou null), at attendus.');
     return { ok: true, next: setOverhang(doc, o.value as number | null, o.at) };
   },
+  'presentation.set': (doc, p) => {
+    const o = obj(p);
+    if (!o || !('choice' in o)) return bad('surface, scope, choice (ou null) attendus.');
+    return fromPres(setAppearance(doc, o.surface, o.scope, o.choice));
+  },
+  'presentation.apply_preset': (doc, p) => fromPres(applyPreset(doc, obj(p)?.presetId)),
+  'presentation.set_light': (doc, p) => fromPres(setLight(doc, obj(p)?.light)),
+  'presentation.scheme_add': (doc) => fromPres(addScheme(doc)),
+  'presentation.scheme_select': (doc, p) => fromPres(selectScheme(doc, obj(p)?.index)),
+  'presentation.scheme_rename': (doc, p) => fromPres(renameScheme(doc, obj(p)?.index, obj(p)?.name)),
+  'presentation.scheme_remove': (doc, p) => fromPres(removeScheme(doc, obj(p)?.index)),
   'assistant.apply': (doc, p) => {
     const r = layoutOnly(doc, p);
     return r.ok ? { ...r, requiresConfirmation: ['proposal'] } : r;

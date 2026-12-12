@@ -113,3 +113,23 @@
   couche 2 ne la porte pas.
 - **Aucune dépendance ajoutée.**
 
+
+## Amendement P3b2b (11/12/2026, D-R11-57, D-R11-58) : apparence et textures, contrôle de compatibilité R4
+
+- **Décision inchangée** : la scène canonique reste la seule source. `content.presentation` (couche 3) est lue par la 3D, l’écran
+  Matières, l’inspecteur, le PDF et le `project_json` W0 ; elle n’entre jamais dans `buildScene`, `geometryHash`, la nomenclature,
+  les règles ni `planSvg` (100 commandes aléatoires, `[PRD-G5-07]` ; `packages/passport/test/presentation-outputs.test.ts`).
+- **Couche 3, apparence** — `packages/materials` (TypeScript pur, dépend du seul domaine) : 20 aspects au plus, nommés par leur
+  apparence (« Aspect chêne clair »), jamais une marque, un produit, un matériau ni une épaisseur ; résolution pure meuble → groupe →
+  global → neutre ; 3 variantes au plus ; une ambiance par projet. Le ciblage `scope` (`all`, `group:…`, `module:…`) est un texte
+  ouvert : une cible `surface:<id>` (Surface Engine R4) s’ajoutera sans migration, les identifiants de pièces restant stables.
+- **Couche 4, textures** — 10 jeux CC0 Poly Haven, dérivés en JPEG 1024 / 512 (D-R11-57), registre `docs/ASSETS_REGISTER.csv`
+  (URL, auteur, licence, sha256 source et dérivé, transformations) vérifié par `tests/assets-register.test.ts` ; échelle physique
+  `tileMm` ; UV en mm locales à chaque pièce avec un décalage tiré de son identifiant (aucune fausse continuité de veinage entre
+  pièces) ; aucune normale ne simule une géométrie absente. `MaterialCache` : un matériau par clé (aspect, finition, veinage,
+  palier), une texture GPU par fichier, balayage des orphelins (`[PRD-G5-12]`, 40 bascules sans fuite).
+- **Séparation runtime** : `material-cache.ts` ne fait aucun import de three à l’exécution (module injecté par `Studio3D`, test
+  L3-ARCH-02) ; aucune dépendance ajoutée (three 0.187.0 et fast-check 4.11.0 sont aussi ceux de R4 : aucun doublon).
+- **Contrôle R4 (sans implémentation)** : les 4 couches restent séparées ; l’épaisseur du plan de travail reste la convention H-42
+  tant que la couche 2 ne la porte pas ; R-LAY-013 n’émet que UNKNOWN, compatible avec UNKNOWN / REVIEW / PROFESSIONAL_REQUIRED.
+  Aucune donnée du registre R4 (marques, documents fabricants, règles candidates) n’entre dans le dépôt.

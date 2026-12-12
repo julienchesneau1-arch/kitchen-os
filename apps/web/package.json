@@ -16,6 +16,7 @@
     "@kitchenos/fixtures": "0.1.0",
     "@kitchenos/geometry": "0.1.0",
     "@kitchenos/layout": "0.1.0",
+    "@kitchenos/materials": "0.1.0",
     "@kitchenos/passport": "0.1.0",
     "@kitchenos/rules": "0.1.0",
     "lucide-react": "1.89.0",
