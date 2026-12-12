@@ -1,102 +1,104 @@
 $ npx vitest run --reporter=default --reporter=json --outputFile.json=evidence/runs/vitest.json
-# exit=0 durée=11582 ms
+# exit=0 durée=15026 ms
 
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/user/kitchen-os[39m
 
- [32m✓[39m packages/server/test/http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2197[2mms[22m[39m
- [32m✓[39m packages/layout/test/dimensions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1789[2mms[22m[39m
-   [32m✓[39m cotes d’implantation [2m(4)[22m
-     [33m[2m✓[22m[39m [L6-DIM-03] cotes = premier contact d’un oracle indépendant (balayage + dichotomie), pièces droite et trapèze, caps quelconques[33m 1614[2mms[22m[39m
- [32m✓[39m packages/server/test/api.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 5667[2mms[22m[39m
+ [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1938[2mms[22m[39m
+   [32m✓[39m Secrets [2m(3)[22m
+     [33m[2m✓[22m[39m [T31] aucun motif de secret dans les sources, la documentation et les preuves[33m 1902[2mms[22m[39m
+ [32m✓[39m packages/server/test/http.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 2351[2mms[22m[39m
+ [32m✓[39m packages/server/test/api.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 6995[2mms[22m[39m
    [32m✓[39m fichiers et sources [2m(6)[22m
-     [33m[2m✓[22m[39m [L2-FILE-04][PRD-SEC-06][V6-T17] quotas : taille par fichier 413, nombre et volume par projet 413[33m 2472[2mms[22m[39m
- [32m✓[39m packages/server/test/db.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 5739[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-FILE-04][PRD-SEC-06][V6-T17] quotas : taille par fichier 413, nombre et volume par projet 413[33m 3145[2mms[22m[39m
+ [32m✓[39m packages/layout/test/dimensions.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2568[2mms[22m[39m
+   [32m✓[39m cotes d’implantation [2m(4)[22m
+     [33m[2m✓[22m[39m [L6-DIM-03] cotes = premier contact d’un oracle indépendant (balayage + dichotomie), pièces droite et trapèze, caps quelconques[33m 2346[2mms[22m[39m
+ [32m✓[39m packages/server/test/db.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 7181[2mms[22m[39m
    [32m✓[39m base PostgreSQL embarquée [2m(3)[22m
-     [33m[2m✓[22m[39m [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée[33m 2164[2mms[22m[39m
-     [33m[2m✓[22m[39m [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints[33m 1231[2mms[22m[39m
-     [33m[2m✓[22m[39m [L2-DB-03][PRD-SEC-01][V6-T15] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides[33m 2343[2mms[22m[39m
- [32m✓[39m packages/passport/test/coherence.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1431[2mms[22m[39m
-   [32m✓[39m cohérence des attributs critiques (PERF-04) [2m(1)[22m
-     [33m[2m✓[22m[39m [L3-COH-01][PRD-PERF-04][M02-10][V6-T05][V7-08][V9-S08] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé[33m 1429[2mms[22m[39m
- [32m✓[39m packages/rules/test/row20.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 492[2mms[22m[39m
-   [32m✓[39m rangée de 20 modules [2m(1)[22m
-     [33m[2m✓[22m[39m [L6-ROW-01][V9-S02] 20 modules contigus au glisser : positions nominales exactes, aucune superposition, aucun conflit, aucune dérive au ré-aimantage[33m 491[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-01][PRD-SEC-02][PRD-ARC-02] montée de version 001 → 002 : données conservées, rejouable, empreinte vérifiée[33m 2346[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-02][PRD-API-03] révisions immuables au niveau base (déclencheur) ; statut et origine contraints[33m 1906[2mms[22m[39m
+     [33m[2m✓[22m[39m [L2-DB-03][PRD-SEC-01][V6-T15] sauvegarde puis restauration dans une base neuve : projet, fichier, Passport et jeton restent valides[33m 2926[2mms[22m[39m
+ [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 696[2mms[22m[39m
 [90mstdout[2m | packages/assist/test/assist.test.ts[2m > [22m[2massistant d’implantation (L3) — protocole, générateur, application[2m > [22m[2m[L3-AI-09][PRD-CAT-02] corpus de 20 cas synthétiques : couverture mesurée, reproductible, publiée telle quelle (cible 80 % = hypothèse)
 [22m[39mCAT-02 mesuré : 19/20 = 0.95
 
- [32m✓[39m packages/assist/test/assist.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 380[2mms[22m[39m
- [32m✓[39m packages/layout/test/snap-cycles.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1142[2mms[22m[39m
+ [32m✓[39m packages/assist/test/assist.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 641[2mms[22m[39m
+ [32m✓[39m packages/layout/test/snap-cycles.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1721[2mms[22m[39m
    [32m✓[39m [L6-SNAP-02] cycles de ré-aimantation sans dérive [2m(3)[22m
-     [33m[2m✓[22m[39m [L6-SNAP-02][V9-S06] mur droit (F01, mur 1) : 200 gestes grille ↔ mur ↔ voisin, points fixes, aucune dérive, aucun empiètement[33m 602[2mms[22m[39m
-     [33m[2m✓[22m[39m [L6-SNAP-02][V9-S06] mur oblique 87° (mur 2) : 200 gestes grille ↔ mur ↔ voisin, points fixes, aucune dérive, aucun empiètement[33m 516[2mms[22m[39m
- [32m✓[39m tests/secrets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 1328[2mms[22m[39m
-   [32m✓[39m Secrets [2m(3)[22m
-     [33m[2m✓[22m[39m [T31] aucun motif de secret dans les sources, la documentation et les preuves[33m 1313[2mms[22m[39m
- [32m✓[39m apps/web/lib/studio-session.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 356[2mms[22m[39m
+     [33m[2m✓[22m[39m [L6-SNAP-02][V9-S06] mur droit (F01, mur 1) : 200 gestes grille ↔ mur ↔ voisin, points fixes, aucune dérive, aucun empiètement[33m 943[2mms[22m[39m
+     [33m[2m✓[22m[39m [L6-SNAP-02][V9-S06] mur oblique 87° (mur 2) : 200 gestes grille ↔ mur ↔ voisin, points fixes, aucune dérive, aucun empiètement[33m 747[2mms[22m[39m
+ [32m✓[39m packages/passport/test/coherence.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1792[2mms[22m[39m
+   [32m✓[39m cohérence des attributs critiques (PERF-04) [2m(1)[22m
+     [33m[2m✓[22m[39m [L3-COH-01][PRD-PERF-04][M02-10][V6-T05][V7-08][V9-S08] 100 % de cohérence modèle ↔ scène ↔ export JSON ↔ fiche CSV ↔ PDF sur corpus gelé[33m 1791[2mms[22m[39m
+ [32m✓[39m packages/passport/test/w0.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 354[2mms[22m[39m
+ [32m✓[39m apps/web/lib/studio-session.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 454[2mms[22m[39m
    [32m✓[39m session Studio : commandes + historique [2m(6)[22m
-     [33m[2m✓[22m[39m [L4-STU-02][V9-S07] 100 commandes puis 100 annuler / 100 rétablir : état canonique restauré, contenu valide[33m 345[2mms[22m[39m
- [32m✓[39m packages/passport/test/passport.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 501[2mms[22m[39m
- [32m✓[39m packages/passport/test/plan-projection.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 309[2mms[22m[39m
- [32m✓[39m packages/rules/test/oracles-r5.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 277[2mms[22m[39m
- [32m✓[39m packages/passport/test/w0.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 329[2mms[22m[39m
- [32m✓[39m apps/web/lib/presentation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 357[2mms[22m[39m
+     [33m[2m✓[22m[39m [L4-STU-02][V9-S07] 100 commandes puis 100 annuler / 100 rétablir : état canonique restauré, contenu valide[33m 443[2mms[22m[39m
+ [32m✓[39m packages/rules/test/row20.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 678[2mms[22m[39m
+   [32m✓[39m rangée de 20 modules [2m(1)[22m
+     [33m[2m✓[22m[39m [L6-ROW-01][V9-S02] 20 modules contigus au glisser : positions nominales exactes, aucune superposition, aucun conflit, aucune dérive au ré-aimantage[33m 677[2mms[22m[39m
+ [32m✓[39m packages/rules/test/oracles-r5.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 420[2mms[22m[39m
+ [32m✓[39m apps/web/lib/presentation.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 496[2mms[22m[39m
    [32m✓[39m P3b2b — commandes de présentation (Studio) [2m(4)[22m
-     [33m[2m✓[22m[39m [PRD-G5-11][V7-09][V9-S09][V5-U08] 100 commandes de matières aléatoires : seul content.presentation change[33m 350[2mms[22m[39m
- [32m✓[39m packages/passport/test/presentation-outputs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 252[2mms[22m[39m
- [32m✓[39m packages/passport/test/dossier.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 232[2mms[22m[39m
- [32m✓[39m packages/layout/test/exterior-dims.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 236[2mms[22m[39m
- [32m✓[39m apps/web/lib/scene3d/mesh.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 158[2mms[22m[39m
- [32m✓[39m tests/architecture.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 169[2mms[22m[39m
- [32m✓[39m apps/web/lib/scene3d/geometry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 165[2mms[22m[39m
- [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 176[2mms[22m[39m
- [32m✓[39m apps/web/lib/scene3d/parts.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 120[2mms[22m[39m
- [32m✓[39m packages/passport/test/front-outputs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 191[2mms[22m[39m
+     [33m[2m✓[22m[39m [PRD-G5-11][V7-09][V9-S09][V5-U08] 100 commandes de matières aléatoires : seul content.presentation change[33m 489[2mms[22m[39m
+ [32m✓[39m packages/passport/test/plan-projection.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 509[2mms[22m[39m
+   [32m✓[39m plan W0 SVG et PDF : projection de la scène canonique (P3a1) [2m(3)[22m
+     [33m[2m✓[22m[39m [PRD-G2-02][PRD-G3-02][L7-PDF-01] PDF : échelle choisie cotes comprises, chaînes imprimées, légende de provenance[33m 370[2mms[22m[39m
+ [32m✓[39m packages/layout/test/exterior-dims.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+ [32m✓[39m packages/passport/test/front-outputs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 264[2mms[22m[39m
+ [32m✓[39m packages/passport/test/presentation-outputs.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 356[2mms[22m[39m
+ [32m✓[39m apps/web/lib/scene3d/mesh.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 261[2mms[22m[39m
+ [32m✓[39m packages/passport/test/dossier.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 300[2mms[22m[39m
+ [32m✓[39m tests/architecture.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 236[2mms[22m[39m
  [32m✓[39m packages/layout/test/snap.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 180[2mms[22m[39m
- [32m✓[39m packages/rules/test/front-composition.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 87[2mms[22m[39m
- [32m✓[39m packages/geometry/test/oracles-r5.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 150[2mms[22m[39m
- [32m✓[39m apps/web/lib/front-composition.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 82[2mms[22m[39m
- [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 61[2mms[22m[39m
- [32m✓[39m tests/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 93[2mms[22m[39m
- [32m✓[39m packages/layout/test/implantations.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 95[2mms[22m[39m
- [32m✓[39m packages/domain/test/commands.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 87[2mms[22m[39m
- [32m✓[39m packages/materials/test/materials.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 52[2mms[22m[39m
- [32m✓[39m apps/web/lib/scene3d/looks.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 81[2mms[22m[39m
- [32m✓[39m packages/rules/test/layout-rules.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 35[2mms[22m[39m
- [32m✓[39m apps/web/lib/studio-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 27[2mms[22m[39m
- [32m✓[39m packages/layout/test/swing.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 26[2mms[22m[39m
- [32m✓[39m packages/layout/test/symbols.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 24[2mms[22m[39m
- [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 28[2mms[22m[39m
- [32m✓[39m apps/web/lib/scene3d/camera.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 30[2mms[22m[39m
- [32m✓[39m packages/rules/test/catalog-r9.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
- [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m apps/web/lib/scene3d/geometry.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m packages/passport/test/reentry.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/oracles-r5.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 176[2mms[22m[39m
+ [32m✓[39m apps/web/lib/front-composition.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 107[2mms[22m[39m
+ [32m✓[39m apps/web/lib/scene3d/parts.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m packages/rules/test/front-composition.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 114[2mms[22m[39m
+ [32m✓[39m tests/format.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m apps/web/lib/scene3d/looks.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m packages/layout/test/implantations.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 131[2mms[22m[39m
+ [32m✓[39m packages/geometry/test/geometry.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m packages/domain/test/commands.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m packages/rules/test/layout-rules.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m packages/materials/test/materials.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m packages/layout/test/swing.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m apps/web/lib/scene3d/camera.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m apps/web/lib/studio-state.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 37[2mms[22m[39m
+ [32m✓[39m packages/layout/test/symbols.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 33[2mms[22m[39m
  [32m✓[39m apps/web/lib/sync.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 16[2mms[22m[39m
- [32m✓[39m packages/layout/test/layout.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m apps/web/lib/dims-view.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m tests/assets-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
- [32m✓[39m tests/security-doc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
- [32m✓[39m packages/domain/test/discovery.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m packages/domain/test/business-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m packages/catalog/test/catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m packages/catalog/test/universal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 9[2mms[22m[39m
- [32m✓[39m tests/api-contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
- [32m✓[39m tests/oss-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m tests/perf-reference.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m packages/catalog-staging/test/staging.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
- [32m✓[39m apps/web/lib/tokens.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m tests/reuse-ledger.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
- [32m✓[39m tests/requirements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m packages/server/test/keyfile.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m packages/rules/test/rules.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m packages/rules/test/catalog-r9.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m packages/domain/test/domain.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m tests/assets-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m packages/domain/test/discovery.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m packages/layout/test/layout.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m tests/security-doc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m tests/api-contract.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m apps/web/lib/workspace.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m packages/catalog/test/catalog.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m apps/web/lib/dims-view.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m packages/catalog/test/universal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m packages/domain/test/business-rules.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m packages/catalog-staging/test/staging.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/oss-register.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/perf-reference.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m apps/web/lib/editor-state.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m tests/reuse-ledger.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m apps/web/lib/tokens.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m tests/requirements.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m packages/server/test/keyfile.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m61 passed[39m[22m[90m (61)[39m
 [2m      Tests [22m [1m[32m381 passed[39m[22m[90m (381)[39m
-[2m   Start at [22m 00:18:07
-[2m   Duration [22m 11.21s[2m (tests 88%, import 10%, transform 2%)[22m
+[2m   Start at [22m 03:23:19
+[2m   Duration [22m 14.56s[2m (tests 88%, import 10%, transform 2%, worker 1%)[22m
 
-[2m    Isolate [22m [33m61 workers spawned[39m[2m · ~67ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~1.30s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+[2m    Isolate [22m [33m61 workers spawned[39m[2m · ~88ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.71s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
 
 JSON report written to /home/user/kitchen-os/evidence/runs/vitest.json
 
