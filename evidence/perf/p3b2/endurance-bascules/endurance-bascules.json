@@ -1,0 +1,413 @@
+{
+  "label": "endurance-bascules",
+  "fixture": "U",
+  "minutes": 10,
+  "note": "relevé toujours sur le même état (naturelle, jour) pour comparer ; three ne compte une géométrie GPU qu’au premier rendu (mur masqué = envoyé au premier regard), d’où l’invariant géométries GPU <= géométries de scène, puis égalité en vue de dessus",
+  "samples": [
+    {
+      "minute": 0,
+      "toggles": 0,
+      "tier": 0,
+      "heapMb": 9.4,
+      "gpuTextures": 14,
+      "gpuGeometries": 13,
+      "sceneGeometries": 15,
+      "hidden": "w1+w2",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 0.6,
+      "toggles": 13,
+      "tier": 0,
+      "heapMb": 10.9,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 1.1,
+      "toggles": 26,
+      "tier": 0,
+      "heapMb": 11.5,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 1.6,
+      "toggles": 38,
+      "tier": 0,
+      "heapMb": 11.8,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 2.2,
+      "toggles": 50,
+      "tier": 0,
+      "heapMb": 12.1,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 2.7,
+      "toggles": 62,
+      "tier": 0,
+      "heapMb": 12.2,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 3.2,
+      "toggles": 74,
+      "tier": 0,
+      "heapMb": 12.3,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 3.8,
+      "toggles": 86,
+      "tier": 0,
+      "heapMb": 12.3,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 4.3,
+      "toggles": 98,
+      "tier": 0,
+      "heapMb": 11.8,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 4.9,
+      "toggles": 111,
+      "tier": 0,
+      "heapMb": 11.9,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 5.4,
+      "toggles": 123,
+      "tier": 0,
+      "heapMb": 12.1,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 6,
+      "toggles": 135,
+      "tier": 0,
+      "heapMb": 12.2,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 6.5,
+      "toggles": 147,
+      "tier": 0,
+      "heapMb": 12.2,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 7.1,
+      "toggles": 160,
+      "tier": 0,
+      "heapMb": 12.2,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 7.6,
+      "toggles": 172,
+      "tier": 0,
+      "heapMb": 12.3,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 8.1,
+      "toggles": 184,
+      "tier": 0,
+      "heapMb": 12.3,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 8.7,
+      "toggles": 196,
+      "tier": 0,
+      "heapMb": 12.4,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 9.2,
+      "toggles": 208,
+      "tier": 0,
+      "heapMb": 12.4,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 9.8,
+      "toggles": 220,
+      "tier": 0,
+      "heapMb": 12.4,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    },
+    {
+      "minute": 10.3,
+      "toggles": 232,
+      "tier": 0,
+      "heapMb": 12.5,
+      "gpuTextures": 14,
+      "gpuGeometries": 15,
+      "sceneGeometries": 15,
+      "hidden": "",
+      "meshes": 13,
+      "outline": false,
+      "cache": {
+        "wanted": 10,
+        "ready": 10,
+        "errors": 0,
+        "textures": 10,
+        "materials": 10,
+        "gpuBytes": 55924050
+      }
+    }
+  ],
+  "vueDessus": {
+    "gpuGeometries": 15,
+    "sceneGeometries": 15,
+    "hidden": ""
+  }
+}

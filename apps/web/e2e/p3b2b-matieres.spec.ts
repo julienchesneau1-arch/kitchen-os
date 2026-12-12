@@ -17,21 +17,21 @@ import { STORAGE_KEY } from './helpers';
 const SHOTS = 'evidence/screenshots/p3b2';
 mkdirSync(SHOTS, { recursive: true });
 
-async function openMaterials(page: Page, id: ImplantationId, presentation?: Presentation) {
+async function openMaterials(page: Page, id: ImplantationId, presentation?: Presentation, query = '') {
   const c = implantationContent(id, (room) => analyzeRoom(room).frames);
   const content = presentation ? { ...c, presentation } : c;
   const ws = JSON.stringify({ format: 'kitchenos.workspace/1', projectId: `p3b2b-${id}`, draft: content, revisions: [] });
   await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k!, v!); sessionStorage.setItem('seeded', '1'); } }, [STORAGE_KEY, ws]);
-  await page.goto('/matieres/?verif3d=1');
+  await page.goto(`/matieres/?verif3d=1${query}`);
   const v3 = page.getByTestId('studio3d');
   await expect(v3).toHaveAttribute('data-render', 'webgl', { timeout: 30_000 });
   return v3;
 }
 const draftPres = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}')?.draft?.presentation ?? null, STORAGE_KEY);
-const state = (page: Page) => page.evaluate(() => (window as unknown as { __kosVerif3d: { state(): { textures: number; geometries: number; cache: { textures: number; materials: number; wanted: number; ready: number; errors: number } } } }).__kosVerif3d.state());
+const state = (page: Page) => page.evaluate(() => (window as unknown as { __kosVerif3d: { state(): { textures: number; geometries: number; sceneGeometries: number; hidden: string[]; cache: { textures: number; materials: number; wanted: number; ready: number; errors: number } } } }).__kosVerif3d.state());
 
 test.describe('P3b2b — écran Matières', () => {
-  test('[PRD-G5-06][PRD-G5-07][PRD-G5-08][PRD-G5-09][PRD-G5-10][PRD-G5-13] point de départ, lumière, groupe, meuble, finition, veinage, variantes ; géométrie intacte ; persistance ; inspecteur', async ({ page }) => {
+  test('[PRD-G5-06][PRD-G5-07][PRD-G5-08][PRD-G5-09][PRD-G5-10][PRD-G5-13][PRD-PAR-E][PRD-S06] point de départ, lumière, groupe, meuble, finition, veinage, variantes ; géométrie intacte ; persistance ; inspecteur', async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     const v3 = await openMaterials(page, 'ILOT');
@@ -131,7 +131,7 @@ test.describe('P3b2b — écran Matières', () => {
     await expect(page.getByTestId('insp-aspect')).toContainText('Aspect noyer');
   });
 
-  test('[PRD-G5-12] cache GPU : une texture par fichier, aucune fuite après 40 bascules de points de départ et d’ambiances', async ({ page }) => {
+  test('[PRD-G5-12] cache GPU : une texture par fichier, aucune fuite après 40 bascules de points de départ et d’ambiances, aucune géométrie orpheline', async ({ page }) => {
     test.setTimeout(240_000);
     await page.setViewportSize({ width: 1280, height: 720 });
     const v3 = await openMaterials(page, 'U');
@@ -158,6 +158,56 @@ test.describe('P3b2b — écran Matières', () => {
     // Une texture GPU par fichier distinct voulu (aucun doublon par aspect, finition ni veinage).
     expect(a.cache.textures).toBe(a.cache.wanted);
     expect(b.cache.textures).toBe(b.cache.wanted);
+    // Vue de dessus : aucun mur masqué, donc toute géométrie de la scène est envoyée au GPU.
+    // Égalité stricte = aucune géométrie GPU orpheline (ex. pièce source de l'environnement non libérée).
+    await page.getByTestId('view3d-top').click();
+    await expect.poll(async () => { const t = await state(page); return t.hidden.length === 0 && t.geometries === t.sceneGeometries; }, { timeout: 15_000 }).toBe(true);
+  });
+});
+
+test.describe('P3b2b — ombres', () => {
+  type Sh = { shadows: boolean; shadowUpdates: number; frame: number; calls: number; hidden: string[] };
+  const shadow = (page: Page) => page.evaluate(() => (window as unknown as { __kosVerif3d: { state(): Sh } }).__kosVerif3d.state());
+
+  test('[PRD-G5-12][L7-PERF-02] ombre du soleil calculée une fois par état (lumière, maillages, murs masqués), jamais à chaque image', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const v3 = await openMaterials(page, 'U', undefined, '&tier3d=0');
+    await page.getByTestId('mat-preset-naturelle').click();
+    await page.getByTestId('mat-light-day').click();
+    await expect(v3).toHaveAttribute('data-textures-ready', 'ready', { timeout: 60_000 });
+    await page.waitForTimeout(300);
+    const a = await shadow(page);
+    expect(a.shadows).toBe(true);
+    expect(a.shadowUpdates).toBeGreaterThan(0);
+    // Zoom à la molette : point de vue changé, mêmes murs masqués → des images rendues, aucun recalcul de l'ombre.
+    const box = (await page.getByTestId('studio3d-canvas').boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, i % 2 ? 120 : -120); await page.waitForTimeout(150); }
+    await page.waitForTimeout(600);
+    const b = await shadow(page);
+    expect(b.hidden).toEqual(a.hidden);
+    expect(b.frame).toBeGreaterThan(a.frame + 5);
+    expect(b.shadowUpdates).toBe(a.shadowUpdates);
+    // Nouvelle lumière (fin de journée, soleil bas) puis nouveau point de départ (maillages) : ombre recalculée.
+    await page.getByTestId('mat-light-golden').click();
+    await expect(v3).toHaveAttribute('data-light', 'golden');
+    await page.waitForTimeout(300);
+    const c = await shadow(page);
+    expect(c.shadows).toBe(true);
+    expect(c.shadowUpdates).toBeGreaterThan(b.shadowUpdates);
+    // Appels de dessin de la dernière image : l'image du recalcul inclut la passe d'ombre ; une image de zoom, non.
+    expect(b.calls).toBeLessThan(c.calls);
+    await page.getByTestId('mat-preset-contemporaine').click();
+    await expect(v3).toHaveAttribute('data-textures-ready', 'ready', { timeout: 60_000 });
+    await page.waitForTimeout(300);
+    expect((await shadow(page)).shadowUpdates).toBeGreaterThan(c.shadowUpdates);
+    // Soir : aucune ombre portée, aucun recalcul compté.
+    await page.getByTestId('mat-light-evening').click();
+    await expect(v3).toHaveAttribute('data-light', 'evening');
+    await page.waitForTimeout(300);
+    const e = await shadow(page);
+    expect(e.shadows).toBe(false);
   });
 });
 

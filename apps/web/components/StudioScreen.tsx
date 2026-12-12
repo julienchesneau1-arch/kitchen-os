@@ -833,11 +833,14 @@ function AspectLine({ m, presentation }: { m: PlacedModule; presentation: Presen
   const g = groupOf(m.family);
   const r = presentation && g ? resolveAppearance(indexScheme(activeScheme(presentation)), 'fronts', m.id, g) : null;
   return (
-    <p className="text-sm" data-testid="insp-aspect" data-from={r?.from ?? 'neutral'}>
-      <span className="font-semibold">Aspect de façade : </span>
-      {r ? <>{describeAppearance(r, 'fronts')} — {r.from === 'group' && g ? `groupe ${GROUP_LABELS[g]}` : FROM_LABELS[r.from]}</> : 'neutre'}
-      {' · '}<Link href="/matieres/" className="font-semibold underline">Matières</Link>
-    </p>
+    <div className="text-sm">
+      <p data-testid="insp-aspect" data-from={r?.from ?? 'neutral'}>
+        <span className="font-semibold">Aspect de façade : </span>
+        {r ? <>{describeAppearance(r, 'fronts')} — {r.from === 'group' && g ? `groupe ${GROUP_LABELS[g]}` : FROM_LABELS[r.from]}</> : 'neutre'}
+      </p>
+      {/* Cible tactile ≥ 44 px (L6-UX-02) : le lien a sa propre ligne. */}
+      <Link href="/matieres/" className="ko-target inline-flex items-center font-semibold underline" data-testid="insp-aspect-link">Choisir les matières</Link>
+    </div>
   );
 }
 

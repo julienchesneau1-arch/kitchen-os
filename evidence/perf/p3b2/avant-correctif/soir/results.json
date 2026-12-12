@@ -1,0 +1,554 @@
+[
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "LIN",
+    "modules": 8,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2024.7,
+      "bytes": 156024
+    },
+    "ttffMs": 469.1,
+    "js3dBytes": 907253,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 562,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 242,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5.1,
+      "after3d": 9.4,
+      "afterOrbit": 9.9
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 926,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "L",
+    "modules": 10,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2065,
+      "bytes": 138244
+    },
+    "ttffMs": 423.9,
+    "js3dBytes": 882197,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 785,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 242,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.7,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5,
+      "after3d": 9.4,
+      "afterOrbit": 9.9
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 926,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "U",
+    "modules": 14,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 1959.6,
+      "bytes": 138244
+    },
+    "ttffMs": 413.1,
+    "js3dBytes": 874711,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 1066,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 242,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.7,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5.4,
+      "after3d": 9.7,
+      "afterOrbit": 10.2
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 1004,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "ILOT",
+    "modules": 9,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "8/8",
+      "gpuTextures": 8,
+      "light": "evening",
+      "looks": 6,
+      "readyMs": 2274.4,
+      "bytes": 413313
+    },
+    "ttffMs": 434,
+    "js3dBytes": 536541,
+    "drawCallsPerRender": 16,
+    "trianglesPerRender": 694,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 241,
+      "renderedFramesPerSec": 59.8,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5.4,
+      "after3d": 9.6,
+      "afterOrbit": 10
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 996,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "OBL",
+    "modules": 6,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2041,
+      "bytes": 94780
+    },
+    "ttffMs": 423.8,
+    "js3dBytes": 916622,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 517,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 241,
+      "renderedFramesPerSec": 59.8,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 4.8,
+      "after3d": 9.2,
+      "afterOrbit": 9.7
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 705,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "desktop",
+    "fixture": "STRESS100",
+    "modules": 100,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2144.3,
+      "bytes": 138244
+    },
+    "ttffMs": 457.5,
+    "js3dBytes": 525408,
+    "drawCallsPerRender": 10,
+    "trianglesPerRender": 8210,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 201,
+      "renderedFramesPerSec": 49.8,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 5,
+      "longTaskMsTotal": 678
+    },
+    "heapMb": {
+      "before3d": 7.6,
+      "after3d": 12.8,
+      "afterOrbit": 13.2
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 716,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "LIN",
+    "modules": 8,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2889.3,
+      "bytes": 138244
+    },
+    "ttffMs": 844.2,
+    "js3dBytes": 518718,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 562,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 242,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.7,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5,
+      "after3d": 9.2,
+      "afterOrbit": 9.8
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 653,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "L",
+    "modules": 10,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2935.6,
+      "bytes": 138244
+    },
+    "ttffMs": 824.2,
+    "js3dBytes": 518718,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 785,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 241,
+      "renderedFramesPerSec": 59.8,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5,
+      "after3d": 9.3,
+      "afterOrbit": 9.8
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 666,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "U",
+    "modules": 14,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 2937.3,
+      "bytes": 138244
+    },
+    "ttffMs": 864.2,
+    "js3dBytes": 534281,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 1065,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 244,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.7,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5.5,
+      "after3d": 9.6,
+      "afterOrbit": 10.1
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 601,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "ILOT",
+    "modules": 9,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "8/8",
+      "gpuTextures": 8,
+      "light": "evening",
+      "looks": 6,
+      "readyMs": 3427.9,
+      "bytes": 413313
+    },
+    "ttffMs": 930,
+    "js3dBytes": 534281,
+    "drawCallsPerRender": 16,
+    "trianglesPerRender": 693,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 243,
+      "renderedFramesPerSec": 59.3,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.8,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5.3,
+      "after3d": 9.5,
+      "afterOrbit": 10
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 820,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "OBL",
+    "modules": 6,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 3032.9,
+      "bytes": 138244
+    },
+    "ttffMs": 875.9,
+    "js3dBytes": 534281,
+    "drawCallsPerRender": 13,
+    "trianglesPerRender": 518,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 242,
+      "renderedFramesPerSec": 59.5,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 16.7,
+      "longTasks": 0,
+      "longTaskMsTotal": 0
+    },
+    "heapMb": {
+      "before3d": 5,
+      "after3d": 9,
+      "afterOrbit": 9.5
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 575,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  },
+  {
+    "label": "soir",
+    "profile": "modeste-x6",
+    "fixture": "STRESS100",
+    "modules": 100,
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "preset": "ilot-contraste",
+    "light": "evening",
+    "texture": {
+      "state": "ready",
+      "files": "5/5",
+      "gpuTextures": 5,
+      "light": "evening",
+      "looks": 5,
+      "readyMs": 3330.3,
+      "bytes": 138244
+    },
+    "ttffMs": 1133.8,
+    "js3dBytes": 545350,
+    "drawCallsPerRender": 10,
+    "trianglesPerRender": 8210,
+    "textureUploads": 49,
+    "orbit": {
+      "seconds": 4,
+      "rafFrames": 165,
+      "renderedFramesPerSec": 39.8,
+      "frameP50Ms": 16.7,
+      "frameP95Ms": 33.4,
+      "longTasks": 6,
+      "longTaskMsTotal": 878
+    },
+    "heapMb": {
+      "before3d": 7.7,
+      "after3d": 12.6,
+      "afterOrbit": 13.1
+    },
+    "contextLoss": {
+      "supported": true,
+      "messageDuringLoss": "interrompue",
+      "drawsAfterRestore": 675,
+      "paintedBefore": 1,
+      "paintedAfter": 1,
+      "sceneDigestUnchanged": true,
+      "projectUnchanged": true
+    }
+  }
+]

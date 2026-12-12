@@ -7,6 +7,11 @@
  * - tas JS (CDP, après ramasse-miettes) avant 3D, après première image, après orbite ;
  * - perte puis restauration du contexte WebGL (WEBGL_lose_context) : message, reprise du rendu, projet intact.
  * Profils : 1280×720 DPR 1 sans ralentissement, ×4 et ×6 (CDP), mobile 390×844 DPR 2 ×4.
+ * P3b2 : `PERF_PRESET` (point de départ de matières) et `PERF_LIGHT` (ambiance) facultatifs, appliqués au contenu seedé par
+ * les commandes pures de @kitchenos/materials ; sans eux, contenu strictement identique aux passes P3a2 / P3b1. Colonnes
+ * ajoutées : textures voulues / prêtes, textures GPU, temps jusqu'aux textures prêtes, octets d'images de matières, palier
+ * après la 1re image et après l'orbite ; `PERF_TIER` (0, 1, 2) impose un palier pour isoler son coût ; `PERF_WARMUP_MS` ajoute
+ * une orbite d'échauffement avant la mesure (régime établi après adaptation ; sans elle, méthode identique à la référence).
  * Environnement : Chromium headless + WebGL logiciel → émulation, NON représentatif d'un appareil physique.
  */
 import { expect, test } from '@playwright/test';
@@ -15,6 +20,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { implantationContent } from '@kitchenos/fixtures';
 import type { ImplantationId } from '@kitchenos/fixtures';
 import { analyzeRoom } from '@kitchenos/rules';
+import { applyPreset, PRESETS, setLight } from '@kitchenos/materials';
+import type { ProjectContent } from '@kitchenos/domain';
 
 const LABEL = process.env['PERF_LABEL'] ?? 'run';
 const PASS = process.env['PERF_PASS'] ?? 'p3a';
@@ -30,7 +37,26 @@ const PROFILES = [
   { id: 'modeste-x6', w: 1280, h: 720, dpr: 1, cpu: 6 },
   { id: 'mobile-x4', w: 390, h: 844, dpr: 2, cpu: 4 },
 ] as const;
+const PRESET = process.env['PERF_PRESET'] ?? null;
+const LIGHT = process.env['PERF_LIGHT'] ?? null;
+// Palier imposé (`?tier3d=`) pour isoler le coût de chaque niveau ; absent = palier automatique (comportement produit).
+const TIER = process.env['PERF_TIER'] ?? null;
+if (TIER !== null && !['0', '1', '2'].includes(TIER)) throw new Error('PERF_TIER : 0, 1 ou 2');
+// Orbite d'échauffement facultative avant la mesure (régime établi après adaptation du palier) ; 0 = méthode de la référence.
+const WARMUP_MS = Number(process.env['PERF_WARMUP_MS'] ?? '0');
 const STORAGE_KEY = 'kitchenos.l1.workspace';
+
+/** Contenu de mesure : fixture d'implantation, puis matières et ambiance seulement si demandées. */
+function seeded(fx: ImplantationId): ProjectContent {
+  let c = implantationContent(fx, (room) => analyzeRoom(room).frames);
+  for (const [on, edit] of [[PRESET, (x: ProjectContent) => applyPreset(x, PRESET)], [LIGHT, (x: ProjectContent) => setLight(x, LIGHT)]] as const) {
+    if (!on) continue;
+    const r = edit(c);
+    if (!r.ok) throw new Error(r.error);
+    c = r.content;
+  }
+  return c;
+}
 const VIEW_KEY = 'kitchenos.studio.view3d';
 
 /** Instrumentation installée avant tout script de la page (aucune donnée projet lue). */
@@ -128,7 +154,7 @@ for (const prof of PROFILES) {
     test(`${LABEL} ${prof.id} ${fx}`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: prof.w, height: prof.h }, deviceScaleFactor: prof.dpr });
       const page = await ctx.newPage();
-      const content = implantationContent(fx, (room) => analyzeRoom(room).frames);
+      const content = seeded(fx);
       const ws = JSON.stringify({ format: 'kitchenos.workspace/1', projectId: `perf-${fx}`, draft: content, revisions: [] });
       await page.addInitScript(([k, v, vk]) => {
         if (!sessionStorage.getItem('perf-seeded')) { localStorage.setItem(k!, v!); localStorage.setItem(vk!, '0'); sessionStorage.setItem('perf-seeded', '1'); }
@@ -136,7 +162,7 @@ for (const prof of PROFILES) {
       await page.addInitScript(INSTRUMENT);
       const cdp = await ctx.newCDPSession(page);
       await cdp.send('Performance.enable');
-      await page.goto('/studio/');
+      await page.goto(TIER === null ? '/studio/' : `/studio/?tier3d=${TIER}`);
       await expect(page.getByTestId('studio')).toBeVisible();
       const gpu = await page.evaluate(() => {
         const gl = document.createElement('canvas').getContext('webgl');
@@ -146,8 +172,10 @@ for (const prof of PROFILES) {
       if (prof.cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: prof.cpu });
       const heapBefore = await heapMb(cdp);
       let jsBytes = 0;
+      let texBytes = 0;
       const onResp = async (r: import('@playwright/test').Response) => {
         if (r.url().endsWith('.js')) jsBytes += (await r.body().catch(() => Buffer.alloc(0))).length;
+        else if (r.url().includes('/materials/')) texBytes += (await r.body().catch(() => Buffer.alloc(0))).length;
       };
       page.on('response', (r) => void onResp(r));
       await page.evaluate(() => { (window as unknown as { __kosPerf: PerfState }).__kosPerf.mark = performance.now(); });
@@ -156,9 +184,26 @@ for (const prof of PROFILES) {
       await page.waitForFunction(() => (window as unknown as { __kosPerf: PerfState }).__kosPerf.firstDrawAt !== null, null, { timeout: 120_000 });
       const s1 = await st(page);
       const ttff = r1(s1.firstDrawAt! - s1.mark);
+      // Textures (P3b2) : chargement progressif après la première image en couleurs unies.
+      const v3 = page.getByTestId('studio3d');
+      let texReadyMs: number | null = null;
+      // Les 5 points de départ utilisent au moins un aspect texturé : l'état « ready » ou « partial » est attendu
+      // (palier 2 imposé : couleurs moyennes seulement, aucune texture → « none »).
+      if (PRESET) {
+        const want = TIER === '2' ? ['none'] : ['ready', 'partial'];
+        await page.waitForFunction((w) => w.includes(document.querySelector('[data-testid="studio3d"]')?.getAttribute('data-textures-ready') ?? ''), want, { timeout: 120_000 });
+        texReadyMs = r1((await page.evaluate(() => performance.now())) - s1.mark);
+      }
+      const tierFirst = await v3.getAttribute('data-tier');
+      const texture = {
+        state: await v3.getAttribute('data-textures-ready'), files: await v3.getAttribute('data-textures'), gpuTextures: Number(await v3.getAttribute('data-gpu-textures')),
+        light: await v3.getAttribute('data-light'), looks: Number(await v3.getAttribute('data-looks')), readyMs: texReadyMs, bytes: texBytes,
+      };
       await page.waitForTimeout(500);
       const heapLoaded = await heapMb(cdp);
       const paintedBefore = await painted(page);
+      if (WARMUP_MS > 0) { await orbit(page, WARMUP_MS); await page.waitForTimeout(500); }
+      const tierWarm = await v3.getAttribute('data-tier');
       // Orbite scriptée.
       const a = await st(page);
       await page.evaluate(() => { const p = (window as unknown as { __kosPerf: PerfState }).__kosPerf; p.frames = []; p.longs = []; p.rec = true; });
@@ -171,6 +216,7 @@ for (const prof of PROFILES) {
       const rendered = fr.filter((f) => f[2] > 0).length;
       const renders = b.renders - a.renders;
       const heapOrbit = await heapMb(cdp);
+      const tierOrbit = await v3.getAttribute('data-tier');
       // Perte puis restauration du contexte.
       const digest0 = await page.getByTestId('studio3d').getAttribute('data-scene-digest');
       const stored0 = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
@@ -195,7 +241,8 @@ for (const prof of PROFILES) {
       const digest1 = await page.getByTestId('studio3d').getAttribute('data-scene-digest');
       const stored1 = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
       const row = {
-        label: LABEL, profile: prof.id, fixture: fx, modules: content.layout.modules.length, gpu,
+        label: LABEL, profile: prof.id, fixture: fx, modules: content.layout.modules.length, gpu, preset: PRESET, light: LIGHT, texture,
+        tier: { forced: TIER, afterFirstFrame: Number(tierFirst), afterWarmup: Number(tierWarm), afterOrbit: Number(tierOrbit) }, warmupMs: WARMUP_MS,
         ttffMs: ttff, js3dBytes: jsBytes, drawCallsPerRender: renders ? Math.round((b.draws - a.draws) / renders) : null,
         trianglesPerRender: renders ? Math.round((b.tris - a.tris) / renders) : null, textureUploads: b.tex,
         orbit: { seconds: r1(dur), rafFrames: fr.length, renderedFramesPerSec: dur ? r1(rendered / dur) : null, frameP50Ms: r1(q(intervals, 0.5)), frameP95Ms: r1(q(intervals, 0.95)), longTasks: b.longs.length, longTaskMsTotal: Math.round(b.longs.reduce((x, y) => x + y, 0)) },
@@ -232,5 +279,76 @@ if (ENDURANCE > 0) {
     }
     writeFileSync(`${OUT}/endurance.json`, `${JSON.stringify({ label: LABEL, fixture: 'U', minutes: ENDURANCE, samples }, null, 2)}\n`);
     await ctx.close();
+  });
+}
+
+/**
+ * Endurance avec bascules de matières (P3b2, une fois) : écran Matières sur U, PERF_TOGGLE_MIN minutes. Toutes les 1,5 s
+ * environ, un point de départ et une ambiance changent (cycle des 5 × 3) ; courte orbite entre deux relevés. Toutes les 30 s :
+ * tas JS (après ramasse-miettes), textures et géométries GPU (renderer.info), état du cache de matières.
+ */
+const TOGGLE_MIN = Number(process.env['PERF_TOGGLE_MIN'] ?? '0');
+if (TOGGLE_MIN > 0) {
+  test(`${LABEL} endurance bascules ${TOGGLE_MIN} min U`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const content = implantationContent('U', (room) => analyzeRoom(room).frames);
+    const ws = JSON.stringify({ format: 'kitchenos.workspace/1', projectId: 'perf-U', draft: content, revisions: [] });
+    await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem('perf-seeded')) { localStorage.setItem(k!, v!); sessionStorage.setItem('perf-seeded', '1'); } }, [STORAGE_KEY, ws]);
+    await page.addInitScript(INSTRUMENT);
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Performance.enable');
+    // Palier imposé (0 par défaut) : le relevé compare le cache à palier constant ; la descente automatique est mesurée à part.
+    await page.goto(`/matieres/?verif3d=1&tier3d=${TIER ?? '0'}`);
+    const v3 = page.getByTestId('studio3d');
+    await expect(v3).toHaveAttribute('data-render', 'webgl', { timeout: 120_000 });
+    type Gpu = { tier: number; textures: number; geometries: number; sceneGeometries: number; hidden: string[]; meshes: number; outline: boolean; light?: string; cache: { textures: number; materials: number; wanted: number; ready: number; errors: number } };
+    const gpu = () => page.evaluate(() => (window as unknown as { __kosVerif3d: { state(): Gpu } }).__kosVerif3d.state());
+    const settle = () => page.waitForFunction(() => ['ready', 'partial', 'none'].includes(document.querySelector('[data-testid="studio3d"]')?.getAttribute('data-textures-ready') ?? ''), null, { timeout: 120_000 });
+    const lights = ['day', 'golden', 'evening'] as const;
+    await page.getByTestId('mat-preset-naturelle').click();
+    await settle();
+    const samples: { minute: number; toggles: number; tier: number; heapMb: number; gpuTextures: number; gpuGeometries: number; sceneGeometries: number; hidden: string; meshes: number; outline: boolean; cache: Gpu['cache'] }[] = [];
+    const t0 = Date.now();
+    let toggles = 0;
+    const sample = async () => {
+      await page.getByTestId('mat-preset-naturelle').click();
+      await page.getByTestId('mat-light-day').click();
+      await settle();
+      await page.waitForTimeout(300);
+      const g = await gpu();
+      samples.push({ minute: r1((Date.now() - t0) / 60_000)!, toggles, tier: g.tier, heapMb: await heapMb(cdp), gpuTextures: g.textures, gpuGeometries: g.geometries, sceneGeometries: g.sceneGeometries, hidden: g.hidden.join('+'), meshes: g.meshes, outline: g.outline, cache: g.cache });
+    };
+    await sample();
+    while (Date.now() - t0 < TOGGLE_MIN * 60_000) {
+      const w0 = Date.now();
+      while (Date.now() - w0 < 30_000) {
+        await page.getByTestId(`mat-preset-${PRESETS[toggles % PRESETS.length]!.id}`).click();
+        await page.getByTestId(`mat-light-${lights[toggles % lights.length]!}`).click();
+        toggles++;
+        await orbit(page, 800);
+        await page.waitForTimeout(700);
+      }
+      await sample();
+    }
+    // Fin : vue de dessus (aucun mur masqué) → toutes les géométries de la scène sont envoyées au GPU.
+    await page.getByTestId('view3d-top').click();
+    await page.waitForTimeout(1_000);
+    const top = await gpu();
+    writeFileSync(`${OUT}/endurance-bascules.json`, `${JSON.stringify({ label: LABEL, fixture: 'U', minutes: TOGGLE_MIN, note: 'relevé toujours sur le même état (naturelle, jour) pour comparer ; three ne compte une géométrie GPU qu’au premier rendu (mur masqué = envoyé au premier regard), d’où l’invariant géométries GPU <= géométries de scène, puis égalité en vue de dessus', samples, vueDessus: { gpuGeometries: top.geometries, sceneGeometries: top.sceneGeometries, hidden: top.hidden.join('+') } }, null, 2)}\n`);
+    await ctx.close();
+    // Critère déterministe : même état → mêmes textures GPU et même cache ; aucune géométrie GPU hors scène
+    // (inégalité à chaque relevé, égalité stricte en vue de dessus) ; scène identique d'un relevé à l'autre.
+    const [first, last] = [samples[0]!, samples[samples.length - 1]!];
+    expect(last.gpuTextures).toBe(first.gpuTextures);
+    for (const x of samples) {
+      expect(x.gpuGeometries).toBeLessThanOrEqual(x.sceneGeometries);
+      expect(x.sceneGeometries).toBe(first.sceneGeometries);
+    }
+    expect(top.hidden).toEqual([]);
+    expect(top.geometries).toBe(top.sceneGeometries);
+    expect(last.cache.textures).toBe(first.cache.textures);
+    expect(last.cache.errors).toBe(0);
+    expect(last.tier).toBe(first.tier);
   });
 }

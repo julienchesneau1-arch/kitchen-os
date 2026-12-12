@@ -89,6 +89,13 @@ interface Engine {
   lights: import('three').Object3D[];
   env: import('three').WebGLRenderTarget | null;
   shadows: boolean;
+  /**
+   * Carte d'ombre calculée une fois par état, pas à chaque image : l'ombre d'un soleil ne dépend pas du point de vue.
+   * `shadowGen` change avec les lumières ou les maillages ; avec les murs masqués, il forme la clé du dernier état rendu.
+   */
+  shadowGen: number;
+  shadowKey: string;
+  shadowUpdates: number;
 }
 
 const FOV = 45;
@@ -175,6 +182,34 @@ function updateHidden(e: Engine): string[] {
   return [...hid].sort();
 }
 
+/** Une image : murs masqués selon le point de vue ; carte d'ombre recalculée seulement si son état a changé. */
+/**
+ * Géométries distinctes présentes dans la scène (visibles ou masquées). three ne
+ * compte en mémoire GPU que les géométries déjà dessinées une fois : un mur masqué
+ * au démarrage est envoyé au premier regard. Une géométrie GPU absente de la scène
+ * serait une fuite ; d'où l'invariant `géométries GPU <= géométries de scène`.
+ */
+function sceneGeometries(root: import('three').Object3D): number {
+  const seen = new Set<string>();
+  root.traverse((o) => {
+    const g = (o as import('three').Object3D & { geometry?: { uuid: string } }).geometry;
+    if (g) seen.add(g.uuid);
+  });
+  return seen.size;
+}
+
+function renderFrame(e: Engine): string[] {
+  const hid = updateHidden(e);
+  const key = `${e.shadowGen}|${hid.join()}`;
+  if (key !== e.shadowKey) {
+    e.shadowKey = key;
+    e.renderer.shadowMap.needsUpdate = true;
+    if (e.renderer.shadowMap.enabled) e.shadowUpdates++;
+  }
+  e.renderer.render(e.world, e.cam);
+  return hid;
+}
+
 function disposeObject(o: import('three').Object3D): void {
   o.traverse((x) => {
     (x as import('three').Mesh).geometry?.dispose();
@@ -250,7 +285,7 @@ function setOutline(e: Engine, edges: Float32Array | null): void {
  * avec présentation, l'ambiance choisie (environnement RoomEnvironment pré-filtré une fois, soleil orienté, points du
  * soir) en mappage tonal neutre. Ombres portées : palier 0 et ambiance de jour seulement.
  */
-function applyLighting(e: Engine, scene: Scene, b: Geometry3D['bounds'], mood: LightMood | null, tier: QualityTier, RoomEnv: (new () => import('three').Scene) | null): void {
+function applyLighting(e: Engine, scene: Scene, b: Geometry3D['bounds'], mood: LightMood | null, tier: QualityTier, RoomEnv: (new () => import('three').Scene & { dispose(): void }) | null): void {
   const three = e.three;
   for (const l of e.lights) {
     e.world.remove(l);
@@ -274,7 +309,11 @@ function applyLighting(e: Engine, scene: Scene, b: Geometry3D['bounds'], mood: L
     const M = moodLighting(scene, mood);
     if (!e.env) {
       const pm = new three.PMREMGenerator(e.renderer);
-      e.env = pm.fromScene(new RoomEnv(), 0.04);
+      // La pièce source ne sert qu'au pré-filtrage : ses géométries et matériaux sont libérés
+      // aussitôt (sinon une géométrie GPU orpheline persiste, relevée par l'endurance P3b2).
+      const room = new RoomEnv();
+      e.env = pm.fromScene(room, 0.04);
+      room.dispose();
       pm.dispose();
     }
     e.world.background = new three.Color(M.background);
@@ -311,7 +350,9 @@ function applyLighting(e: Engine, scene: Scene, b: Geometry3D['bounds'], mood: L
     e.renderer.toneMappingExposure = M.exposure;
   }
   e.renderer.shadowMap.enabled = shadows;
-  e.renderer.shadowMap.type = three.PCFSoftShadowMap;
+  // PCFSoftShadowMap est retiré de three 0.187 (remplacé par PCF avec un avertissement) : PCF directement.
+  e.renderer.shadowMap.type = three.PCFShadowMap;
+  e.shadowGen++;
   if (e.shadows !== shadows) {
     e.shadows = shadows;
     for (const m of e.meshes) m.mesh.castShadow = m.mesh.receiveShadow = shadows;
@@ -385,7 +426,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
   const [hidden, setHidden] = useState<string[]>([]);
   const [axo, setAxo] = useState(0);
   const [texStats, setTexStats] = useState<TextureStats | null>(null);
-  const roomEnv = useRef<(new () => import('three').Scene) | null>(null);
+  const roomEnv = useRef<(new () => import('three').Scene & { dispose(): void }) | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -448,8 +489,9 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
         three, renderer, canvas, world, root, persp, ortho, cam: ortho, controls, meshes: [], extras: [], outline: null,
         view: { preset: 'dollhouse', wallId: null, halfHeight: 3 }, anim: null, size, monitor, lost: false, pristine: true,
         geo: null, axes: [], centre: { x: 0, y: 0 }, occ: null, requestRender: () => undefined,
-        cache: null as unknown as MaterialCache, lights: [], env: null, shadows: false,
+        cache: null as unknown as MaterialCache, lights: [], env: null, shadows: false, shadowGen: 0, shadowKey: '', shadowUpdates: 0,
       };
+      renderer.shadowMap.autoUpdate = false;
       const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
       const newCache = () => new MaterialCache(three, () => { setTexStats(e.cache.stats()); e.requestRender(); }, monitor.tier, maxAniso);
       e.cache = newCache();
@@ -460,12 +502,14 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
         raf = 0;
         if (e.lost) { last = null; return; }
         if (last !== null && forced === null) {
+          if (e.cache.pending() > 0) e.monitor.settle();
           const before = e.monitor.tier;
           const now = e.monitor.push(t - last);
           if (now !== before) {
             renderer.setPixelRatio(pixelRatioFor(now, window.devicePixelRatio));
             renderer.setSize(e.size.w, e.size.h, false);
             setTier(now);
+            e.monitor.settle();
           }
         }
         if (e.anim) {
@@ -478,8 +522,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
           if (k >= 1) e.anim = null;
         }
         controls.update();
-        const hid = updateHidden(e);
-        renderer.render(world, e.cam);
+        const hid = renderFrame(e);
         setHidden((h) => (h.join() === hid.join() ? h : hid));
         // Image suivante : geste ou transition en cours, ou amortissement (déjà programmé par « change »).
         if (interacting || e.anim) e.requestRender();
@@ -606,6 +649,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     e.centre = geo.bounds ? { x: (geo.bounds.min.x + geo.bounds.max.x) / 2, y: (geo.bounds.min.y + geo.bounds.max.y) / 2 } : { x: 0, y: 0 };
     e.cache.setTier(tier);
     syncMeshes(e, batches, conflictEdges, jointEdges, looks?.looks ?? null);
+    e.shadowGen++;
     setTexStats(e.cache.stats());
     if (geo.bounds) {
       // Cible bornée à la pièce (demi-diagonale + 0,5 m), distances et zooms bornés.
@@ -628,8 +672,7 @@ export function Studio3D({ scene, digest, flagged, selected, onSelect, onShowPla
     if (captureRef) {
       captureRef.current = () => {
         if (e.lost) return null;
-        updateHidden(e);
-        e.renderer.render(e.world, e.cam);
+        renderFrame(e);
         const url = e.canvas.toDataURL('image/png');
         return url.startsWith('data:image/png') ? { png: dataUrlBytes(url), digest } : null;
       };
@@ -898,8 +941,8 @@ function verifHooks(e: Engine) {
         preset: e.view.preset, wallId: e.view.wallId, projection: isOrtho(e.cam) ? 'orthographic' : 'perspective', position: [p.x, p.y, p.z],
         tier: e.monitor.tier, lost: e.lost, calls: e.renderer.info.render.calls, triangles: e.renderer.info.render.triangles,
         textures: e.renderer.info.memory.textures, geometries: e.renderer.info.memory.geometries, cache: e.cache.stats(),
-        toneMapping: e.renderer.toneMapping, shadows: e.renderer.shadowMap.enabled,
-        meshes: e.meshes.length, outline: e.outline !== null, hidden: updateHidden(e),
+        toneMapping: e.renderer.toneMapping, shadows: e.renderer.shadowMap.enabled, shadowUpdates: e.shadowUpdates, frame: e.renderer.info.render.frame,
+        meshes: e.meshes.length, outline: e.outline !== null, hidden: updateHidden(e), sceneGeometries: sceneGeometries(e.world),
       };
     },
   };

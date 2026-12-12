@@ -114,6 +114,13 @@ export class MaterialCache {
     return { wanted: wanted.size, ready, errors, textures: [...this.texs.values()].filter((t) => t.state === 'ready').length, materials: this.mats.size, gpuBytes: gpu };
   }
 
+  /** Textures en attente ou en cours de chargement (la mesure de fluidité marque une pause pendant ce temps). O(textures). */
+  pending(): number {
+    let n = 0;
+    for (const t of this.texs.values()) if (t.state === 'queued' || t.state === 'loading') n++;
+    return n;
+  }
+
   /** Purge complète (perte de contexte, démontage) : chargements annulés, ressources GPU libérées. */
   dispose(): void {
     this.loader.abort();

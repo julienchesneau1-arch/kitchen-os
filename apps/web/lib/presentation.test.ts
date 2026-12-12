@@ -49,7 +49,7 @@ const withoutPresentation = (c: ProjectContent) => {
 };
 
 describe('P3b2b — commandes de présentation (Studio)', () => {
-  it('[PRD-G5-11][V7-09][V9-S09] 100 commandes de matières aléatoires : seul content.presentation change', () => {
+  it('[PRD-G5-11][V7-09][V9-S09][V5-U08] 100 commandes de matières aléatoires : seul content.presentation change', () => {
     const s0 = kitchen();
     const ref = technical(s0.cmd.doc);
     const refRest = withoutPresentation(s0.cmd.doc);
@@ -107,7 +107,7 @@ describe('P3b2b — commandes de présentation (Studio)', () => {
     expect(s.cmd.doc).toBe(c0);
   });
 
-  it('[PRD-G5-07] refus explicites, jamais d’ajustement silencieux', () => {
+  it('[PRD-G5-07][PRD-PAR-E] refus explicites (dont une 4e variante), jamais d’ajustement silencieux', () => {
     let s = kitchen();
     const refused = (kind: string, payload: unknown) => {
       const n = cmd(s, kind, payload);

@@ -5,10 +5,7 @@
       "/home/user/kitchen-os/node_modules/.bin/playwright",
       "test",
       "--trace",
-      "off",
-      "apps/web/e2e/p3b2b-matieres.spec.ts",
-      "-g",
-      "390|point de départ"
+      "off"
     ],
     "configFile": "/home/user/kitchen-os/playwright.config.ts",
     "rootDir": "/home/user/kitchen-os/apps/web/e2e",
@@ -75,20 +72,1889 @@
   },
   "suites": [
     {
-      "title": "p3b2b-matieres.spec.ts",
-      "file": "p3b2b-matieres.spec.ts",
+      "title": "bundle-scan.spec.ts",
+      "file": "bundle-scan.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L5-BUNDLE-01][V10-C16][V11-UX09] bundle web : aucun montant en €, aucun prix ni SKU valorisé, aucun code de staging",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 30,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:24.994Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "66ee66dca6229913b5a9-ceb9e4b7e9981cc9bdde",
+          "file": "bundle-scan.spec.ts",
+          "line": 32,
+          "column": 5
+        },
+        {
+          "title": "[L5-BUNDLE-02][V10-C16][V11-UX09] bundle web : aucun nom fabricant ni référence R9 (liste privée hors Git)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 21,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:25.049Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "66ee66dca6229913b5a9-6f0f10aed06f897a6998",
+          "file": "bundle-scan.spec.ts",
+          "line": 39,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "l1.spec.ts",
+      "file": "l1.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[T01][T29][PRD-S04] clavier seul : saisie des murs, surface 12,00 m², zoom du plan au clavier",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 635,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:25.084Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-8e8c56d8756165618dbd",
+          "file": "l1.spec.ts",
+          "line": 10,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-04] saisie invalide signalée sur place, aucune valeur transmise",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 212,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:25.763Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-422762838e4dabd775f4",
+          "file": "l1.spec.ts",
+          "line": 39,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-01] annuler / rétablir une saisie",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 322,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:25.986Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-bf9e291ffe991df65c35",
+          "file": "l1.spec.ts",
+          "line": 48,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-02][V6-T06] révision enregistrée puis reprise après rechargement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 324,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:26.314Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-49dab36c0dbdb5a78601",
+          "file": "l1.spec.ts",
+          "line": 57,
+          "column": 5
+        },
+        {
+          "title": "[T14][A02][V6-T01] budget inconnu non bloquant : le Passport PDF porte la révision figée du modèle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 414,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:26.643Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-fcb655ffbc450418786c",
+          "file": "l1.spec.ts",
+          "line": 68,
+          "column": 5
+        },
+        {
+          "title": "[T04] écart de fermeture 150 mm affiché, mur 6 non corrigé",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 319,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:27.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-2da06a93b193355585fb",
+          "file": "l1.spec.ts",
+          "line": 84,
+          "column": 5
+        },
+        {
+          "title": "[T05][PRD-S07] ouverture hors mur signalée et non dessinée",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 222,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:27.387Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-43f498eda4757f3ce863",
+          "file": "l1.spec.ts",
+          "line": 94,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-05][V9-S17] deux onglets : le second enregistrement reçoit un conflit, rien n’est écrasé",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 460,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:27.618Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-fe74d3316f1c7ee5bc60",
+          "file": "l1.spec.ts",
+          "line": 102,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-06][V6-T24] stockage local corrompu : écran de récupération, aucune écriture",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 157,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:28.085Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-ca27df4893ada4eba96d",
+          "file": "l1.spec.ts",
+          "line": 119,
+          "column": 5
+        },
+        {
+          "title": "[L1-UI-07] import JSON : export intègre accepté, export altéré refusé",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 339,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:28.247Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-a918a1bb8517d50986a7",
+          "file": "l1.spec.ts",
+          "line": 128,
+          "column": 5
+        },
+        {
+          "title": "[M05-14][M03-15][M04-14][V6-T14][V7-19][V10-C10][V10-C12] export logiciel pro indisponible : statut honnête, dossier PDF disponible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 369,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:28.591Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-6955af0bb2214a1cafe0",
+          "file": "l1.spec.ts",
+          "line": 144,
+          "column": 5
+        },
+        {
+          "title": "[M03-14] photo de référence : affichée localement, ni enregistrée ni transmise",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 708,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:28.965Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-4a41a72f8385812c1dc0",
+          "file": "l1.spec.ts",
+          "line": 157,
+          "column": 5
+        },
+        {
+          "title": "[L1-NET-01] aucune requête hors de l’origine locale pendant un parcours complet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 377,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:29.678Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-d88ddea549fb5879595f",
+          "file": "l1.spec.ts",
+          "line": 170,
+          "column": 5
+        },
+        {
+          "title": "[L1-PERF-01] latence saisie → plan redessiné (mesure, conteneur headless)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1043,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:30.059Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-f250074ddcfce0b327f3",
+          "file": "l1.spec.ts",
+          "line": 185,
+          "column": 5
+        },
+        {
+          "title": "[L1-RS-12] fiche de ressaisie CSV : téléchargée localement, révision et cotes saisies, aucun nom de logiciel tiers",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 341,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:31.108Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b4024c192699b280d3bf-d09f8a7ce3ad9c438c64",
+          "file": "l1.spec.ts",
+          "line": 214,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "l2-quality.spec.ts",
+      "file": "l2-quality.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L2-A11Y-01][PRD-UX-02][V11-UX06] écrans L2 : noms accessibles, structure, contraste calculé, focus visible (contrôles ciblés)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7424,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:31.457Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "785e02c37dd85813bf6e-b655a8cec92f5fa04874",
+          "file": "l2-quality.spec.ts",
+          "line": 111,
+          "column": 5
+        },
+        {
+          "title": "[L2-A11Y-02][PRD-UX-02][V7-17][V11-UX06] zoom / reflow : aucun débordement horizontal à 320 px CSS (équivalent 400 %)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5770,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:38.886Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "785e02c37dd85813bf6e-dd27a5f20ba2672d0a53",
+          "file": "l2-quality.spec.ts",
+          "line": 128,
+          "column": 5
+        },
+        {
+          "title": "[L2-A11Y-03][PRD-UX-02][V7-17] découverte entièrement au clavier : réponses, souhait ajouté, enregistrement",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:44.661Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "785e02c37dd85813bf6e-b5c4369fc2d71bd5ca7e",
+          "file": "l2-quality.spec.ts",
+          "line": 137,
+          "column": 5
+        },
+        {
+          "title": "[L2-PERF-01][PRD-PERF-02] premier écran p75 sur réseau de test documenté (Slow 4G + CPU ×4), 10 chargements à froid par écran",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 600000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 55597,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:18:50.420Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "785e02c37dd85813bf6e-8000f382c442752beb03",
+          "file": "l2-quality.spec.ts",
+          "line": 196,
+          "column": 5
+        }
+      ],
+      "suites": [
+        {
+          "title": "mobile",
+          "file": "l2-quality.spec.ts",
+          "line": 154,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[L2-MOB-01][PRD-UX-03][T28] mobile : découverte, photo, inspiration, suivi du partage — sans débordement, cibles ≥ 24 px",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5499,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:18:44.916Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "785e02c37dd85813bf6e-2c09bf2817aed5a442be",
+              "file": "l2-quality.spec.ts",
+              "line": 158,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "l2.spec.ts",
+      "file": "l2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L2-E2E-01][PRD-S01][PRD-S02][A01][A11][PRD-P-01] lien partenaire, découverte complète sans compte, inconnues distinctes, création serveur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 836,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:46.028Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-1bb50a075f127991fd73",
+          "file": "l2.spec.ts",
+          "line": 51,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-02][PRD-S03][PRD-SEC-06] sources : envoi, métadonnées retirées, erreurs explicites, liens d’inspiration contrôlés",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1674,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:46.870Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-10678ca70a52aa4bfc03",
+          "file": "l2.spec.ts",
+          "line": 98,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-03][PRD-S08][PRD-DOS-01][PRD-TR-01][PRD-TR-03][PRD-API-16][T19][V9-S16] dossier figé, aperçu, consentement, boîte d’envoi, vue destinataire, révocation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2539,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:48.549Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-1c769cf629edd5883af0",
+          "file": "l2.spec.ts",
+          "line": 127,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-04][PRD-SEC-03][PRD-UX-01][V7-14][V11-UX08] hors ligne : envoi en attente puis rejoué automatiquement au retour du réseau",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 388,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:51.096Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-9b03d8fa521aa188e409",
+          "file": "l2.spec.ts",
+          "line": 184,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-05][PRD-UX-01][V7-14][V9-S17] deux onglets : conflit 409 explicite, aucun écrasement, choix de l’utilisateur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 758,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:51.490Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-28889b3c76225ab8caca",
+          "file": "l2.spec.ts",
+          "line": 197,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-06][PRD-SEC-10][PRD-S01][V5-U11] lien de reprise sur un autre navigateur, export complet, suppression définitive",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 794,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:52.252Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-7daf61b847f8148a2d51",
+          "file": "l2.spec.ts",
+          "line": 220,
+          "column": 5
+        },
+        {
+          "title": "[L2-E2E-07][PRD-P-02] client débutant : dossier partageable sans relevé de pièce",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1631,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:53.053Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f4b01b46596527a58a90-62b6103a4428565c3fa4",
+          "file": "l2.spec.ts",
+          "line": 253,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "l3.spec.ts",
+      "file": "l3.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L3-E2E-01][PRD-S05][PRD-UX-02][M02-08][V5-U07][V7-17][V9-S10] Studio au clavier : conflit visible sur les deux modules, jamais corrigé ; déplacer, pivoter, retirer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 773,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:54.744Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a5d2e0a4f0ca77c1a73f-4d0129d2dd4cf335277a",
+          "file": "l3.spec.ts",
+          "line": 31,
+          "column": 5
+        },
+        {
+          "title": "[L3-E2E-02][A08][T09][M02-10][PRD-S05][V6-T05][V7-08] glisser en 2D : la 3D et le dossier dérivent de la même scène ; vue 3D persistante",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3908,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:55.521Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a5d2e0a4f0ca77c1a73f-dfe6fdbe6bc020fc13f7",
+          "file": "l3.spec.ts",
+          "line": 83,
+          "column": 5
+        },
+        {
+          "title": "[L3-E2E-03][A13][PRD-AI-02][M02-03][M02-14] parcours assisté : aperçu, confirmation explicite, refus mémorisé ; parcours libre toujours disponible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 820,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:19:59.435Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a5d2e0a4f0ca77c1a73f-4d21f33bdb82c4be6046",
+          "file": "l3.spec.ts",
+          "line": 132,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "mobile.spec.ts",
+      "file": "mobile.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[T28] mobile : accueil et relevé sans débordement horizontal, surface calculée",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 811,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:00.263Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e79c838550b25e92508e-cc3d2edbadafe58172f4",
+          "file": "mobile.spec.ts",
+          "line": 10,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "p2-captures.spec.ts",
+      "file": "p2-captures.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [],
       "suites": [
         {
-          "title": "P3b2b — écran Matières",
-          "file": "p3b2b-matieres.spec.ts",
-          "line": 33,
+          "title": "captures desktop-1440",
+          "file": "p2-captures.spec.ts",
+          "line": 26,
+          "column": 8,
+          "specs": [
+            {
+              "title": "[L6-CAP-01] desktop-1440 : accueil, studio vide, catalogue, sélection, conflit, sauvegarde, erreur, clavier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1487,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:01.085Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2db2653e7b361776684d-da67c92116030c213a72",
+              "file": "p2-captures.spec.ts",
+              "line": 29,
+              "column": 9
+            }
+          ]
+        },
+        {
+          "title": "captures tablette-1024",
+          "file": "p2-captures.spec.ts",
+          "line": 26,
+          "column": 8,
+          "specs": [
+            {
+              "title": "[L6-CAP-01] tablette-1024 : accueil, studio vide, catalogue, sélection, conflit, sauvegarde, erreur, clavier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1474,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:02.584Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2db2653e7b361776684d-4b8834576e587e7184fb",
+              "file": "p2-captures.spec.ts",
+              "line": 29,
+              "column": 9
+            }
+          ]
+        },
+        {
+          "title": "captures mobile-390",
+          "file": "p2-captures.spec.ts",
+          "line": 26,
+          "column": 8,
+          "specs": [
+            {
+              "title": "[L6-CAP-01] mobile-390 : accueil, studio vide, catalogue, sélection, conflit, sauvegarde, erreur, clavier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1371,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:04.064Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2db2653e7b361776684d-2bd1236413eace04cc17",
+              "file": "p2-captures.spec.ts",
+              "line": 29,
+              "column": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p2-studio.spec.ts",
+      "file": "p2-studio.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L6-E2E-01][V9-S01] meuble 600 en approche du mur : cote visible pendant le geste, adossé et orienté au lâcher, cotes éditables au clavier",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 931,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:05.447Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-165cc7b1734e194b7ab8",
+          "file": "p2-studio.spec.ts",
+          "line": 46,
+          "column": 5
+        },
+        {
+          "title": "[L6-E2E-02][V11-UX02] un seul panneau contextuel et une seule action primaire par contexte ; la sélection ouvre les propriétés, Terminer ou Échap les ferment",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 855,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:06.383Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-4abec21f7b2466b3b012",
+          "file": "p2-studio.spec.ts",
+          "line": 108,
+          "column": 5
+        },
+        {
+          "title": "[L6-E2E-03][V11-UX08] stockage du navigateur plein : erreur visible, jamais « enregistré », brouillon téléchargeable, reprise ensuite",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 666,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:07.244Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-76bcf1e98c56e423021f",
+          "file": "p2-studio.spec.ts",
+          "line": 157,
+          "column": 5
+        },
+        {
+          "title": "[L6-E2E-04][V7-14] crash du processus de rendu : à la réouverture, le brouillon est restauré sans perte",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 791,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:07.915Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-543c61dcb00e92572f4e",
+          "file": "p2-studio.spec.ts",
+          "line": 199,
+          "column": 5
+        },
+        {
+          "title": "[L6-E2E-06][V9-S01][V7-08] largeur saisie au clavier : annuler / rétablir, puis rechargement — cotes 2D et empreinte de scène identiques",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 768,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:09.699Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-0be3b661c4c79970ea80",
+          "file": "p2-studio.spec.ts",
+          "line": 270,
+          "column": 5
+        },
+        {
+          "title": "[L6-E2E-07][V9-S03][V9-S01] mur oblique (F04) : cote dos = distance analytique au mur, saisie 50 mm jamais en deçà",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 523,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:10.472Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6d1930ea8e815749e539-08f2ad2781cee06d1047",
+          "file": "p2-studio.spec.ts",
+          "line": 309,
+          "column": 5
+        }
+      ],
+      "suites": [
+        {
+          "title": "écran tactile (émulation Chromium, pas un appareil réel)",
+          "file": "p2-studio.spec.ts",
+          "line": 224,
           "column": 6,
           "specs": [
             {
-              "title": "[PRD-G5-06][PRD-G5-07][PRD-G5-08][PRD-G5-09][PRD-G5-10][PRD-G5-13] point de départ, lumière, groupe, meuble, finition, veinage, variantes ; géométrie intacte ; persistance ; inspecteur",
+              "title": "[L6-E2E-05][V7-17][V9-S10] toucher : sélection au doigt, déplacement au doigt aimanté, édition des cotes sans glisser",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 983,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:08.711Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "6d1930ea8e815749e539-4c1ef0f1672bc22e2d70",
+              "file": "p2-studio.spec.ts",
+              "line": 227,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p2-ux.spec.ts",
+      "file": "p2-ux.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L6-SAVE-02][V7-14] relevé : un rechargement immédiat après modification ne perd rien (écriture à pagehide)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 314,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:20:16.156Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "07a1ba9aa5a81016f5fe-60d829ceada7f1e400db",
+          "file": "p2-ux.spec.ts",
+          "line": 134,
+          "column": 5
+        }
+      ],
+      "suites": [
+        {
+          "title": "desktop 1440",
+          "file": "p2-ux.spec.ts",
+          "line": 12,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[L6-UX-01][V11-UX02] le plan occupe au moins 70 % de la largeur utile, panneau ouvert ou replié",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 644,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:11.004Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-02a8bba7430e24f43a9d",
+              "file": "p2-ux.spec.ts",
+              "line": 15,
+              "column": 7
+            },
+            {
+              "title": "[L6-UX-05][V11-UX02] panneau replié : état mémorisé après rechargement, puis déplié de nouveau",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 789,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:11.653Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-10cf9b4daa8d06fe8fac",
+              "file": "p2-ux.spec.ts",
+              "line": 27,
+              "column": 7
+            },
+            {
+              "title": "[L6-UX-04][PRD-UX-02] conflit signalé par icône ET texte, jamais par la couleur seule",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 923,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:12.448Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-8c52e1460836c9cac8f7",
+              "file": "p2-ux.spec.ts",
+              "line": 43,
+              "column": 7
+            },
+            {
+              "title": "[L6-UX-07] zoom : boutons, clavier, ajustement ; le contenu reste à l’échelle",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 755,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:13.378Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-0c5e30e98638188b8c28",
+              "file": "p2-ux.spec.ts",
+              "line": 67,
+              "column": 7
+            },
+            {
+              "title": "[L6-UX-03][PRD-UX-02] reduced-motion : durées de transition calculées à 0",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 626,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:14.138Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-c950c8762a7f96badd9c",
+              "file": "p2-ux.spec.ts",
+              "line": 87,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "mobile 390",
+          "file": "p2-ux.spec.ts",
+          "line": 97,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[L6-UX-02][PRD-UX-02][V7-17] cibles tactiles du Studio ≥ 44 px (bandeau, étapes, plan, panneau ; ajout puis propriétés)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 727,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:14.772Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-0fbfa0ff534733b4dbd1",
+              "file": "p2-ux.spec.ts",
+              "line": 100,
+              "column": 7
+            },
+            {
+              "title": "[L6-UX-08][V11-UX02] un seul menu : le panneau est en bas, le plan au-dessus, sans débordement horizontal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 646,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:15.504Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "07a1ba9aa5a81016f5fe-001f8a8b8cf2d765b1e2",
+              "file": "p2-ux.spec.ts",
+              "line": 124,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p3-3d.spec.ts",
+      "file": "p3-3d.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "P3a2 vue 3D",
+          "file": "p3-3d.spec.ts",
+          "line": 68,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G3-01][L7-3D-03][L3-3D-01][T09][V6-T05] passe d’identifiants : chaque volume 3D rendu de dessus = emprise 2D (IoU ≥ 0,99 à 5 mm/px), 5 implantations",
               "ok": true,
               "tags": [],
               "tests": [
@@ -103,12 +1969,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 13792,
+                      "duration": 6806,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T18:36:09.985Z",
+                      "startTime": "2026-12-12T00:20:16.495Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -116,9 +1982,747 @@
                   "status": "expected"
                 }
               ],
-              "id": "ccac635dd64ea774cf95-eb8ca18c45b4419558fc",
+              "id": "d7d7cf4bf9deb3df95c5-8d2e04981943e4c95f61",
+              "file": "p3-3d.spec.ts",
+              "line": 69,
+              "column": 7
+            },
+            {
+              "title": "[L7-3D-04][V9-S10] sélection synchronisée 2D ↔ 3D, contour en 3D ; point de vue et sélection conservés à la bascule ; clavier",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3070,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:23.306Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d7d7cf4bf9deb3df95c5-bcfcb4dc9d43535c41e7",
+              "file": "p3-3d.spec.ts",
+              "line": 104,
+              "column": 7
+            },
+            {
+              "title": "[V9-S10][V11-UX07] perte du contexte WebGL : message, projet intact, reprise automatique ; sans WebGL : axonométrie SVG + description",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2781,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:26.381Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d7d7cf4bf9deb3df95c5-627bdbfea7128cb4df89",
+              "file": "p3-3d.spec.ts",
+              "line": 160,
+              "column": 7
+            },
+            {
+              "title": "[L7-3D-09] captures réelles : 6 implantations (maison de poupée), U sous 4 points de vue, mobile 390",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 14356,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:29.167Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d7d7cf4bf9deb3df95c5-14f97de1eaa907445605",
+              "file": "p3-3d.spec.ts",
+              "line": 216,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p3-projection.spec.ts",
+      "file": "p3-projection.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "desktop 1440",
+          "file": "p3-projection.spec.ts",
+          "line": 66,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G2-02][L7-UI-01] calque « Cotes extérieures » : désactivé par défaut, chaînes exactes, cadré, mémorisé, sans effet sur la scène",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1100,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:43.534Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-9a6f60bdb90d7cdbab90",
+              "file": "p3-projection.spec.ts",
+              "line": 69,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G2-03][L7-UI-02] symboles 2D génériques : évier, plaque, lave-vaisselle ; libellé du module conservé ; aucun symbole inventé",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1207,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:44.639Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-238b8d231f130e535c77",
+              "file": "p3-projection.spec.ts",
+              "line": 112,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G3-03][PRD-G3-04][L7-UI-04] 1440 : aucune cote sous une commande ; débattements de porte et fenêtre dessinés depuis le relevé",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 755,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:45.851Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-8b35d3e47632c7710999",
+              "file": "p3-projection.spec.ts",
+              "line": 129,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "mobile 390",
+          "file": "p3-projection.spec.ts",
+          "line": 144,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G2-01] bandeau « Non enregistré » lisible en 390 : texte pleine largeur, bouton dessous, rien ne déborde",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 704,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:46.611Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-2bc7aba46ba01afee25e",
+              "file": "p3-projection.spec.ts",
+              "line": 147,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G2-02][L7-UI-03] 390 : bascule « Cotes » ≥ 44 px, calque cadré dans le plan, aucun débordement",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 768,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:47.321Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-d9a3a5c5e96b2d746a33",
+              "file": "p3-projection.spec.ts",
+              "line": 169,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G3-03][L7-UI-05] 390 : commandes en barre sous le plan, aucune cote dessous, étiquettes dans la zone du plan",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 946,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:48.095Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "eb567b7f1d33868617b8-2585f567bd2f7cdb0374",
+              "file": "p3-projection.spec.ts",
+              "line": 189,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p3b1-pieces.spec.ts",
+      "file": "p3b1-pieces.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "P3b1 — pièces paramétriques en 3D",
+          "file": "p3b1-pieces.spec.ts",
+          "line": 35,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G4-09][PRD-G4-11][L7-3D-10] 5 implantations : pièces rendues, appels de dessin ≤ 16 ; captures avant (enveloppes) / après (pièces), perspective et élévation",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 28241,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:20:49.048Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c5e8b8ee162fb472b2bb-257db960e52d75ed1915",
+              "file": "p3b1-pieces.spec.ts",
+              "line": 36,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G4-05][PRD-G4-12] styles de poignée (barre, bouton, profil, aucune), gorge et crédence : rendus distincts, même scène et même empreinte",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10762,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:17.292Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c5e8b8ee162fb472b2bb-2fd34cc3e9cc2a9c6e94",
+              "file": "p3b1-pieces.spec.ts",
+              "line": 65,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G4-03] composition non renseignée signalée en texte (jamais par la couleur seule)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2778,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:28.060Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c5e8b8ee162fb472b2bb-baf455217436f8321407",
+              "file": "p3b1-pieces.spec.ts",
+              "line": 86,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p3b2a-facades.spec.ts",
+      "file": "p3b2a-facades.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "P3b2a — façades génériques",
+          "file": "p3b2a-facades.spec.ts",
+          "line": 30,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G5-01][PRD-G5-02][PRD-G5-03][PRD-G5-04] inspecteur « Façade » : 3 tiroirs → 3D, symbole 2D, R-LAY-013, annuler, persistance ; compatibles seulement",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2934,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:30.847Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b317a58e798e5633e4e-2836e922c7115c1cd268",
+              "file": "p3b2a-facades.spec.ts",
+              "line": 31,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G5-05][PRD-G5-04] réglage « Poignées » : système canonique → 3D ; gorge = avertissement hauteurs et R-LAY-013 ; URL de recette prioritaire",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2381,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:33.786Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b317a58e798e5633e4e-f234958cf333590723df",
+              "file": "p3b2a-facades.spec.ts",
+              "line": 85,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G5-05] URL de recette ?poignee3d= prioritaire sur le système choisi",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 60000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1187,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:36.171Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b317a58e798e5633e4e-dac3112937c60996f193",
+              "file": "p3b2a-facades.spec.ts",
+              "line": 113,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "P3b2a — mobile 390",
+          "file": "p3b2a-facades.spec.ts",
+          "line": 122,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G5-01][PRD-G5-03] inspecteur « Façade » en 390 : pictogrammes ≥ 44 px, aucun débordement horizontal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 555,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:37.364Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "8b317a58e798e5633e4e-52c5041c39ddfd0bb51a",
+              "file": "p3b2a-facades.spec.ts",
+              "line": 124,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "p3b2b-matieres.spec.ts",
+      "file": "p3b2b-matieres.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "P3b2b — écran Matières",
+          "file": "p3b2b-matieres.spec.ts",
+          "line": 33,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G5-06][PRD-G5-07][PRD-G5-08][PRD-G5-09][PRD-G5-10][PRD-G5-13][PRD-PAR-E][PRD-S06] point de départ, lumière, groupe, meuble, finition, veinage, variantes ; géométrie intacte ; persistance ; inspecteur",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 10174,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:37.933Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-1be16b0cb77719dcbd7f",
               "file": "p3b2b-matieres.spec.ts",
               "line": 34,
+              "column": 7
+            },
+            {
+              "title": "[PRD-G5-12] cache GPU : une texture par fichier, aucune fuite après 40 bascules de points de départ et d’ambiances, aucune géométrie orpheline",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 240000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 45782,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:21:48.112Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-f2906386bfa9aaa662da",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 134,
+              "column": 7
+            }
+          ]
+        },
+        {
+          "title": "P3b2b — ombres",
+          "file": "p3b2b-matieres.spec.ts",
+          "line": 168,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G5-12][L7-PERF-02] ombre du soleil calculée une fois par état (lumière, maillages, murs masqués), jamais à chaque image",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 120000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 7306,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:22:33.900Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-a13843c3a8fb6ab16893",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 172,
               "column": 7
             }
           ]
@@ -126,7 +2730,7 @@
         {
           "title": "P3b2b — mobile 390",
           "file": "p3b2b-matieres.spec.ts",
-          "line": 164,
+          "line": 214,
           "column": 6,
           "specs": [
             {
@@ -145,12 +2749,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 3991,
+                      "duration": 2378,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-12-11T18:36:23.869Z",
+                      "startTime": "2026-12-12T00:22:41.212Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -160,19 +2764,239 @@
               ],
               "id": "ccac635dd64ea774cf95-25b9c0dfb9ac865306dd",
               "file": "p3b2b-matieres.spec.ts",
-              "line": 165,
+              "line": 215,
               "column": 7
             }
           ]
+        },
+        {
+          "title": "P3b2b — captures implantations × ambiances",
+          "file": "p3b2b-matieres.spec.ts",
+          "line": 237,
+          "column": 6,
+          "specs": [
+            {
+              "title": "[PRD-G5-10][PRD-G5-13] LIN · naturelle : jour, fin de journée, soir",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6294,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:22:43.595Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-ebd7bc6c5b6eac8396e2",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 240,
+              "column": 9
+            },
+            {
+              "title": "[PRD-G5-10][PRD-G5-13] L · bicolore : jour, fin de journée, soir",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6088,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:22:49.896Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-3209a0b49f72504fb373",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 240,
+              "column": 9
+            },
+            {
+              "title": "[PRD-G5-10][PRD-G5-13] U · contemporaine : jour, fin de journée, soir",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5114,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:22:55.989Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-d05a90b924cf3a09c4f3",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 240,
+              "column": 9
+            },
+            {
+              "title": "[PRD-G5-10][PRD-G5-13] ILOT · ilot-contraste : jour, fin de journée, soir",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5889,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:23:01.109Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-c344cac6dbc64b5c97f5",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 240,
+              "column": 9
+            },
+            {
+              "title": "[PRD-G5-10][PRD-G5-13] OBL · mediterraneenne : jour, fin de journée, soir",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 150000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop-chromium",
+                  "projectName": "desktop-chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5750,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-12T00:23:07.004Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ccac635dd64ea774cf95-20309297aed252a1a4b1",
+              "file": "p3b2b-matieres.spec.ts",
+              "line": 240,
+              "column": 9
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "vertical-slice.spec.ts",
+      "file": "vertical-slice.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[L4-E2E-01][V9-S06][V9-S07][V9-S08][V9-S14][V10-C09][V7-08][V6-T05][V5-U07] tranche verticale : pièce → meuble → aimantation → conflit/correction → 2D/3D → annuler → rechargement → W0 même révision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "desktop-chromium",
+              "projectName": "desktop-chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3205,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T00:23:12.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c9e6b658e4ffea578298-13b13cf88582915acbec",
+          "file": "vertical-slice.spec.ts",
+          "line": 37,
+          "column": 5
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-11T18:36:06.631Z",
-    "duration": 21336.148,
-    "expected": 2,
+    "startTime": "2026-12-12T00:18:22.610Z",
+    "duration": 293434.072,
+    "expected": 78,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

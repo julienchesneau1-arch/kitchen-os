@@ -22,6 +22,12 @@ export const TIERS: Readonly<Record<QualityTier, { readonly label: string; reado
 export const FRAME_WINDOW = 60;
 export const FRAME_BUDGET_MS = 33;
 const PAUSE_MS = 500;
+/**
+ * Intervalles écartés après un changement de palier et pendant le chargement des textures (P3b2b) : compilation des
+ * matières et envoi des textures au GPU sont des coûts ponctuels qui ne décrivent pas la fluidité de la scène. Sans cette
+ * pause, la reconstruction au palier 1 faisait descendre à tort au palier 2 (mesure `diag-avant`, PERF_P3).
+ */
+export const SETTLE_FRAMES = 30;
 
 export function pixelRatioFor(tier: QualityTier, devicePixelRatio: number): number {
   const t = TIERS[tier];
@@ -37,9 +43,16 @@ export function p95(xs: readonly number[]): number | null {
 /** Fenêtre glissante d'intervalles d'image ; `push` renvoie le palier à appliquer (inchangé ou un cran plus bas). */
 export class FrameMonitor {
   private xs: number[] = [];
+  private skip = 0;
   constructor(public tier: QualityTier = 0) {}
+  /** Écarte au moins les `n` prochains intervalles et repart d'une fenêtre vide (transition en cours). */
+  settle(n: number = SETTLE_FRAMES): void {
+    this.skip = Math.max(this.skip, n);
+    this.xs = [];
+  }
   push(intervalMs: number): QualityTier {
     if (!(intervalMs > 0) || intervalMs > PAUSE_MS) return this.tier;
+    if (this.skip > 0) { this.skip--; return this.tier; }
     this.xs.push(intervalMs);
     if (this.xs.length > FRAME_WINDOW) this.xs.shift();
     if (this.xs.length === FRAME_WINDOW && this.tier < 2 && (p95(this.xs) ?? 0) > FRAME_BUDGET_MS) {
