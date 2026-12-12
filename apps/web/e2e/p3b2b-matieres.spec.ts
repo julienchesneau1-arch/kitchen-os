@@ -28,6 +28,10 @@ async function openMaterials(page: Page, id: ImplantationId, presentation?: Pres
   return v3;
 }
 const draftPres = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}')?.draft?.presentation ?? null, STORAGE_KEY);
+// Le signal « textures prêtes » (attribut React) peut précéder d'une image le rendu qui envoie la dernière texture au GPU :
+// on attend deux images avant chaque relevé des compteurs GPU (course mesurée : 13 puis 14 à l'image suivante, EV-R11-P3B2B-14).
+// Une fuite reste visible : le compte excédentaire ne redescend pas.
+const afterFrame = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 const state = (page: Page) => page.evaluate(() => (window as unknown as { __kosVerif3d: { state(): { textures: number; geometries: number; sceneGeometries: number; hidden: string[]; cache: { textures: number; materials: number; wanted: number; ready: number; errors: number } } } }).__kosVerif3d.state());
 
 test.describe('P3b2b — écran Matières', () => {
@@ -137,9 +141,11 @@ test.describe('P3b2b — écran Matières', () => {
     const v3 = await openMaterials(page, 'U');
     await page.getByTestId('mat-preset-naturelle').click();
     await expect(v3).toHaveAttribute('data-textures-ready', 'ready', { timeout: 60_000 });
+    await afterFrame(page);
     const a = await state(page);
     await page.getByTestId('mat-preset-contemporaine').click();
     await expect(v3).toHaveAttribute('data-textures-ready', 'ready', { timeout: 60_000 });
+    await afterFrame(page);
     const b = await state(page);
     for (let i = 0; i < 40; i++) {
       await page.getByTestId(i % 2 ? 'mat-preset-contemporaine' : 'mat-preset-naturelle').click();
@@ -148,6 +154,7 @@ test.describe('P3b2b — écran Matières', () => {
     await page.getByTestId('mat-preset-naturelle').click();
     await page.getByTestId('mat-light-day').click();
     await expect(v3).toHaveAttribute('data-textures-ready', 'ready', { timeout: 60_000 });
+    await afterFrame(page);
     const z = await state(page);
     // Même état qu'au début : mêmes textures, matériaux et géométries GPU (balayage des orphelins).
     expect(z.cache.textures).toBe(a.cache.textures);
