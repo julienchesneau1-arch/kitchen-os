@@ -4,7 +4,7 @@
   "browser": "chromium",
   "samples": 50,
   "p50": 1.1,
-  "p95": 1.5,
-  "max": 1.6,
+  "p95": 1.9,
+  "max": 3.1,
   "target": "p95 < 100 ms sur desktop de référence (proposition PRD §9, non SLA)"
 }

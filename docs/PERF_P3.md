@@ -397,8 +397,9 @@ Vue de dessus en fin d’endurance : géométries GPU 15 / de scène 15, murs ma
 - **Textures, méthode de la référence** (mesure dès les textures prêtes, palier 0 au départ) : **5 écarts au sens de D-R11-49** —
   cadence médiane modeste ×4 −10,0 %, ×6 −24,0 %, mobile ×4 −36,2 % ; 100 modules : ×6 26,8 im/s et mobile ×4 18,3 im/s (< 30).
   L'orbite mesurée contient la descente de palier 0 → 1 (fenêtre de 60 images + pause de 30). Desktop : aucun écart.
-  **Écart résiduel soumis à l'arbitrage de Julien (D-R11-59)** ; le palier de départ abaissé pour les moteurs de rendu logiciels
-  n'est pas retenu sans décision (il changerait aussi la densité de pixels du mode neutre et demanderait une nouvelle mesure).
+  **Écart résiduel accepté par Julien le 12/12 (D-R11-59)**, sans changement de code : mode texturé facultatif, palier adaptatif
+  en quelques secondes, GPU réels non mesurés. Le palier de départ abaissé pour les moteurs de rendu logiciels n'est pas retenu
+  (il changerait aussi la densité de pixels du mode neutre et demanderait une nouvelle mesure).
 - **Appels de dessin** : 13 / 10 avec textures (24 avant correctif) ; sous le double de la référence.
 - **Textures** : 10 fichiers sur 10 prêts, une texture GPU par fichier (cache partagé), 2,7 à 4,5 s jusqu'aux textures, 1re image en
   couleurs unies d'abord (chargement progressif).
